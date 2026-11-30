@@ -1,0 +1,10 @@
+[server]
+address = "localhost"
+fileWatcherType = "none"
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+baseFontSize = 17

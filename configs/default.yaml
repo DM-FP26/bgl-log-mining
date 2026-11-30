@@ -91,3 +91,9 @@ evaluation:
   loss_batch_size: 4096
   loss_plot_clip_quantile: 0.995
   mixed_min_cluster_size: 200
+
+app:
+  model: lstm                    # representation used by the app (chosen on validation, see results.json)
+  max_input_lines: 2000          # cap for pasted or uploaded logs
+  n_demo_samples: 10
+  team: []                       # fill in member names for the "Tentang" page

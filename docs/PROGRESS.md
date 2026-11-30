@@ -12,7 +12,7 @@ Claude Code updates this file at the end of every stage. Status values: `todo`, 
 | S05 | GPU hand-off, merge, embeddings | done | 2026-11-25 | `handoff/results/{lstm,gru}/`, `artifacts/models/{lstm,gru}/`, `artifacts/embeddings/*`, `reports/tables/dl_model_comparison.csv`, `reports/figures/dl_loss_curves.png`, notes (ID + EN) | RTX 5060/CUDA 12.8; models pushed on `gpu-run`; all-window top-1 below bigram, UNK-free top-1 above |
 | S06 | Clustering | done | 2026-11-25 | `artifacts/clusters/`, `reports/tables/clustering_*.csv`, `reports/figures/clu_*.png`, notes (ID + EN) | LSTM selected by validation tie-break; KMeans tag NMI 0.0959, HDBSCAN noise 21.46%; 51 tests pass, 1 skipped |
 | S07 | Evaluation + analysis | done | 2026-11-30 | `scripts/s07_evaluate.py`, `src/bgllog/evaluation.py`, `reports/tables/{final_summary,eval_*}.csv`, `reports/figures/eval_*.png`, `docs/limitations.md`, notes (ID + EN) | 56 tests pass; LSTM chosen on val loss; loss score does not detect alerts on UNK-free windows; most test alerts fall in mixed clusters |
-| S08 | Streamlit app | todo | | | |
+| S08 | Streamlit app | done | 2026-11-30 | `app/`, `src/bgllog/infer.py`, `scripts/{s08_build_demo,s08_app_selftest}.py`, `artifacts/demo_samples.json`, `reports/figures/app_*.png`, notes (ID + EN) | 69 tests pass; self-test passes in a fresh copy with a new venv (Linux; Windows untested); team names not filled in |
 | S09 | Report draft + defense pack + final check | todo | | | |
 | S10 | Presentation slides (lecturer addition) | todo | | | after S08; needs Nafi's .pptx template. See `docs/04-lecturer-additions.md` |
 | S11 | Break-it-on-purpose demos, one per student (lecturer addition) | todo | | | scenarios chosen by Nafi after S08. See `docs/04-lecturer-additions.md` |
@@ -38,7 +38,8 @@ Record every deviation from the specs here (date, stage, what, why).
 | 2026-11-30 | S07 | Window-size sensitivity uses a subsample, the S06 k, the S02 vocabulary and the size-20 LSTM; size 20 re-run the same way | Cheap and comparable, as the spec allows |
 | 2026-11-30 | S07 | Added `unk_share_only` anomaly scorer and contract alias keys in `results.json` | The test loss score is confounded by UNK; contract names differed from S01 key names |
 | 2026-11-30 | S07 | Two of three "right" error examples are normal windows; corrected the S06 description of cluster 34 | Only one test cluster is mostly alerts; cluster 34 is 96.8% UNK |
+| 2026-11-30 | S08 | Added `s08_build_demo.py`; app binds to localhost; self-test needs `pip install -e . --no-deps` | Demo samples must be reproducible; avoid exposing the demo on the network |
 
 ## Next action
 
-S07 is complete. Continue with S08 (Streamlit app).
+S08 is complete. Continue with S09 (report draft, defense pack, final check).
