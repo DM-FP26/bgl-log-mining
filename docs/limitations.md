@@ -19,6 +19,7 @@ Angka bersumber dari `reports/results.json` dan `reports/tables/`.
 ## Clustering
 - Kesesuaian dengan tag alert lemah (NMI 0,096 untuk LSTM, nilai satu seed). ARI negatif di tes.
 - Satu cluster besar (43.870 jendela, 96,8% token UNK) menampung sebagian besar alert; hanya satu cluster yang mayoritas alert.
+- Jumlah klaster berbeda antar representasi (24, 24, 48, 32), dan k LSTM sama dengan nilai terbesar yang dicoba, jadi perbandingan NMI tidak sepenuhnya setara.
 - Silhouette tinggi tidak berarti cluster bermakna bagi alert.
 - Uji ukuran jendela memakai subsampel dan model LSTM yang dilatih pada ukuran 20.
 

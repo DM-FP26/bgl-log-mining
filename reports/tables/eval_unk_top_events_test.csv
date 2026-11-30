@@ -1,0 +1,11 @@
+event_id,test_lines,share_of_unknown_lines,template
+385,135092,0.31368160012631596,<NUM> microseconds spent in the rbs signal handler during <NUM> calls. <NUM> microseconds was the maximum time for a single instance of a correctable ddr.
+386,135092,0.31368160012631596,"<NUM> total interrupts. <NUM> critical input interrupts. <NUM> microseconds total spent on critical input interrupts, <NUM> microseconds max time in a critical input interrupt."
+349,39457,0.09161856287703232,"ciod: Received signal <NUM>, code=<NUM>, errno=<NUM>, address=<HEX>"
+353,28802,0.06687781250435372,"ciod: Error reading message prefix on CioStream socket to <IP>, <*> <*> <*> <*>"
+392,22175,0.051490017786405246,"Kernel detected <NUM> integer alignment exceptions (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX> (<NUM>) iar <HEX>, dear <HEX>"
+373,14482,0.033626987038679626,MACHINE CHECK <*> <*> <*> <*> iar <HEX> lr <HEX>)
+299,10436,0.024232235653615562,"<NUM> ddr error(s) detected and corrected on rank <NUM>, symbol <NUM> over <NUM> seconds"
+300,10415,0.024183473968225958,total of <NUM> ddr error(s) detected and corrected over <NUM> seconds
+286,5121,0.011890885280008173,"Error receiving packet on tree network, <*> <*> <NUM> <*> <*> <*> <NUM> <*> <*> <*> <NUM>) PSR0=<HEXW> PSR1=<NUM> PRXF=<NUM> PIXF=<NUM>"
+296,3546,0.008233758875787733,"critical input interrupt (unit=<HEX> bit=<HEX>): warning for <*> <*> wire, suppressing further interrupts of same type"
