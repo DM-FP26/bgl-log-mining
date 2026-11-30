@@ -34,3 +34,6 @@ Contoh profil LSTM:
 
 ## Hal yang tidak berjalan sesuai rencana
 Data lokal awalnya belum tersedia dan unduhan Zenodo terhalang DNS; setelah BGL.log diberikan, preprocessing lokal menyelesaikan prasyarat S06. Dari sampel peta 30.000 jendela, 29.976 punya koordinat UMAP yang bisa digambar; titik yang tidak terproyeksi dikeluarkan dari gambar.
+
+## Koreksi (S07)
+96,8% token di cluster 34 adalah UNK. Daftar "event utama" di profil tidak menghitung UNK, jadi gambaran cluster 34 di atas hanya mewakili sebagian kecil isinya. Lihat `reports/tables/eval_mixed_clusters.csv`.

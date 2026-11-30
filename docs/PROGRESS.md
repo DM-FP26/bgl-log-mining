@@ -11,7 +11,7 @@ Claude Code updates this file at the end of every stage. Status values: `todo`, 
 | S04 | Training code + handoff package | done | 2026-11-25 | `src/bgllog/{models,train,embed}.py`, `scripts/{train,check_gpu,s04_make_handoff}.py`, `scripts/train_all.ps1`, `docs/GPU-HANDOFF-FRIEND.md`, notes (ID + EN) | 43 tests pass; train_all.ps1 untested on Windows; GPU teammate account still to confirm |
 | S05 | GPU hand-off, merge, embeddings | done | 2026-11-25 | `handoff/results/{lstm,gru}/`, `artifacts/models/{lstm,gru}/`, `artifacts/embeddings/*`, `reports/tables/dl_model_comparison.csv`, `reports/figures/dl_loss_curves.png`, notes (ID + EN) | RTX 5060/CUDA 12.8; models pushed on `gpu-run`; all-window top-1 below bigram, UNK-free top-1 above |
 | S06 | Clustering | done | 2026-11-25 | `artifacts/clusters/`, `reports/tables/clustering_*.csv`, `reports/figures/clu_*.png`, notes (ID + EN) | LSTM selected by validation tie-break; KMeans tag NMI 0.0959, HDBSCAN noise 21.46%; 51 tests pass, 1 skipped |
-| S07 | Evaluation + analysis | todo | | | |
+| S07 | Evaluation + analysis | done | 2026-11-30 | `scripts/s07_evaluate.py`, `src/bgllog/evaluation.py`, `reports/tables/{final_summary,eval_*}.csv`, `reports/figures/eval_*.png`, `docs/limitations.md`, notes (ID + EN) | 56 tests pass; LSTM chosen on val loss; loss score does not detect alerts on UNK-free windows; most test alerts fall in mixed clusters |
 | S08 | Streamlit app | todo | | | |
 | S09 | Report draft + defense pack + final check | todo | | | |
 | S10 | Presentation slides (lecturer addition) | todo | | | after S08; needs Nafi's .pptx template. See `docs/04-lecturer-additions.md` |
@@ -35,7 +35,10 @@ Record every deviation from the specs here (date, stage, what, why).
 | 2026-11-25 | S02 | Test split has 60.5% UNK tokens (only 25,356 UNK-free test windows, 1,056 with alerts). Kept the spec split; **report test metrics on all windows AND on the UNK-free subset** | Concept drift: new event types after the train period. Revisit (evaluate on val, or blocked folds) only if the UNK-free subset is too small in S06/S07 |
 | 2026-11-25 | S01 | BGL.zip already downloaded and extracted to `data/raw/` during planning. Line count 4,747,963 and alert count 348,460 match the expected figures exactly | Early inspection; S01 still has to run its own audit and write results.json |
 | 2026-11-25 | S05 | Added pandas and editable project installation to the GPU setup; `requirements-train.txt` now includes pandas | Training initially failed to import `bgllog`, then failed to import pandas in the minimal training environment |
+| 2026-11-30 | S07 | Window-size sensitivity uses a subsample, the S06 k, the S02 vocabulary and the size-20 LSTM; size 20 re-run the same way | Cheap and comparable, as the spec allows |
+| 2026-11-30 | S07 | Added `unk_share_only` anomaly scorer and contract alias keys in `results.json` | The test loss score is confounded by UNK; contract names differed from S01 key names |
+| 2026-11-30 | S07 | Two of three "right" error examples are normal windows; corrected the S06 description of cluster 34 | Only one test cluster is mostly alerts; cluster 34 is 96.8% UNK |
 
 ## Next action
 
-S05 and S06 are complete. Continue with S07 evaluation and analysis.
+S07 is complete. Continue with S08 (Streamlit app).

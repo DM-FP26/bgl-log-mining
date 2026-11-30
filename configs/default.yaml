@@ -83,3 +83,11 @@ clustering:
   hdbscan:
     subsample: 100000
     min_cluster_size: 200
+
+evaluation:
+  window_sizes: [10, 20, 40]     # 20 is the reference, run on the same subsample procedure
+  sensitivity_subsample: {train: 40000, val: 10000, test: 20000}
+  sensitivity_representations: [bow, tfidf_svd, lstm]
+  loss_batch_size: 4096
+  loss_plot_clip_quantile: 0.995
+  mixed_min_cluster_size: 200
