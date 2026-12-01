@@ -41,3 +41,6 @@ The sample run writes beneath `artifacts/sample/` and `reports/sample/`; the ful
 
 ## Issues and resolution
 The full log was initially unavailable locally and Zenodo resolution failed. After the user supplied `data/raw/BGL.log`, S02 regenerated the local metadata required for S06. The UMAP scatter omits 24 of the configured 30,000 test points because their coordinates were non-finite; the full-size app artifact is therefore 29,976 points. No validation or test rows were used to fit the clustering pipeline.
+
+## Correction (S07)
+96.8% of the tokens in cluster 34 are UNK. Profile top events exclude UNK, so the description of cluster 34 above covers only a small part of its content. See `reports/tables/eval_mixed_clusters.csv`.

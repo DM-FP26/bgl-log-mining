@@ -1,0 +1,6 @@
+cluster,n_windows,n_alert,alert_rate,mixing,unk_share,top_templates
+20,545,141,0.25871559633027524,0.25871559633027524,0.005137614678899082,8009x ciod: LOGIN <*> failed: No such file or directory || 2743x ciod: Error reading message prefix after <*> on CioStream socket to <IP>: <*> <*> <*> <*> || 56x <UNK>
+24,2826,349,0.12349610757254069,0.12349610757254069,0.020912951167728237,"36258x ciod: Error loading <*> invalid or missing program image, Permission denied || 10182x ciod: Error loading <*> invalid or missing program image, No such file or directory || 4651x Lustre mount FAILED : <*> : block_id : location"
+34,43870,4862,0.11082744472304536,0.11082744472304536,0.9681844084795989,"849485x <UNK> || 11247x ciod: pollControlDescriptors: Detected the debugger died. || 6471x CE sym <NUM>, at <HEX>, mask <HEX>"
+15,238,20,0.08403361344537816,0.08403361344537816,0.0934873949579832,445x <UNK> || 295x floating pt ex mode <NUM> enable......<NUM> || 264x guaranteed <*> cache block <*>
+43,1502,57,0.03794940079893475,0.03794940079893475,0.1822902796271638,"13367x CE sym <NUM>, at <HEX>, mask <HEX> || 5476x <UNK> || 4596x <NUM> ddr errors(s) detected and corrected on rank <NUM>, symbol <NUM>, bit <NUM>"
