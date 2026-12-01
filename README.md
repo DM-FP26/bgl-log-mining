@@ -1,5 +1,7 @@
 # BGL Log Mining: Data Mining Final Project
 
+> New to this repo? Start with [`real-dev/`](real-dev/README.md), the readable version of stages 0 to 6.
+
 Clustering and pattern mining of Blue Gene/L supercomputer logs (Loghub) using LSTM/GRU sequence embeddings, with a Streamlit demo. UI and report are in Indonesian (numbers below use Indonesian formatting: `.` thousands, `,` decimals).
 
 ![App overview](reports/figures/app_ringkasan.png)
