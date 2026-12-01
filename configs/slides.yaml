@@ -1,0 +1,14 @@
+course: "Data Mining"
+event: "Pertemuan 14 — Pengumpulan Progres Final Project"
+date: "2 Desember 2026"
+title: "Klasterisasi dan Penambangan Pola pada Log Sistem Superkomputer Blue Gene/L Menggunakan Embedding LSTM/GRU"
+team:
+  - {name: "Muhamad Nafi' Mulyo", nrp: "5054251005", focus: "Pipeline data, pra-pemrosesan, model LSTM/GRU", evidence: "src/bgllog/, handoff/windows.npz"}
+  - {name: "Rayyan Binar Ramadhan", nrp: "5054251025", focus: "EDA, audit kualitas data, visualisasi", evidence: "reports/figures/eda_*.png, reports/tables/dirty_data_audit.csv"}
+  - {name: "Bima Satriawan", nrp: "5054251031", focus: "Pelatihan GPU (RTX 5060), hasil model", evidence: "handoff/results/, reports/tables/dl_model_comparison.csv"}
+  - {name: "Muhammad Nazwar Fakhrurrozy", nrp: "5054251040", focus: "Penambangan pola dan validasi waktu", evidence: "artifacts/patterns/, reports/tables/sequential_patterns_prealert.csv"}
+  - {name: "Ahmad Zaki Fauzan Nabil", nrp: "5054251044", focus: "Klasterisasi, visualisasi, laporan", evidence: "artifacts/clusters/, reports/tables/clustering_metrics.csv"}
+timeline:
+  - {when: "Pertemuan 14 (2 Des)", what: "Presentasi progres sampai S06", state: "selesai"}
+  - {when: "Pertemuan 15", what: "Ulang S07 (evaluasi) dan S08 (aplikasi) dengan pendekatan yang tim pahami", state: "berjalan"}
+  - {when: "Pertemuan 16 (UAS)", what: "Laporan final (S09) dan demo", state: "rencana"}
