@@ -1,6 +1,0 @@
-verdict,window_id,cluster,has_alert,alert_tag,cluster_alert_rate,cluster_size,why,window_templates
-right,410144,38,True,KERNTERM,1.0,518,KERNTERM window in the cluster that is mostly this tag,"18x rts: kernel terminated for reason <NUM> || 1x CE sym <NUM>, at <HEX>, mask <HEX> || 1x total of <NUM> ddr error(s) detected and corrected"
-right,403579,30,False,NONE,0.0,9307,normal window in a cluster with no alert at all,20x iar <*> dear <*>
-right,403782,17,False,NONE,0.0,1383,normal window in a cluster with no alert at all,11x <EMPTY> || 9x iar <*> dear <*>
-wrong,404338,43,True,KERNMC,0.03794940079893475,1502,alert window placed in a mostly-normal cluster,"8x CE sym <NUM>, at <HEX>, mask <HEX> || 4x total of <NUM> ddr error(s) detected and corrected || 3x <NUM> ddr errors(s) detected and corrected on rank <NUM>, symbol <NUM>, bit <NUM>"
-wrong,421598,34,True,APPSEV,0.11082744472304536,43870,alert window absorbed by the biggest mixed cluster,20x <UNK>

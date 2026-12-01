@@ -19,7 +19,7 @@ After the first fully working install, run `pip freeze > requirements.lock.txt` 
 
 ## 2. Packages (verified to exist on PyPI)
 
-Latest versions seen on the PyPI index when this blueprint was written: drain3 0.9.11, mlxtend 0.25.0, prefixspan 0.5.2, umap-learn 0.6.0, scikit-learn 1.9.1, streamlit 1.67.0, plotly 7.1.0, pandas 3.1.1, pyarrow 26.0.1, torch 2.15.0, pytest 9.2.0.
+Latest versions seen on the PyPI index when this blueprint was written: drain3 0.9.11, mlxtend 0.25.0, prefixspan 0.5.2, umap-learn 0.6.0, scikit-learn 1.9.1, pandas 3.1.1, pyarrow 26.0.1, torch 2.15.0, pytest 9.2.0.
 
 Notes:
 

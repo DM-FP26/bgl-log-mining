@@ -5,7 +5,7 @@ import pytest
 
 MODULES = [
     "bgllog", "torch", "numpy", "pandas", "pyarrow", "scipy", "sklearn", "drain3",
-    "mlxtend", "prefixspan", "umap", "matplotlib", "seaborn", "plotly", "streamlit",
+    "mlxtend", "prefixspan", "umap", "matplotlib", "seaborn",
     "yaml", "tqdm", "joblib", "requests",
 ]
 

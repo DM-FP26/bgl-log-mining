@@ -30,3 +30,9 @@ Thumbs.db
 *.egg-info/
 reports/sample/
 data/processed/*_sample*
+
+# local scratch not produced by the pipeline
+/data/*.log
+/figures/
+/out/
+**/.~lock.*

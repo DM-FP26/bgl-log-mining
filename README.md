@@ -1,24 +1,8 @@
 # BGL Log Mining: Data Mining Final Project
 
-> New to this repo? Start with [`real-dev/`](real-dev/README.md), the readable version of stages 0 to 6.
+Clustering and pattern mining of Blue Gene/L supercomputer logs (Loghub) using LSTM/GRU sequence embeddings. Numbers below use Indonesian formatting: `.` thousands, `,` decimals.
 
-Clustering and pattern mining of Blue Gene/L supercomputer logs (Loghub) using LSTM/GRU sequence embeddings, with a Streamlit demo. UI and report are in Indonesian (numbers below use Indonesian formatting: `.` thousands, `,` decimals).
-
-![App overview](reports/figures/app_ringkasan.png)
-
-## Quick start (Windows, PowerShell)
-
-```powershell
-git clone https://github.com/DM-FP26/bgl-log-mining.git
-cd bgl-log-mining
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install -e . --no-deps
-streamlit run app/streamlit_app.py
-```
-
-The demo only needs the small artifacts committed under `artifacts/`. More in `app/README.md`.
+Status: stages S00 to S06 are done (data audit, preprocessing, pattern mining, GPU training, clustering). S07 to S09 are planned, specs in `docs/stages/`. The progress deck for the lecturer is `reports/slides/progress-fp.pptx`.
 
 ## Results
 
@@ -29,22 +13,28 @@ The demo only needs the small artifacts committed under `artifacts/`. More in `a
 | Test top-1 (all windows): LSTM / GRU / bigram | 95,8% / 96,0% / 96,3% |
 | Test top-1 (no unknown events): LSTM / GRU / bigram | 96,0% / 96,0% / 95,4% |
 | K-Means alert-tag NMI: LSTM / GRU / bag-of-events / TF-IDF+SVD | 0,096 / 0,079 / 0,041 / 0,036 |
-| LSTM loss as alert score, test AUROC (no unknown events) | 0,464 |
 | Pre-alert association rules / sequential patterns | 83 / 293 |
 
-**Read this honestly:** the sequence models are roughly on par with simple baselines, cluster agreement with alert tags is weak, the model loss does not detect alerts, and nothing here predicts failures. See `docs/limitations.md`.
-
-![Evaluation overview](reports/figures/eval_overview.png)
+**Read this honestly:** the sequence models are roughly on par with a simple bigram baseline, cluster agreement with alert tags is weak, and nothing here predicts failures.
 
 ## Where things are
 
-- Report draft (Indonesian): `reports/laporan-draft.md`; every number: `reports/results.json`
-- Defense pack and mock viva: `docs/defense-pack-id.md`, `docs/mock-viva.md`
-- Specs and progress: `docs/`, `docs/PROGRESS.md`
+- Pipeline modules: `src/bgllog/`; entry points `scripts/s01_*.py` to `s06_*.py`
+- Slides: `scripts/s10_build_slides.py` reads `configs/slides.yaml` and writes `reports/slides/progress-fp.pptx`
+- Numbers: `reports/results.json` is the single source of truth; figures and tables under `reports/`
+- Specs, notes and progress: `docs/`, `docs/PROGRESS.md`
 
 ## Rebuilding
 
-Place `BGL.log` under `data/raw/`, then run `scripts/s01_*.py` to `s03_*.py`, train on a GPU (`docs/GPU-HANDOFF-FRIEND.md`), then `s05` to `s09`. Tests: `pytest -q`.
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -e . --no-deps
+pytest -q
+```
+
+Place `BGL.log` under `data/raw/`, run `scripts/s01_*.py` to `s03_*.py`, train on a GPU (`docs/GPU-HANDOFF-FRIEND.md`), then `s04` to `s06`. Rebuild the deck with `python scripts/s10_build_slides.py`.
 
 ## Dataset and citation
 

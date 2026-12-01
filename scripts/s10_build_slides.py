@@ -39,7 +39,7 @@ PAT = R["patterns"]
 
 with open(TAB / "cluster_profiles.csv", encoding="utf-8") as fh:
     profiles = {int(r["cluster"]): r for r in csv.DictReader(fh)}
-with open(TAB / "eval_mixed_clusters.csv", encoding="utf-8") as fh:
+with open(TAB / "cluster_mixing.csv", encoding="utf-8") as fh:
     mixed = {int(r["cluster"]): r for r in csv.DictReader(fh)}
 with open(TAB / "association_rules.csv", encoding="utf-8") as fh:
     rules_top = next(csv.DictReader(fh))

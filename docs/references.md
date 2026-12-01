@@ -14,7 +14,7 @@ Verification status date: **2026-11-23**; metadata re-checked **2026-11-30** aga
 | [6] | X. Ma, J. Keung, P. He, Y. Xiao, X. Yu, and Y. Li, "A semisupervised approach for industrial anomaly detection via self-adaptive clustering," *IEEE Trans. Ind. Informat.*, vol. 20, no. 2, pp. 1687–1697, Feb. 2024. | IEEE Transactions on Industrial Informatics | doi:10.1109/TII.2023.3280246 | Crossref + OpenAlex, 2026-11-30 | nothing |
 | [7] | Y. Lee, J. Kim, and P. Kang, "LAnoBERT: System log anomaly detection based on BERT masked language model," *Applied Soft Computing*, vol. 146, Art. no. 110689, Oct. 2023. | Elsevier (ScienceDirect) | doi:10.1016/j.asoc.2023.110689 | Crossref, 2026-11-30; findings from the arXiv preprint abstract | nothing |
 
-Numbers match `reports/laporan-draft.md` (order of first appearance); [4], [5], [8], [9] are the background and dataset citations in section B.
+The order is the one the report draft will use; [4], [5], [8], [9] are the background and dataset citations in section B.
 The publisher pages (IEEE Xplore, ScienceDirect) were not opened; a human should click each DOI once before submitting.
 
 ### What each reference is used for

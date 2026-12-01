@@ -34,5 +34,5 @@ Required structure:
 
 Rules:
 - Numbers must come from result files. Never type a number you did not read from a file.
-- Use an everyday analogy for each new concept (see the concept dictionary in `docs/defense-pack-id.md`).
+- Use an everyday analogy for each new concept.
 - If you changed a default in the spec, say so under "Hal yang tidak berjalan sesuai rencana" and add a row to the decisions log in `docs/PROGRESS.md`.

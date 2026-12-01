@@ -25,13 +25,3 @@
 | clu_umap_alerts.png | Peta UMAP data uji menurut status alert | 4.5 |
 | clu_cluster_alert_rate.png | Proporsi jendela ber-alert tiap klaster | 4.5 |
 | clu_confusion_tag_vs_cluster.png | Komposisi tag alert tiap klaster | 4.5 |
-| eval_overview.png | Ringkasan evaluasi | 4.6 |
-| eval_dl_vs_baselines.png | Model sekuens dibanding baseline | 4.6 |
-| eval_loss_alert_vs_normal.png | Sebaran loss jendela alert dan non-alert | 4.6 |
-| app_ringkasan.png | Aplikasi: halaman Ringkasan | 4.8 |
-| app_eda.png | Aplikasi: halaman Eksplorasi Data | 4.8 |
-| app_klaster.png | Aplikasi: halaman Penjelajah Klaster | 4.8 |
-| app_pola.png | Aplikasi: halaman Pola | 4.8 |
-| app_coba_model.png | Aplikasi: halaman Coba Model | 4.8 |
-| app_coba_model_hasil.png | Aplikasi: profil klaster dan pola pada Coba Model | 4.8 |
-| app_tentang.png | Aplikasi: halaman Tentang & Batasan | 4.8 |
