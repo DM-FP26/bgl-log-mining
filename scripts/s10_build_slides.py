@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -42,6 +43,12 @@ with open(TAB / "eval_mixed_clusters.csv", encoding="utf-8") as fh:
     mixed = {int(r["cluster"]): r for r in csv.DictReader(fh)}
 with open(TAB / "association_rules.csv", encoding="utf-8") as fh:
     rules_top = next(csv.DictReader(fh))
+
+_TS0 = datetime.fromisoformat(D["first_timestamp_utc"])
+_TS1 = datetime.fromisoformat(D["last_timestamp_utc"])
+SPAN_DAYS = (_TS1 - _TS0).total_seconds() / 86400
+MB = D["file_size_bytes"] / 1024 ** 2
+NORMAL_LINES = D["n_lines"] - D["n_alert_lines"]
 
 INK = RGBColor(0x1F, 0x29, 0x33)
 MUTED = RGBColor(0x5B, 0x67, 0x70)
@@ -202,27 +209,26 @@ def slide_title(prs):
 
 def slide_team(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header(slide, "Tim", "Lima orang, lima alur kerja, semuanya bisa ditelusuri di repositori")
-    rows = [["Nama", "NRP", "Tugas utama", "Bukti di repo"]] + [
-        [m["name"], m["nrp"], m["focus"], m["evidence"]] for m in CFG["team"]
+    add_header(slide, "Tim", "Lima orang dengan lima alur kerja yang jelas")
+    rows = [["Nama", "NRP", "Tugas utama"]] + [
+        [m["name"], m["nrp"], m["focus"]] for m in CFG["team"]
     ]
-    add_table(slide, rows, M, 1.62, W, [3.6, 1.5, 4.0, 3.13], row_h=0.6, size=10)
+    add_table(slide, rows, M, 1.62, W, [4.3, 1.9, 6.03], row_h=0.62, size=10.5)
     tf = _box(slide, M, 6.05, W, 0.6)
-    _run(tf.paragraphs[0], "Setiap alur punya output yang bisa diperiksa ulang: kode, tabel, atau gambar.", 12, INK)
+    _run(tf.paragraphs[0], "Setiap alur kerja punya keluaran yang bisa diperiksa ulang.", 12, INK)
     add_footer(slide, n)
-    notes(slide, "Nafi", "Sebut lima alur dan pemiliknya; tegaskan tiap output ada di repo.")
-
+    notes(slide, "Nafi", "Sebut lima alur dan pemiliknya. Tiap alur sudah punya keluaran yang bisa ditunjukkan.")
 
 def slide_background(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header(slide, "Latar belakang", "Log superkomputer terlalu besar untuk dibaca manual, tetapi menyimpan pola kegagalan")
+    add_header(slide, "Latar belakang", "Jutaan baris log mentah dan analisis manual yang lambat")
     bullets(slide, [
-        (f"Blue Gene/L menulis {idn(D['n_lines'])} baris; {idn(D['n_alert_lines'])} "
-         f"({idn(100 * D['alert_line_ratio'], 2)}%) berlabel alert."),
-        "Membaca manual mustahil; pertanyaannya: pola apa yang muncul sebelum alert?",
-        "Tujuan: mengelompokkan perilaku (klasterisasi) dan menemukan pola, bukan memprediksi.",
-        "Label alert hanya dipakai untuk memeriksa hasil, bukan untuk melatih model.",
-    ], M, 1.62, 6.9, 4.6, size=14)
+        f"Blue Gene/L menulis {idn(D['n_lines'])} baris log mentah yang tidak terstruktur.",
+        "Isinya campuran aktivitas rutin, peringatan, dan kegagalan perangkat keras atau jaringan.",
+        "Analisis manual lambat dan rawan false alarm kalau hanya mengandalkan pencocokan kata kunci.",
+        "Operator butuh pengelompokan otomatis supaya jenis gangguan berulang cepat dipetakan.",
+        "Tujuan kami mengelompokkan pesan log ke klaster jenis masalah tanpa label sebagai dasar triase insiden otomatis.",
+    ], M, 1.62, 6.9, 4.6, size=13.5)
     fit_picture(slide, "eda_alert_ratio", 7.75, 1.75, 5.0, 4.4)
     add_footer(slide, n)
     notes(slide, "Nafi", "Jelaskan skala data dan bahwa label hanya untuk validasi; lanjut ke penelitian sebelumnya.")
@@ -230,50 +236,66 @@ def slide_background(prs, n):
 
 def slide_sota(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header(slide, "State of the art", "Lima jurnal IEEE/ScienceDirect lima tahun terakhir dan posisi kami")
+    add_header(slide, "State of the art", "Dua penelitian terdekat dan posisi proyek kelompok")
     rows = [
-        ["Ref", "Metode", "Data", "Temuan", "Posisi kami"],
-        ["[1]", "Survei deep learning untuk log", "Studi literatur",
-         "Banyak arsitektur; penyandian log tidak sepele", "Kami menerapkan dan mengukur di BGL"],
-        ["[2]", "AECID: parser + anomali tanpa label", "Log kontrol akses fisik",
-         "Deteksi penyalahgunaan kartu", "Domain superkomputer, Drain3 + LSTM/GRU"],
-        ["[3]", "Pengaruh resampling pada deteksi log", "Empat dataset log",
-         "Oversampling umumnya lebih baik", "Kami laporkan rasio per subset"],
-        ["[6]", "AdaLog: klasterisasi adaptif", "Tiga dataset populer",
-         "Mengalahkan tiga pembanding", "Kami tanpa label, fokus klaster"],
-        ["[7]", "LAnoBERT: BERT tanpa parser", "HDFS, BGL, Thunderbird",
-         "Setara pembanding terawasi", "Kami berbasis parser, fokus klaster + pola"],
+        ["Aspek",
+         "Paper 1: Zhu dkk. (IEEE, 2023)",
+         "Paper 2: Aziz & Munir (IEEE Access, 2024)",
+         "Posisi proyek kelompok"],
+        ["Judul / fokus",
+         "Loghub: benchmark dataset log sistem untuk analitik log berbasis AI",
+         "Anomaly detection in logs using deep learning",
+         "Klasterisasi jenis masalah pada log BGL"],
+        ["Metode",
+         "Taksonomi log parsing dan benchmark analisis log",
+         "Pembersihan token variabel lalu WordPiece dan BERT encoder. Autoencoder dan SOM/K-Means dengan silhouette",
+         "Drain3 untuk template. Embedding LSTM/GRU lalu K-Means atau HDBSCAN dengan silhouette"],
+        ["Data dan hasil",
+         "19 dataset sistem termasuk BGL dengan 4,75 juta baris",
+         "BGL dan HDFS. Hasil dilaporkan lebih baik dibanding DeepLog dan LogAnomaly",
+         f"BGL penuh dengan {idn(D['n_lines'])} baris dan {idn(PRE['n_windows'])} jendela"],
+        ["Perbedaan (gap)",
+         "Fokus penyediaan dataset dan klasifikasi anomali umum",
+         "Klasifikasi biner normal vs anomali dan butuh komputasi berat",
+         "Fokus multi-klaster jenis pesan yang ringan dan interpretatif"],
     ]
-    add_table(slide, rows, M, 1.6, W, [0.55, 2.7, 2.4, 3.1, 3.48], row_h=0.62, size=9)
-    tf = _box(slide, M, 6.6, W, 0.3)
-    _run(tf.paragraphs[0], "Angka penelitian pembanding tidak bisa dibandingkan langsung: tugas, data, dan metriknya berbeda.", 10, MUTED)
+    table = add_table(slide, rows, M, 1.58, W, [1.55, 3.25, 3.5, 3.93], row_h=0.95, size=9.5)
+    table.rows[0].height = Inches(0.5)
+    tf = _box(slide, M, 6.1, W, 0.4)
+    _run(tf.paragraphs[0], "Keduanya mengklasifikasi anomali. Proyek ini mengelompokkan jenis masalah tanpa memakai label alert.", 10, MUTED)
     add_footer(slide, n)
-    notes(slide, "Nazwar", "Satu kalimat per paper; akhiri dengan celah: belum ada yang memakai klaster LSTM di BGL untuk membaca pola pra-alert.")
-
+    notes(slide, "Nazwar", "Satu kalimat per paper. Akhiri dengan celah: keduanya mengklasifikasi anomali sedangkan proyek ini mengelompokkan jenis masalah.")
 
 def slide_dataset(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     add_header(slide, "Dataset",
-               f"BGL dari Loghub: {idn(D['file_size_bytes'] / 1024 ** 2)} MB log mentah, "
-               f"{idn(D['n_lines'] / 1_000_000, 1)} juta baris")
+               f"BGL dari Loghub: {idn(MB, 2)} MB log mentah dan {idn(D['n_lines'])} baris")
+    periode = (f"{_TS0.strftime('%-d %b %Y')} sampai {_TS1.strftime('%-d %b %Y')} "
+               f"({idn(SPAN_DAYS, 1)} hari)")
     rows = [
         ["Aspek", "Nilai"],
-        ["Sumber", "Loghub (Zenodo), Blue Gene/L LLNL"],
-        ["Periode", "2005-06-03 – 2006-01-04"],
+        ["Sumber", "Loghub (Zenodo), Blue Gene/L, LLNL"],
+        ["Periode", periode],
         ["Baris", idn(D["n_lines"])],
+        ["Normal", f"{idn(NORMAL_LINES)} ({idn(100 - 100 * D['alert_line_ratio'], 2)}%)"],
         ["Alert", f"{idn(D['n_alert_lines'])} ({idn(100 * D['alert_line_ratio'], 2)}%)"],
         ["Tag alert", idn(D["n_distinct_alert_tags"])],
         ["Node / komponen", f"{idn(D['n_distinct_nodes'])} / {idn(D['n_distinct_components'])}"],
     ]
-    add_table(slide, rows, M, 1.62, 6.3, [2.5, 3.8], row_h=0.42, size=10.5)
-    fit_picture(slide, "eda_lines_per_day", 7.1, 1.62, 5.65, 3.5)
-    tf = _box(slide, 7.1, 5.2, 5.65, 0.3)
-    _run(tf.paragraphs[0], "Volume harian stabil; alert hanya lapisan tipis.", 9, MUTED)
-    bullets(slide, ["Alasan memilih BGL: log nyata, berlabel alert, dan sudah dipakai benchmark (LAnoBERT)."],
-            7.1, 5.55, 5.65, 1.0, size=12)
+    add_table(slide, rows, M, 1.62, 6.3, [1.9, 4.4], row_h=0.4, size=10)
+    bullets(slide, [
+        "Atribut: tag alert, waktu, node, komponen, severity, dan isi pesan.",
+        "Jenis data teks semi-terstruktur tanpa skema tetap.",
+    ], M, 5.0, 6.3, 1.9, size=11)
+    fit_picture(slide, "eda_lines_per_day", 7.1, 1.62, 5.65, 3.1)
+    tf = _box(slide, 7.1, 4.8, 5.65, 0.28)
+    _run(tf.paragraphs[0], "Volume harian stabil dan alert hanya lapisan tipis.", 9, MUTED)
+    bullets(slide, [
+        f"Pesan alert tersebar di {idn(D['n_distinct_alert_tags'])} tag sehingga jenis masalahnya beragam.",
+        "Alasan memilih BGL: log nyata dari superkomputer, berlabel alert, dan dipakai kedua paper pembanding.",
+    ], 7.1, 5.12, 5.65, 1.7, size=11.5)
     add_footer(slide, n)
-    notes(slide, "Rayyan", "Sebut sumber, periode, ukuran, dan arti kolom label.")
-
+    notes(slide, "Rayyan", "Sebut sumber, rentang waktu, ukuran data, dan atribut yang dipakai.")
 
 def slide_eda(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
@@ -306,7 +328,7 @@ def slide_prep(prs, n):
         s = PRE["per_split"][key]
         rows.append([label, idn(s["n_windows"]), idn(100 * s["alert_window_ratio"], 2) + "%",
                      idn(100 * s["unk_ratio"], 2) + "%"])
-    rows.append(["Total", idn(PRE["n_windows"]), "—", "—"])
+    rows.append(["Total", idn(PRE["n_windows"]), "-", "-"])
     add_table(slide, rows, 6.8, 1.95, 5.98, [1.8, 1.5, 1.3, 1.38], row_h=0.4, size=10)
     bullets(slide, [
         "Masking mengganti angka, hex, IP, dan nama node sebelum Drain3 mengelompokkan pesan.",
@@ -418,45 +440,45 @@ def slide_results_clusters(prs, n):
 
 def slide_plan(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header(slide, "Rencana", "Yang selesai, yang berjalan, dan target berikutnya")
+    add_header(slide, "Rencana", "Yang sudah selesai dan yang menyusul")
     rows = [
         ["Tahap", "Status"],
-        ["S00–S02 (setup, data, EDA, pra-pemrosesan)", "selesai"],
+        ["S00-S02 (setup, data, EDA, pra-pemrosesan)", "selesai"],
         ["S03 (penambangan pola)", "selesai"],
-        ["S04–S05 (training LSTM/GRU)", "selesai"],
+        ["S04-S05 (training LSTM/GRU)", "selesai"],
         ["S06 (klasterisasi)", "selesai"],
-        ["S07 (evaluasi dan analisis)", "akan diulang"],
-        ["S08 (aplikasi demo)", "akan disusun ulang"],
-        ["S09 (laporan final)", "rencana"],
+        ["S07 (evaluasi dan analisis)", "menyusul"],
+        ["S08 (aplikasi demo)", "menyusul"],
+        ["S09 (laporan final)", "menyusul"],
     ]
     add_table(slide, rows, M, 1.62, 6.9, [4.8, 2.1], row_h=0.42, size=10.5)
     rows = [["Kapan", "Target"]] + [[t["when"], t["what"]] for t in CFG["timeline"]]
     add_table(slide, rows, 7.75, 1.62, 5.03, [1.9, 3.13], row_h=0.55, size=10.5)
     tf = _box(slide, M, 5.6, W, 0.6)
     _run(tf.paragraphs[0],
-         "Fokus minggu ini: mengulang evaluasi dan aplikasi dengan pendekatan yang seluruh tim pahami, "
-         "lalu menulis laporan final.", 11.5, MUTED)
+         "Setelah presentasi ini: S07 evaluasi, S08 aplikasi demo, lalu S09 laporan final.", 11.5, MUTED)
     add_footer(slide, n)
     notes(slide, "Zaki", "Sebut sisa pekerjaan tanpa menjanjikan tanggal yang belum pasti.")
 
 
 def slide_refs(prs, n):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header(slide, "Referensi", "Lima jurnal IEEE/ScienceDirect (2021–2025) dan sumber dataset")
+    add_header(slide, "Referensi", "Dua penelitian pembanding dan sumber dataset")
     rows = [
         ["No", "Sitasi", "Sumber"],
-        ["[1]", 'M. Landauer, S. Onder, F. Skopik, and M. Wurzenberger, "Deep learning for anomaly detection in log data: A survey," Machine Learning with Applications, vol. 12, Art. no. 100470, Jun. 2023.', "Elsevier, doi:10.1016/j.mlwa.2023.100470"],
-        ["[2]", 'F. Skopik, M. Wurzenberger, G. Höld, M. Landauer, and W. Kuhn, "Behavior-based anomaly detection in log data of physical access control systems," IEEE Trans. Dependable Secure Comput., vol. 20, no. 4, pp. 3158–3175, Jul. 2023.', "IEEE, doi:10.1109/TDSC.2022.3197265"],
-        ["[3]", 'X. Ma, H. Zou, P. He, J. Keung, Y. Li, X. Yu, and F. Sarro, "On the influence of data resampling for deep learning-based log anomaly detection: Insights and recommendations," IEEE Trans. Softw. Eng., vol. 51, no. 1, pp. 243–261, Jan. 2025.', "IEEE, doi:10.1109/TSE.2024.3513413"],
-        ["[6]", 'X. Ma, J. Keung, P. He, Y. Xiao, X. Yu, and Y. Li, "A semisupervised approach for industrial anomaly detection via self-adaptive clustering," IEEE Trans. Ind. Informat., vol. 20, no. 2, pp. 1687–1697, Feb. 2024.', "IEEE, doi:10.1109/TII.2023.3280246"],
-        ["[7]", 'Y. Lee, J. Kim, and P. Kang, "LAnoBERT: System log anomaly detection based on BERT masked language model," Applied Soft Computing, vol. 146, Art. no. 110689, Oct. 2023.', "Elsevier, doi:10.1016/j.asoc.2023.110689"],
-        ["Dataset", "J. Zhu, S. He, P. He, J. Liu, and M. R. Lyu, Loghub, IEEE ISSRE 2023", "IEEE, pp. 355–366"],
-        ["Asal log", "A. Oliner, J. Stearley, What supercomputers say, DSN 2007", "IEEE/IFIP, pp. 575–584"],
+        ["[1]", 'J. Zhu, S. He, P. He, J. Liu, and M. R. Lyu, "Loghub: A large collection of system log datasets for AI-driven log analytics," Proc. IEEE ISSRE, 2023.',
+         "IEEE, pp. 355-366"],
+        ["[2]", 'A. Aziz and K. Munir, "Anomaly detection in logs using deep learning," IEEE Access, vol. 12, pp. 176124-176135, 2024.',
+         "IEEE, doi:10.1109/ACCESS.2024.3506332"],
+        ["Asal log", 'A. Oliner and J. Stearley, "What supercomputers say: A study of five system logs," Proc. IEEE/IFIP DSN, 2007.',
+         "IEEE/IFIP, pp. 575-584"],
     ]
-    add_table(slide, rows, M, 1.62, W, [0.5, 9.2, 2.53], row_h=0.58, size=8.5)
+    table = add_table(slide, rows, M, 1.62, W, [1.0, 8.7, 2.53], row_h=0.78, size=10)
+    table.rows[0].height = Inches(0.45)
+    tf = _box(slide, M, 5.0, W, 0.7)
+    _run(tf.paragraphs[0], "Paper 1 juga menjadi sumber dataset BGL yang dipakai di penelitian ini.", 11, MUTED)
     add_footer(slide, n)
-    notes(slide, "Nazwar", "Cukup sebut lima jurnal dan dua sumber dataset.")
-
+    notes(slide, "Nazwar", "Cukup sebut dua jurnal pembanding dan asal dataset.")
 
 def main():
     prs = Presentation()
