@@ -8,7 +8,7 @@ S07, S08.
 
 ## Outputs
 - `scripts/s09_build_report_data.py`: reads `reports/results.json` and the tables, writes `reports/report_data.md` (a flat list of every number with its meaning, to copy from) and `reports/FIGURES-INDEX.md` (figure file → caption in Indonesian → chapter).
-- `reports/laporan-draft.md`: the Indonesian report following `docs/report-skeleton-id.md`, every placeholder `{{...}}` replaced with real numbers and every figure/table referenced by file name.
+- `reports/laporan-draft.md`: the Indonesian report following the report skeleton in this spec, every placeholder `{{...}}` replaced with real numbers and every figure/table referenced by file name.
 - `docs/defense-pack-id.md`: the seed in this repo, finalised with real numbers (all `{{...}}` filled), plus one cheat card per team member.
 - `docs/mock-viva.md` (Indonesian): 20 hard questions with answers using real numbers.
 - `docs/references.md`: re-verified (see below).
