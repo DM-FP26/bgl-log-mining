@@ -23,6 +23,7 @@ Status: stages S00 to S06 are done (data audit, preprocessing, pattern mining, G
 - Slides: `scripts/s10_build_slides.py` reads `configs/slides.yaml` and writes `reports/slides/progress-fp.pptx`
 - Numbers: `reports/results.json` is the single source of truth; figures and tables under `reports/`
 - Specs, notes and progress: `docs/`, `docs/PROGRESS.md`
+- Architecture map: `docs/ARCHITECTURE.md`
 
 ## Rebuilding
 
