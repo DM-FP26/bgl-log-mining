@@ -1,9 +1,11 @@
 """Leakage-safe clustering helpers for S06."""
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 from scipy.sparse import csr_matrix
 from sklearn.cluster import MiniBatchKMeans
 from sklearn.metrics import (adjusted_rand_score, calinski_harabasz_score, completeness_score,
@@ -11,6 +13,8 @@ from sklearn.metrics import (adjusted_rand_score, calinski_harabasz_score, compl
                              silhouette_score)
 from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.preprocessing import normalize
+
+from bgllog.io import REPO_ROOT
 
 
 def event_count_matrix(windows: np.ndarray, vocab_size: int) -> csr_matrix:
@@ -132,3 +136,56 @@ def stratified_sample_indices(strata: np.ndarray, sample_size: int, seed: int) -
     splitter = StratifiedShuffleSplit(n_splits=1, train_size=sample_size, random_state=seed)
     indices, _ = next(splitter.split(np.zeros(len(labels)), labels))
     return np.sort(indices)
+
+
+def load_cluster_names(path: str | Path | None = None) -> tuple[dict[int, dict[str, str]], dict[str, str]]:
+    """Load descriptive cluster names and family definitions from YAML."""
+    cfg_path = Path(path) if path else REPO_ROOT / "configs" / "cluster_names.yaml"
+    if not cfg_path.is_absolute():
+        cfg_path = REPO_ROOT / cfg_path
+    data = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    families = {str(key): str(val) for key, val in data.get("families", {}).items()}
+    clusters: dict[int, dict[str, str]] = {}
+    for cid, entry in data.get("clusters", {}).items():
+        fam_key = str(entry["family"])
+        clusters[int(cid)] = {
+            "cluster_name": str(entry["name"]),
+            "cluster_family_key": fam_key,
+            "cluster_family": families.get(fam_key, fam_key),
+            "status_in_test": str(entry.get("status_in_test", "unknown")),
+        }
+    return clusters, families
+
+
+def format_cluster_label(cluster_id: int, names: dict[int, dict[str, str]], include_id: bool = True,
+                         max_len: int | None = None) -> str:
+    """Format a human-readable label for a cluster id, optionally truncated for plot axes."""
+    entry = names.get(int(cluster_id))
+    base = entry["cluster_name"] if entry else f"Cluster {int(cluster_id)}"
+    label = f"#{int(cluster_id)} {base}" if include_id else base
+    if max_len is not None and len(label) > max_len:
+        return label[: max(max_len - 1, 1)].rstrip() + "…"
+    return label
+
+
+def enrich_cluster_profiles(profiles: list[dict], names: dict[int, dict[str, str]] | None = None) -> list[dict]:
+    """Return copies of cluster profile dicts enriched with cluster_name and cluster_family."""
+    if names is None:
+        names, _ = load_cluster_names()
+    enriched = []
+    for profile in profiles:
+        cid = int(profile["cluster"])
+        meta = names.get(cid, {
+            "cluster_name": f"Cluster {cid}",
+            "cluster_family_key": "unassigned",
+            "cluster_family": "Lainnya",
+            "status_in_test": "active",
+        })
+        enriched.append({
+            **profile,
+            "cluster_name": meta["cluster_name"],
+            "cluster_family": meta["cluster_family"],
+            "cluster_family_key": meta["cluster_family_key"],
+            "status_in_test": meta["status_in_test"],
+        })
+    return enriched

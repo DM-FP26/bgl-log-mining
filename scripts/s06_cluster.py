@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+import torch
 from sklearn.cluster import HDBSCAN
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.metrics import normalized_mutual_info_score
@@ -21,10 +22,13 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import TruncatedSVD
 
-from bgllog.clustering import (choose_best_deep, choose_k, event_count_matrix,
-                               external_metrics, fit_kmeans, internal_metrics,
+from bgllog.clustering import (choose_best_deep, choose_k, enrich_cluster_profiles,
+                               event_count_matrix, external_metrics, fit_kmeans,
+                               format_cluster_label, internal_metrics, load_cluster_names,
                                stratified_sample_indices)
+from bgllog.embed import embed_windows
 from bgllog.io import REPO_ROOT, load_config
+from bgllog.models import build_model
 
 
 def _savefig(fig, path: Path) -> None:
@@ -102,6 +106,8 @@ def _profile_clusters(features_test: np.ndarray, labels: np.ndarray, windows: np
             "size": int(mask.sum()),
             "share": float(mask.mean()),
             "alert_window_rate": float(alerts.mean()),
+            "unk_token_share": float((member_windows == 1).mean()),
+            "unk_window_share": float((member_windows == 1).any(axis=1).mean()),
             "top_alert_tags": [{"tag": tag, "count": int(count)} for tag, count in tag_counts.items()],
             "top_events_by_frequency": [
                 {"event_id": index_to_event.get(int(i + 2)), "template": event_templates.get(index_to_event.get(int(i + 2)), ""),
@@ -120,7 +126,7 @@ def _profile_clusters(features_test: np.ndarray, labels: np.ndarray, windows: np
             ],
         }
         profiles.append(cluster_profile)
-    return profiles
+    return enrich_cluster_profiles(profiles)
 
 
 def _hdbscan(best_features: dict, labels: dict, cfg: dict, seed: int,
@@ -185,6 +191,271 @@ def _hdbscan(best_features: dict, labels: dict, cfg: dict, seed: int,
         alert_tag=labels["alert_tag"]["test"][plot_indices].astype(str),
     )
     return metrics, test_labels, coordinates, plot_indices
+
+
+def _fmt_idn(value: float, digits: int = 0) -> str:
+    return f"{value:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _save_cluster_profile_tables(profiles: list[dict], out_root: Path, report_root: Path) -> None:
+    (out_root / "cluster_profiles.json").write_text(json.dumps(profiles, indent=2) + "\n", encoding="utf-8")
+    pd.DataFrame([{
+        "cluster": profile["cluster"],
+        "cluster_name": profile.get("cluster_name", f"Cluster {profile['cluster']}"),
+        "cluster_family": profile.get("cluster_family", ""),
+        "size": profile["size"],
+        "share": profile["share"],
+        "alert_window_rate": profile["alert_window_rate"],
+        "unk_token_share": profile.get("unk_token_share", float("nan")),
+        "unk_window_share": profile.get("unk_window_share", float("nan")),
+        "mean_ts_start": profile["mean_ts_start"],
+        "top_alert_tags": " | ".join(item["tag"] for item in profile["top_alert_tags"]),
+        "top_events": " | ".join(item["template"] for item in profile["top_events_by_frequency"][:3]),
+    } for profile in profiles]).to_csv(report_root / "tables" / "cluster_profiles.csv", index=False)
+
+
+def _plot_named_cluster_figures(profiles: list[dict], sample_data: Any, best_deep: str,
+                                figures_dir: Path, test_alert_rate: float | None = None) -> None:
+    names, families = load_cluster_names()
+    sample_clusters = sample_data["cluster"]
+    sample_alerts = sample_data["has_alert"].astype(bool)
+    plot_labels = sample_data["alert_tag"].astype(str)
+    sample_coords = sample_data["coordinates"]
+
+    family_order = [
+        "unk_noise",
+        "routine_empty",
+        "hw_correctable",
+        "app_io_failure",
+        "node_interrupt",
+        "serious_alert",
+    ]
+    family_colors = {
+        "unk_noise": "#9C755F",
+        "routine_empty": "#72B7B2",
+        "hw_correctable": "#4C78A8",
+        "app_io_failure": "#F58518",
+        "node_interrupt": "#B279A2",
+        "serious_alert": "#E45756",
+        "unassigned": "#BAB0AC",
+    }
+
+    # 1. UMAP: left colored by semantic family (named), right colored by alert status
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.4))
+    point_families = np.array([
+        names.get(int(cid), {}).get("cluster_family_key", "unassigned") for cid in sample_clusters
+    ])
+    for fam_key in family_order:
+        mask = point_families == fam_key
+        if not mask.any():
+            continue
+        fam_clusters = sorted({int(c) for c in sample_clusters[mask]})
+        id_note = ", ".join(f"#{c}" for c in fam_clusters[:4]) + (", …" if len(fam_clusters) > 4 else "")
+        axes[0].scatter(
+            sample_coords[mask, 0], sample_coords[mask, 1],
+            s=4, alpha=0.65, color=family_colors[fam_key],
+            label=f"{families.get(fam_key, fam_key)} ({id_note})",
+        )
+    axes[0].set_title(f"UMAP jendela uji: keluarga cluster ({best_deep.upper()})")
+    axes[0].legend(loc="best", fontsize=7.5, markerscale=2.5, frameon=True)
+
+    for is_al, lbl, col in ((False, "Normal", "#4C78A8"), (True, "Alert", "#E45756")):
+        m = sample_alerts == is_al
+        axes[1].scatter(sample_coords[m, 0], sample_coords[m, 1], s=4, alpha=0.65, color=col, label=lbl)
+    axes[1].set_title("UMAP jendela uji: normal vs alert")
+    axes[1].legend(loc="best", fontsize=8.5, markerscale=2.5, frameon=True)
+    for ax in axes:
+        ax.set_xlabel("UMAP 1")
+        ax.set_ylabel("UMAP 2")
+    _savefig(fig, figures_dir / "clu_umap_clusters.png")
+
+    # 2. Standalone UMAP alert status
+    fig, ax = plt.subplots(figsize=(7.2, 5.2))
+    for is_al, lbl, col in ((False, "Normal", "#4C78A8"), (True, "Alert", "#E45756")):
+        m = sample_alerts == is_al
+        ax.scatter(sample_coords[m, 0], sample_coords[m, 1], s=4, alpha=0.65, color=col, label=lbl)
+    ax.set_title("UMAP jendela uji: status normal vs alert")
+    ax.set_xlabel("UMAP 1")
+    ax.set_ylabel("UMAP 2")
+    ax.legend(loc="best", fontsize=9, markerscale=2.5, frameon=True)
+    _savefig(fig, figures_dir / "clu_umap_alerts.png")
+
+    if not profiles:
+        return
+
+    # 3. Alert rate per named cluster (horizontal sorted bar chart)
+    by_alert = sorted(profiles, key=lambda r: (r["alert_window_rate"], r["size"]), reverse=False)
+    labels_alert = [format_cluster_label(r["cluster"], names, include_id=True, max_len=44) for r in by_alert]
+    rates_pct = [100.0 * r["alert_window_rate"] for r in by_alert]
+    colors_alert = [family_colors.get(r.get("cluster_family_key", "unassigned"), "#E45756") for r in by_alert]
+
+    fig, ax = plt.subplots(figsize=(11.5, 7.6))
+    bars = ax.barh(labels_alert, rates_pct, color=colors_alert, alpha=0.9)
+    if test_alert_rate is not None:
+        ax.axvline(100.0 * test_alert_rate, color="#1F2933", linestyle="--", linewidth=1.2, zorder=2,
+                   label=f"Rata-rata uji ({_fmt_idn(100.0 * test_alert_rate, 2)}%)")
+        ax.legend(loc="lower right", fontsize=9)
+    for bar, row in zip(bars, by_alert):
+        val = 100.0 * row["alert_window_rate"]
+        ax.text(val + 1.2, bar.get_y() + bar.get_height() / 2,
+                f"{_fmt_idn(val, 1)}% (n={_fmt_idn(row['size'])})",
+                va="center", ha="left", color="#1F2933", fontsize=8, zorder=4,
+                bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "none", "pad": 0.6})
+    ax.set_xlim(0, 124)
+    ax.set_xlabel("Proporsi jendela ber-alert (%)")
+    ax.set_ylabel("Cluster (ID & nama)")
+    ax.set_title("Tingkat alert tiap cluster bernama (data uji)")
+    _savefig(fig, figures_dir / "clu_cluster_alert_rate.png")
+
+    # 4. Cluster sizes on log scale with accurate numeric placement (fixes dot-thousand parsing bug)
+    by_size = sorted(profiles, key=lambda r: r["size"])
+    labels_size = [format_cluster_label(r["cluster"], names, include_id=True, max_len=44) for r in by_size]
+    sizes = [int(r["size"]) for r in by_size]
+    colors_size = [family_colors.get(r.get("cluster_family_key", "unassigned"), "#4C78A8") for r in by_size]
+
+    fig, ax = plt.subplots(figsize=(11.5, 7.8))
+    y_pos = np.arange(len(by_size))
+    ax.hlines(y=y_pos, xmin=1, xmax=sizes, color=colors_size, linewidth=2.2, alpha=0.8)
+    ax.scatter(sizes, y_pos, color=colors_size, s=48, zorder=3)
+    ax.set_xscale("log")
+    ax.set_xlim(0.8, max(sizes) * 4.5)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(labels_size, fontsize=8.5)
+    for y, row in zip(y_pos, by_size):
+        s_val = int(row["size"])
+        pct = 100.0 * float(row["share"])
+        ax.text(s_val * 1.18, y, f"{_fmt_idn(s_val)} ({_fmt_idn(pct, 2)}%)", va="center", fontsize=8)
+    ax.set_xlabel("Jumlah jendela uji (skala logaritmik)")
+    ax.set_ylabel("Cluster (ID & nama)")
+    ax.set_title("Ukuran 23 cluster aktif pada data uji (skala logaritmik)")
+    ax.grid(axis="x", linestyle=":", alpha=0.5)
+    _savefig(fig, figures_dir / "clu_cluster_sizes.png")
+
+    # 5. Confusion heatmap: alert tag vs named cluster
+    confusion = pd.crosstab(pd.Series(plot_labels, name="Tag alert"),
+                            pd.Series(sample_clusters, name="Cluster"),
+                            normalize="columns")
+    ordered_cols = sorted(confusion.columns, key=lambda c: int(c))
+    confusion = confusion[ordered_cols]
+    confusion.columns = [format_cluster_label(int(c), names, include_id=True, max_len=28) for c in ordered_cols]
+    fig, ax = plt.subplots(figsize=(14.5, 8.2))
+    sns.heatmap(confusion, cmap="Blues", ax=ax, cbar_kws={"label": "Proporsi per cluster"})
+    ax.set_title("Komposisi tag alert per cluster bernama (sampel uji)")
+    ax.set_xlabel("Cluster")
+    ax.set_ylabel("Tag alert")
+    plt.setp(ax.get_xticklabels(), rotation=45, ha="right", fontsize=8)
+    plt.setp(ax.get_yticklabels(), fontsize=8)
+    _savefig(fig, figures_dir / "clu_confusion_tag_vs_cluster.png")
+
+
+def _build_all48_catalog(cfg: dict) -> tuple[pd.DataFrame, dict[int, tuple[float, float]]]:
+    """Predict LSTM cluster assignments across train/val/test to catalog all 48 centroids."""
+    names, _ = load_cluster_names()
+    hand = np.load(REPO_ROOT / "handoff" / "windows.npz")
+    model_cfg = json.loads((REPO_ROOT / "artifacts" / "models" / "lstm" / "config.json").read_text(encoding="utf-8"))["model"]
+    model = build_model(model_cfg, int(model_cfg["vocab_size"]), "lstm")
+    ckpt = torch.load(REPO_ROOT / "artifacts" / "models" / "lstm" / "best.pt", map_location="cpu", weights_only=False)
+    model.load_state_dict(ckpt["model"])
+    bundle = joblib.load(REPO_ROOT / "artifacts" / "clusters" / "kmeans_lstm.joblib")
+    vocab = json.loads((REPO_ROOT / "artifacts" / "vocab.json").read_text(encoding="utf-8"))["event_to_index"]
+    idx2evt = {int(v): int(k) for k, v in vocab.items()}
+    templates = pd.read_csv(REPO_ROOT / "data" / "processed" / "templates.csv").set_index("event_id")["template"].to_dict()
+
+    preds, splits_x = {}, {}
+    batch_size = int(cfg["embed"]["batch_size"])
+    pooling = str(cfg["embed"]["pooling"])
+    for sp in ("train", "val", "test"):
+        x = hand[f"X_{sp}"]
+        splits_x[sp] = x
+        emb = embed_windows(model, x, pooling=pooling, batch_size=batch_size, device="cpu")
+        preds[sp] = bundle["model"].predict(bundle["scaler"].transform(emb))
+
+    test_unk_stats: dict[int, tuple[float, float]] = {}
+    rows = []
+    n_clusters = int(bundle["k"])
+    for cid in range(n_clusters):
+        tr_m = preds["train"] == cid
+        va_m = preds["val"] == cid
+        te_m = preds["test"] == cid
+        te_sub = splits_x["test"][te_m]
+        unk_tok = float((te_sub == 1).mean()) if te_m.any() else float("nan")
+        unk_win = float((te_sub == 1).any(axis=1).mean()) if te_m.any() else float("nan")
+        if te_m.any():
+            test_unk_stats[cid] = (unk_tok, unk_win)
+
+        ref_sub = te_sub if te_m.any() else (splits_x["train"][tr_m] if tr_m.any() else splits_x["val"][va_m])
+        top_tpl = "<CENTROID KOSONG>"
+        if len(ref_sub):
+            valid = ref_sub[ref_sub > 1]
+            if len(valid):
+                ids, cnts = np.unique(valid, return_counts=True)
+                best_tok = int(ids[np.argmax(cnts)])
+                top_tpl = str(templates.get(idx2evt.get(best_tok, -1), "<UNK>"))
+            else:
+                top_tpl = "<UNK>"
+        meta = names.get(cid, {})
+        rows.append({
+            "cluster": cid,
+            "cluster_name": meta.get("cluster_name", f"Cluster {cid}"),
+            "cluster_family": meta.get("cluster_family", ""),
+            "status_in_test": meta.get("status_in_test", "active" if te_m.any() else "inactive_in_test"),
+            "train_size": int(tr_m.sum()),
+            "val_size": int(va_m.sum()),
+            "test_size": int(te_m.sum()),
+            "unk_token_share_test": unk_tok,
+            "unk_window_share_test": unk_win,
+            "dominant_non_unk_template": top_tpl,
+        })
+    return pd.DataFrame(rows), test_unk_stats
+
+
+def refresh_named_outputs(config_path: str = "configs/default.yaml", figures_only: bool = False) -> dict:
+    """Enrich existing S06 cluster profiles, tables, and figures with Indonesian cluster names."""
+    cfg = load_config(config_path)
+    out_root = REPO_ROOT / "artifacts" / "clusters"
+    report_root = REPO_ROOT / "reports"
+    profiles_path = out_root / "cluster_profiles.json"
+    profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
+    n_all_centroids = len(profiles)
+
+    if not figures_only:
+        all48_df, test_unk_stats = _build_all48_catalog(cfg)
+        all48_df.to_csv(report_root / "tables" / "cluster_names_all48.csv", index=False)
+        n_all_centroids = len(all48_df)
+
+        for p in profiles:
+            cid = int(p["cluster"])
+            if cid in test_unk_stats:
+                p["unk_token_share"], p["unk_window_share"] = test_unk_stats[cid]
+        profiles = enrich_cluster_profiles(profiles)
+        _save_cluster_profile_tables(profiles, out_root, report_root)
+
+        mixing_path = report_root / "tables" / "cluster_mixing.csv"
+        if mixing_path.is_file():
+            names, _ = load_cluster_names()
+            mixing_df = pd.read_csv(mixing_path)
+            mixing_df["cluster_name"] = [names.get(int(c), {}).get("cluster_name", f"Cluster {int(c)}")
+                                         for c in mixing_df["cluster"]]
+            mixing_df["cluster_family"] = [names.get(int(c), {}).get("cluster_family", "")
+                                           for c in mixing_df["cluster"]]
+            cols = ["cluster", "cluster_name", "cluster_family"] + [
+                c for c in mixing_df.columns if c not in ("cluster", "cluster_name", "cluster_family")
+            ]
+            mixing_df[cols].to_csv(mixing_path, index=False)
+    else:
+        profiles = enrich_cluster_profiles(profiles)
+
+    results_path = report_root / "results.json"
+    test_alert_rate = None
+    best_deep = "lstm"
+    if results_path.is_file():
+        res = json.loads(results_path.read_text(encoding="utf-8"))
+        best_deep = res.get("clustering_summary", {}).get("best_deep_representation", "lstm")
+        test_alert_rate = res.get("preprocessing", {}).get("per_split", {}).get("test", {}).get("alert_window_ratio")
+
+    sample_data = np.load(out_root / "umap_sample.npz")
+    _plot_named_cluster_figures(profiles, sample_data, best_deep, report_root / "figures", test_alert_rate)
+    return {"n_named_test_clusters": len(profiles), "n_all_centroids": n_all_centroids}
 
 
 def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict:
@@ -288,22 +559,14 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict
     hdbscan_metrics["representation"] = best_deep
     metrics_rows.append(hdbscan_metrics)
 
+    test_profiles = []
     if not sample:
         # Profile the test windows, which have not influenced model selection or fitting.
         test_profiles = _profile_clusters(
             best_features[best_deep]["test"], best_prediction, splits["test"], windows_all,
             split_meta["test"], vocab, templates,
         )
-        (out_root / "cluster_profiles.json").write_text(json.dumps(test_profiles, indent=2) + "\n", encoding="utf-8")
-        pd.DataFrame([{
-            "cluster": profile["cluster"],
-            "size": profile["size"],
-            "share": profile["share"],
-            "alert_window_rate": profile["alert_window_rate"],
-            "mean_ts_start": profile["mean_ts_start"],
-            "top_alert_tags": " | ".join(item["tag"] for item in profile["top_alert_tags"]),
-            "top_events": " | ".join(item["template"] for item in profile["top_events_by_frequency"][:3]),
-        } for profile in test_profiles]).to_csv(report_root / "tables" / "cluster_profiles.csv", index=False)
+        _save_cluster_profile_tables(test_profiles, out_root, report_root)
 
     sweep = pd.DataFrame(sweep_rows)
     metrics = pd.DataFrame(metrics_rows)
@@ -312,44 +575,10 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict
     _plot_sweep(sweep, report_root / "figures" / "clu_k_sweep.png")
 
     sample_data = np.load(out_root / "umap_sample.npz")
-    sample_clusters = sample_data["cluster"]
-    sample_alerts = sample_data["has_alert"]
-    plot_labels = sample_data["alert_tag"]
-    sample_coords = sample_data["coordinates"]
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    axes[0].scatter(sample_coords[:, 0], sample_coords[:, 1], c=sample_clusters, s=3, cmap="tab20")
-    axes[0].set_title(f"UMAP test windows: cluster ({best_deep})")
-    axes[1].scatter(sample_coords[:, 0], sample_coords[:, 1], c=sample_alerts.astype(int), s=3,
-                     cmap="coolwarm", vmin=0, vmax=1)
-    axes[1].set_title("UMAP test windows: alert / non-alert")
-    for ax in axes:
-        ax.set_xlabel("UMAP 1")
-        ax.set_ylabel("UMAP 2")
-    _savefig(fig, report_root / "figures" / "clu_umap_clusters.png")
-
-    fig, ax = plt.subplots(figsize=(7, 5))
-    ax.scatter(sample_coords[:, 0], sample_coords[:, 1], c=sample_alerts.astype(int), s=3,
-               cmap="coolwarm", vmin=0, vmax=1)
-    ax.set_title("UMAP test windows: alert / non-alert")
-    ax.set_xlabel("UMAP 1")
-    ax.set_ylabel("UMAP 2")
-    _savefig(fig, report_root / "figures" / "clu_umap_alerts.png")
-
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    alert_rates = [row["alert_window_rate"] for row in test_profiles] if not sample else []
-    if alert_rates:
-        ax.bar([row["cluster"] for row in test_profiles], alert_rates, color="#E45756")
-        ax.set_xlabel("Cluster")
-        ax.set_ylabel("Proporsi jendela ber-alert")
-    ax.set_title("Tingkat alert per cluster")
-    _savefig(fig, report_root / "figures" / "clu_cluster_alert_rate.png")
-
-    confusion = pd.crosstab(pd.Series(plot_labels, name="Tag alert"), pd.Series(sample_clusters, name="Cluster"),
-                            normalize="columns")
-    fig, ax = plt.subplots(figsize=(10, 6))
-    sns.heatmap(confusion, cmap="Blues", ax=ax)
-    ax.set_title("Komposisi tag alert per cluster (sampel test)")
-    _savefig(fig, report_root / "figures" / "clu_confusion_tag_vs_cluster.png")
+    _plot_named_cluster_figures(
+        test_profiles, sample_data, best_deep, report_root / "figures",
+        test_alert_rate=float(np.mean(labels["has_alert"]["test"])),
+    )
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
     validation_frame = pd.DataFrame([
@@ -390,8 +619,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/default.yaml")
     parser.add_argument("--sample", action="store_true")
+    parser.add_argument("--refresh-names", action="store_true",
+                        help="enrich existing S06 profiles and redraw named cluster figures")
+    parser.add_argument("--figures", action="store_true",
+                        help="only redraw named cluster figures from saved profiles")
     args = parser.parse_args()
-    result = run(args.config, args.sample)
+    if args.refresh_names or args.figures:
+        result = refresh_named_outputs(args.config, figures_only=args.figures)
+    else:
+        result = run(args.config, args.sample)
     print(json.dumps(result, indent=2))
     return 0
 

@@ -1,0 +1,209 @@
+# Descriptive Indonesian names and semantic families for all 48 MiniBatchKMeans (LSTM) clusters.
+# Active test clusters (23) follow the verified profiles in artifacts/clusters/cluster_profiles.json
+# and reports/tables/cluster_mixing.csv; inactive-in-test clusters (25) are labeled from train/val splits.
+
+families:
+  unk_noise: "Kebisingan / Event Baru (UNK)"
+  routine_empty: "Aktivitas Rutin & Pesan Kosong"
+  hw_correctable: "Error Hardware / Memori Terkoreksi"
+  app_io_failure: "Kegagalan Aplikasi & I/O"
+  node_interrupt: "Gangguan Node, Konfigurasi & Interupsi"
+  serious_alert: "Kejadian Serius (Alert Tinggi)"
+  train_only_or_empty: "Pola Periode Latih / Centroid Kosong di Uji"
+
+clusters:
+  # --- 23 cluster aktif pada data test ---
+  0:
+    name: "VPD node card tidak cocok"
+    family: node_interrupt
+    status_in_test: active
+  4:
+    name: "Floating point alignment (varian)"
+    family: hw_correctable
+    status_in_test: active
+  6:
+    name: "Floating point alignment exception"
+    family: hw_correctable
+    status_in_test: active
+  7:
+    name: "Program menghasilkan core file"
+    family: app_io_failure
+    status_in_test: active
+  8:
+    name: "Banjir CE memori ringan"
+    family: hw_correctable
+    status_in_test: active
+  10:
+    name: "Node card tidak berfungsi penuh"
+    family: node_interrupt
+    status_in_test: active
+  13:
+    name: "Assert proxy DB & timeout Ido"
+    family: app_io_failure
+    status_in_test: active
+  14:
+    name: "Machine check & register DCR"
+    family: node_interrupt
+    status_in_test: active
+  15:
+    name: "Konfigurasi FP/cache & prefetch"
+    family: node_interrupt
+    status_in_test: active
+  16:
+    name: "Satu jendela pesan kosong (outlier)"
+    family: routine_empty
+    status_in_test: active
+  17:
+    name: "Pesan kosong (<EMPTY>) & iar/dear"
+    family: routine_empty
+    status_in_test: active
+  20:
+    name: "Gagal login (ciod) & soket CioStream"
+    family: serious_alert
+    status_in_test: active
+  23:
+    name: "Floating point alignment (kecil)"
+    family: hw_correctable
+    status_in_test: active
+  24:
+    name: "Gagal memuat program image / Lustre"
+    family: app_io_failure
+    status_in_test: active
+  26:
+    name: "Perubahan status chip Ido"
+    family: node_interrupt
+    status_in_test: active
+  30:
+    name: "Obrolan rutin alamat instruksi/data (iar/dear)"
+    family: routine_empty
+    status_in_test: active
+  32:
+    name: "Interupsi program & data store"
+    family: node_interrupt
+    status_in_test: active
+  34:
+    name: "Pesan tak dikenal (UNK) + debugger mati"
+    family: unk_noise
+    status_in_test: active
+  36:
+    name: "Parity error cache instruksi terkoreksi"
+    family: hw_correctable
+    status_in_test: active
+  38:
+    name: "Kernel dihentikan (kernel terminated)"
+    family: serious_alert
+    status_in_test: active
+  42:
+    name: "Interupsi program & instruksi (langka)"
+    family: node_interrupt
+    status_in_test: active
+  43:
+    name: "Error CE/DDR bercampur UNK"
+    family: hw_correctable
+    status_in_test: active
+  46:
+    name: "iar/dear & floating point (varian)"
+    family: routine_empty
+    status_in_test: active
+
+  # --- 25 cluster yang tidak muncul di test (20 hanya train/val, 5 kosong) ---
+  1:
+    name: "Generating core (train saja - varian A)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  2:
+    name: "Double-hummer alignment (train saja - kecil)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  3:
+    name: "Program interrupt (train saja - varian A)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  5:
+    name: "Program interrupt (train saja - varian B)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  9:
+    name: "Dump register hex periode latih (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  11:
+    name: "Double-hummer alignment (train saja - besar A)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  12:
+    name: "Data storage interrupt (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  18:
+    name: "Generating core (train saja - varian B)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  19:
+    name: "Gagal memuat program image (train & val saja)"
+    family: train_only_or_empty
+    status_in_test: val_only_no_test
+  21:
+    name: "Centroid kosong (tanpa anggota di train/val/test)"
+    family: train_only_or_empty
+    status_in_test: empty_all_splits
+  22:
+    name: "Centroid kosong (tanpa anggota di train/val/test)"
+    family: train_only_or_empty
+    status_in_test: empty_all_splits
+  25:
+    name: "Data TLB error interrupt (train saja - besar)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  27:
+    name: "iar/dear periode latih (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  28:
+    name: "Generating core dominan periode latih (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  29:
+    name: "Instruction address hex (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  31:
+    name: "Store operation counter (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  33:
+    name: "Double-hummer alignment (train saja - mikro)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  35:
+    name: "Status problem state sup/usr (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  37:
+    name: "Data store interrupt caused by (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  39:
+    name: "Centroid kosong (tanpa anggota di train/val/test)"
+    family: train_only_or_empty
+    status_in_test: empty_all_splits
+  40:
+    name: "Centroid kosong (tanpa anggota di train/val/test)"
+    family: train_only_or_empty
+    status_in_test: empty_all_splits
+  41:
+    name: "Disable store gathering (train saja)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  44:
+    name: "Double-hummer alignment (train saja - besar B)"
+    family: train_only_or_empty
+    status_in_test: train_only
+  45:
+    name: "Centroid kosong (tanpa anggota di train/val/test)"
+    family: train_only_or_empty
+    status_in_test: empty_all_splits
+  47:
+    name: "Data TLB error interrupt (train saja - kecil)"
+    family: train_only_or_empty
+    status_in_test: train_only
