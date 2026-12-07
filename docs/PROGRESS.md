@@ -10,8 +10,8 @@ Updated at the end of every stage. Status values: `todo`, `in progress`, `waitin
 | S03 | Pattern mining | done | 2026-11-25 | `scripts/s03_patterns.py`, `src/bgllog/patterns.py`, `reports/tables/{frequent_itemsets,association_rules,sequential_patterns_prealert,pattern_examples}.csv`, `artifacts/patterns/*`, `reports/figures/pat_*.png`, notes (ID + EN) | 606 P + 606 C windows, 83 rules, 293 sequences; 4 honesty checks pass; low recall |
 | S04 | Training code + handoff package | done | 2026-11-25 | `src/bgllog/{models,train,embed}.py`, `scripts/{train,check_gpu,s04_make_handoff}.py`, `scripts/train_all.ps1`, `docs/GPU-HANDOFF-FRIEND.md`, notes (ID + EN) | 43 tests pass; train_all.ps1 untested on Windows |
 | S05 | GPU hand-off, merge, embeddings | done | 2026-11-25 | `handoff/results/{lstm,gru}/`, `artifacts/models/{lstm,gru}/`, `reports/tables/dl_model_comparison.csv`, `reports/figures/dl_loss_curves.png`, notes (ID + EN) | RTX 5060/CUDA 12.8; all-window top-1 below bigram, UNK-free top-1 above |
-| S06 | Clustering | done | 2026-11-25 | `artifacts/clusters/`, `reports/tables/{clustering_metrics,clustering_k_sweep,cluster_profiles,cluster_mixing}.csv`, `reports/figures/clu_*.png`, notes (ID + EN) | LSTM selected by validation tie-break; KMeans tag NMI 0.0959, HDBSCAN noise 21.46% |
-| S07 | Evaluation + analysis | plan | | `docs/stages/S07-evaluation-and-analysis.md` | not started |
+| S06 | Clustering | done | 2026-11-25 | `artifacts/clusters/`, `configs/cluster_names.yaml`, `reports/tables/{clustering_metrics,clustering_k_sweep,cluster_profiles,cluster_mixing,cluster_names_all48}.csv`, `reports/figures/clu_*.png`, notes (ID + EN) | LSTM selected by validation tie-break; KMeans tag NMI 0.0959, HDBSCAN noise 21.46%; all 48 centroids named & grouped into 6 families (2026-12-06) |
+| S07 | Evaluation + analysis | in progress | | `src/bgllog/evaluation.py`, `scripts/s07_evaluate.py`, `docs/limitations.md`, `reports/tables/{final_summary,eval_alert_coverage,eval_cluster_families,eval_tag_separation,eval_error_examples,eval_dl_loss_distribution}.csv`, `reports/figures/eval_*.png`, notes (ID + EN) | Core evaluation, named-cluster coverage, error examples & limitations done; `eval_anomaly_score`, `eval_val_vs_test` & `eval_window_size_sensitivity` await `BGL.log` (`windows_meta.parquet` & `parsed.parquet`) |
 | S08 | Streamlit app | plan | | `docs/stages/S08-streamlit-app.md` | not started |
 | S09 | Report draft + final check | plan | | `docs/stages/S09-report-defense-and-final-check.md` | not started |
 | S10 | Progress deck (lecturer addition) | done | 2026-12-01 | `scripts/s10_build_slides.py`, `configs/slides.yaml`, `reports/slides/progress-fp.pptx` | 12 slides in Indonesian, covers S00 to S06 |
@@ -38,6 +38,8 @@ Record every deviation from the specs here (date, stage, what, why).
 | 2026-12-01 | S10 | Deck covers only S00 to S06; S07 to S09 appear as `menyusul` with the stage list, no S07 numbers | Presenting only what the team can explain, per Nafi |
 | 2026-12-01 | S10 | Deck cites two comparison papers instead of five, and drops app, evaluation and report artifacts from the repo | Nafi's scope call; the report plan keeps the five references in `docs/references.md` |
 
+| 2026-12-06 | S06/S07 | Added `configs/cluster_names.yaml`, `cluster_names_all48.csv`, and named cluster figures; implemented partial S07 (`evaluation.py`, `s07_evaluate.py`, `limitations.md`) on committed artifacts | Makes all 48 centroids interpretable for the report/app without fabricating metrics that require missing local `windows_meta.parquet` / `parsed.parquet` |
+
 ## Next action
 
-S00 to S06 and the S10 deck are done. Next: S07 to S09 following `docs/stages/`, then the S11 demos.
+S00 to S06 (with named clusters) and S10 deck are done; S07 core evaluation and limitations are complete (remaining anomaly AUROC and window-size sensitivity checks run automatically once `BGL.log` is placed in `data/raw/` and `s01`–`s02` finish). Next: S08 (Streamlit app), S09 (final report & defense pack), and S11 demos.

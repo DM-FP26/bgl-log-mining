@@ -23,5 +23,8 @@
 | clu_representation_comparison.png | Silhouette validasi tiap representasi | 4.5 |
 | clu_umap_clusters.png | Peta UMAP data uji menurut klaster dan status alert | 4.5 |
 | clu_umap_alerts.png | Peta UMAP data uji menurut status alert | 4.5 |
-| clu_cluster_alert_rate.png | Proporsi jendela ber-alert tiap klaster | 4.5 |
-| clu_confusion_tag_vs_cluster.png | Komposisi tag alert tiap klaster | 4.5 |
+| clu_cluster_alert_rate.png | Proporsi jendela ber-alert tiap cluster bernama | 4.5 |
+| clu_cluster_sizes.png | Ukuran 23 cluster aktif bernama pada data uji | 4.5 |
+| clu_confusion_tag_vs_cluster.png | Komposisi tag alert tiap cluster bernama | 4.5 |
+| eval_dl_vs_baselines.png | Perbandingan akurasi Next-Event DL terhadap baseline | 4.6 |
+| eval_overview.png | Ringkasan evaluasi keseluruhan (S01-S07) | 4.6 |
