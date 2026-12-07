@@ -42,5 +42,6 @@ The sample run writes beneath `artifacts/sample/` and `reports/sample/`; the ful
 ## Issues and resolution
 The full log was initially unavailable locally and Zenodo resolution failed. After the user supplied `data/raw/BGL.log`, S02 regenerated the local metadata required for S06. The UMAP scatter omits 24 of the configured 30,000 test points because their coordinates were non-finite; the full-size app artifact is therefore 29,976 points. No validation or test rows were used to fit the clustering pipeline.
 
-## Correction (S07)
-96.8% of the tokens in cluster 34 are UNK. Profile top events exclude UNK, so the description of cluster 34 above covers only a small part of its content. See `reports/tables/cluster_mixing.csv`.
+## Correction and Named Clusters (S07)
+- 96.8% of the tokens in cluster 34 are UNK. Profile top events exclude UNK, so the description of cluster 34 above covers only a small part of its content. See `reports/tables/cluster_mixing.csv`.
+- All 48 LSTM centroids are now labeled with descriptive Indonesian names and 6 semantic families in `configs/cluster_names.yaml`, `artifacts/clusters/cluster_profiles.json`, `reports/tables/cluster_profiles.csv`, and `reports/tables/cluster_names_all48.csv`, with updated named plots (`clu_cluster_sizes.png`, `clu_cluster_alert_rate.png`, `clu_confusion_tag_vs_cluster.png`, `clu_umap_clusters.png`).

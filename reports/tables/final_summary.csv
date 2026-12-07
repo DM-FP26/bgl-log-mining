@@ -1,0 +1,20 @@
+section,metric,value,stage
+Dataset,Jumlah baris log mentah,4747963,S01
+Dataset,Baris alert / rasio alert,348460 (7.34%),S01
+Dataset,Baris FATAL bukan alert,"507103 / 855501 (59,28%)",S01
+Data kotor,Pesan kosong / node hilang,34470 / 116659,S01
+Preprocessing,Template Drain3 / kosakata (incl. PAD+UNK),396 / 241,S02
+Preprocessing,Total jendela (train/val/test/gap),474795 (332356/71219/71216/4),S02
+Concept drift,Rasio token UNK (train/val/test),0.002% / 2.16% / 60.47%,S02
+Pattern mining,Jendela pra-alert / kontrol / aturan / sekuens,606 / 606 / 83 / 293,S03
+Pattern mining,Stabilitas temporal hold-out 70/30 (median lift top-20),"1.77 (60% >= 1,2)",S03
+Deep learning,Top-1 test semua jendela (LSTM / GRU / Bigram / Repeat-last),95.77% / 96.03% / 96.27% / 95.76%,S05
+Deep learning,Top-1 test bebas UNK (LSTM / GRU / Bigram / Repeat-last),96.03% / 96.02% / 95.37% / 94.31%,S05
+Deep learning,Top-1 pada perubahan event bebas UNK (LSTM / GRU / Bigram),45.03% / 46.33% / 30.10%,S05
+Clustering,LSTM K-Means (k=48): Silhouette / NMI tag / ARI alert,0.8468 / 0.0959 / -0.0446,S06
+Clustering,GRU K-Means (k=32): Silhouette / NMI tag / ARI alert,0.8104 / 0.0787 / -0.0337,S06
+Clustering,Baseline K-Means NMI tag (BoW k=24 / TF-IDF+SVD k=24),0.0407 / 0.0364,S06
+Clustering,"HDBSCAN (LSTM, UMAP 10d): klaster / noise / NMI tag",113 / 21.46% / 0.0354,S06
+Sanity check,NMI label acak tertinggi (LSTM tag alert),0.0019,S06
+Evaluasi klaster,Klaster aktif di test / mayoritas-alert (>50%),23 dari 48 / 1 (#38 Kernel dihentikan (kernel terminated)),S07
+Evaluasi klaster,Cakupan alert di klaster mayoritas-alert,518 / 6005 (8.63%),S07

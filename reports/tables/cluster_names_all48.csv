@@ -1,0 +1,49 @@
+cluster,cluster_name,cluster_family,status_in_test,train_size,val_size,test_size,unk_token_share_test,unk_window_share_test,dominant_non_unk_template
+0,VPD node card tidak cocok,"Gangguan Node, Konfigurasi & Interupsi",active,1626,610,147,0.0336734693877551,0.14285714285714285,Node card VPD check: <*> node in processor card slot <*> do not match. VPD ecid <*> found <*>
+1,Generating core (train saja - varian A),Pola Periode Latih / Centroid Kosong di Uji,train_only,2872,0,0,,,generating core.<NUM>
+2,Double-hummer alignment (train saja - kecil),Pola Periode Latih / Centroid Kosong di Uji,train_only,232,0,0,,,<NUM> double-hummer alignment exceptions
+3,Program interrupt (train saja - varian A),Pola Periode Latih / Centroid Kosong di Uji,train_only,2969,0,0,,,program interrupt: <*> <*>
+4,Floating point alignment (varian),Error Hardware / Memori Terkoreksi,active,300,1463,60,0.0033333333333333335,0.06666666666666667,<NUM> floating point alignment exceptions
+5,Program interrupt (train saja - varian B),Pola Periode Latih / Centroid Kosong di Uji,train_only,1179,0,0,,,program interrupt: <*> <*>
+6,Floating point alignment exception,Error Hardware / Memori Terkoreksi,active,17037,5247,1093,0.0,0.0,<NUM> floating point alignment exceptions
+7,Program menghasilkan core file,Kegagalan Aplikasi & I/O,active,2618,2022,1590,0.010880503144654089,0.0660377358490566,ciod: generated <NUM> core files for program <*>
+8,Banjir CE memori ringan,Error Hardware / Memori Terkoreksi,active,6500,7564,4200,0.045464285714285714,0.2907142857142857,"CE sym <NUM>, at <HEX>, mask <HEX>"
+9,Dump register hex periode latih (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,1358,0,0,,,<NUM>:<HEXW> <NUM>:<NUM> <*> <*>
+10,Node card tidak berfungsi penuh,"Gangguan Node, Konfigurasi & Interupsi",active,3849,919,314,0.013694267515923567,0.1305732484076433,Node card is not fully functional
+11,Double-hummer alignment (train saja - besar A),Pola Periode Latih / Centroid Kosong di Uji,train_only,14292,0,0,,,<NUM> double-hummer alignment exceptions
+12,Data storage interrupt (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,6221,0,0,,,data storage interrupt
+13,Assert proxy DB & timeout Ido,Kegagalan Aplikasi & I/O,active,2032,6804,14,0.05714285714285714,0.2857142857142857,idoproxydb hit ASSERT condition: ASSERT <*> Source <*> Source line=<NUM> Function=int <*> <*>
+14,Machine check & register DCR,"Gangguan Node, Konfigurasi & Interupsi",active,3403,17,18,0.05277777777777778,0.6111111111111112,DCR <HEX> : <HEX>
+15,Konfigurasi FP/cache & prefetch,"Gangguan Node, Konfigurasi & Interupsi",active,9536,208,238,0.0934873949579832,0.6974789915966386,floating pt ex mode <NUM> enable......<NUM>
+16,Satu jendela pesan kosong (outlier),Aktivitas Rutin & Pesan Kosong,active,1993,0,1,0.0,0.0,<EMPTY>
+17,Pesan kosong (<EMPTY>) & iar/dear,Aktivitas Rutin & Pesan Kosong,active,477,3031,1383,3.6153289949385395e-05,0.0007230657989877079,<EMPTY>
+18,Generating core (train saja - varian B),Pola Periode Latih / Centroid Kosong di Uji,train_only,812,0,0,,,generating core.<NUM>
+19,Gagal memuat program image (train & val saja),Pola Periode Latih / Centroid Kosong di Uji,val_only_no_test,2106,102,0,,,"ciod: Error loading <*> invalid or missing program image, <*> <*> <*>"
+20,Gagal login (ciod) & soket CioStream,Kejadian Serius (Alert Tinggi),active,2775,3335,545,0.005137614678899082,0.027522935779816515,ciod: LOGIN <*> failed: No such file or directory
+21,Centroid kosong (tanpa anggota di train/val/test),Pola Periode Latih / Centroid Kosong di Uji,empty_all_splits,0,0,0,,,<CENTROID KOSONG>
+22,Centroid kosong (tanpa anggota di train/val/test),Pola Periode Latih / Centroid Kosong di Uji,empty_all_splits,0,0,0,,,<CENTROID KOSONG>
+23,Floating point alignment (kecil),Error Hardware / Memori Terkoreksi,active,2146,732,10,0.0,0.0,<NUM> floating point alignment exceptions
+24,Gagal memuat program image / Lustre,Kegagalan Aplikasi & I/O,active,3328,6874,2826,0.020912951167728237,0.056617126680820945,"ciod: Error loading <*> invalid or missing program image, Permission denied"
+25,Data TLB error interrupt (train saja - besar),Pola Periode Latih / Centroid Kosong di Uji,train_only,15178,0,0,,,data TLB error interrupt
+26,Perubahan status chip Ido,"Gangguan Node, Konfigurasi & Interupsi",active,1896,427,53,0.08773584905660377,0.4528301886792453,Ido chip status changed: <*> ip=<IP> v=<NUM> t=<NUM> status=M <*> <*> <NUM> <NUM>:<NUM>:<NUM> <*> <NUM>
+27,iar/dear periode latih (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,2563,0,0,,,iar <*> dear <*>
+28,Generating core dominan periode latih (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,166829,0,0,,,generating core.<NUM>
+29,Instruction address hex (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,4068,0,0,,,instruction address: <HEX>
+30,Obrolan rutin alamat instruksi/data (iar/dear),Aktivitas Rutin & Pesan Kosong,active,8792,22268,9307,0.0,0.0,iar <*> dear <*>
+31,Store operation counter (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,1073,0,0,,,store operation.............................<NUM>
+32,Interupsi program & data store,"Gangguan Node, Konfigurasi & Interupsi",active,2339,1,6,0.041666666666666664,0.6666666666666666,program interrupt: <*> <*>
+33,Double-hummer alignment (train saja - mikro),Pola Periode Latih / Centroid Kosong di Uji,train_only,74,0,0,,,<NUM> double-hummer alignment exceptions
+34,Pesan tak dikenal (UNK) + debugger mati,Kebisingan / Event Baru (UNK),active,3424,3930,43870,0.9681844084795989,0.9850695235924322,ciod: pollControlDescriptors: Detected the debugger died.
+35,Status problem state sup/usr (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,728,0,0,,,"problem state (<NUM>=sup,<NUM>=usr).......<NUM>"
+36,Parity error cache instruksi terkoreksi,Error Hardware / Memori Terkoreksi,active,6658,406,3467,0.0005768676088837611,0.008076146524372656,instruction cache parity error corrected
+37,Data store interrupt caused by (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,2870,0,0,,,data store interrupt caused by <*>
+38,Kernel dihentikan (kernel terminated),Kejadian Serius (Alert Tinggi),active,1164,234,518,0.01447876447876448,0.03861003861003861,rts: kernel terminated for reason <NUM>
+39,Centroid kosong (tanpa anggota di train/val/test),Pola Periode Latih / Centroid Kosong di Uji,empty_all_splits,0,0,0,,,<CENTROID KOSONG>
+40,Centroid kosong (tanpa anggota di train/val/test),Pola Periode Latih / Centroid Kosong di Uji,empty_all_splits,0,0,0,,,<CENTROID KOSONG>
+41,Disable store gathering (train saja),Pola Periode Latih / Centroid Kosong di Uji,train_only,1443,0,0,,,disable store gathering..................<NUM>
+42,Interupsi program & instruksi (langka),"Gangguan Node, Konfigurasi & Interupsi",active,4517,6,2,0.0,0.0,program interrupt: <*> <*>
+43,Error CE/DDR bercampur UNK,Error Hardware / Memori Terkoreksi,active,5118,4416,1502,0.1822902796271638,0.5459387483355526,"CE sym <NUM>, at <HEX>, mask <HEX>"
+44,Double-hummer alignment (train saja - besar B),Pola Periode Latih / Centroid Kosong di Uji,train_only,13837,0,0,,,<NUM> double-hummer alignment exceptions
+45,Centroid kosong (tanpa anggota di train/val/test),Pola Periode Latih / Centroid Kosong di Uji,empty_all_splits,0,0,0,,,<CENTROID KOSONG>
+46,iar/dear & floating point (varian),Aktivitas Rutin & Pesan Kosong,active,64,603,52,0.0,0.0,iar <*> dear <*>
+47,Data TLB error interrupt (train saja - kecil),Pola Periode Latih / Centroid Kosong di Uji,train_only,60,0,0,,,data TLB error interrupt

@@ -224,7 +224,13 @@
         "event_id": 116,
         "template": "Node card VPD check: <*> node in processor card slot <*> do not match. VPD ecid <*> found <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0336734693877551,
+    "unk_window_share": 0.14285714285714285,
+    "cluster_name": "VPD node card tidak cocok",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 4,
@@ -419,7 +425,13 @@
         "event_id": 266,
         "template": "iar <*> dear <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0033333333333333335,
+    "unk_window_share": 0.06666666666666667,
+    "cluster_name": "Floating point alignment (varian)",
+    "cluster_family": "Error Hardware / Memori Terkoreksi",
+    "cluster_family_key": "hw_correctable",
+    "status_in_test": "active"
   },
   {
     "cluster": 6,
@@ -566,7 +578,13 @@
         "event_id": 157,
         "template": "<NUM> floating point alignment exceptions"
       }
-    ]
+    ],
+    "unk_token_share": 0.0,
+    "unk_window_share": 0.0,
+    "cluster_name": "Floating point alignment exception",
+    "cluster_family": "Error Hardware / Memori Terkoreksi",
+    "cluster_family_key": "hw_correctable",
+    "status_in_test": "active"
   },
   {
     "cluster": 7,
@@ -793,7 +811,13 @@
         "event_id": 259,
         "template": "ciod: generated <NUM> core files for program <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.010880503144654089,
+    "unk_window_share": 0.0660377358490566,
+    "cluster_name": "Program menghasilkan core file",
+    "cluster_family": "Kegagalan Aplikasi & I/O",
+    "cluster_family_key": "app_io_failure",
+    "status_in_test": "active"
   },
   {
     "cluster": 8,
@@ -1016,7 +1040,13 @@
         "event_id": 7,
         "template": "total of <NUM> ddr error(s) detected and corrected"
       }
-    ]
+    ],
+    "unk_token_share": 0.045464285714285714,
+    "unk_window_share": 0.2907142857142857,
+    "cluster_name": "Banjir CE memori ringan",
+    "cluster_family": "Error Hardware / Memori Terkoreksi",
+    "cluster_family_key": "hw_correctable",
+    "status_in_test": "active"
   },
   {
     "cluster": 10,
@@ -1239,7 +1269,13 @@
         "event_id": 116,
         "template": "Node card VPD check: <*> node in processor card slot <*> do not match. VPD ecid <*> found <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.013694267515923567,
+    "unk_window_share": 0.1305732484076433,
+    "cluster_name": "Node card tidak berfungsi penuh",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 13,
@@ -1366,7 +1402,13 @@
         "event_id": 178,
         "template": "LinkCard power module U58 is not accessible"
       }
-    ]
+    ],
+    "unk_token_share": 0.05714285714285714,
+    "unk_window_share": 0.2857142857142857,
+    "cluster_name": "Assert proxy DB & timeout Ido",
+    "cluster_family": "Kegagalan Aplikasi & I/O",
+    "cluster_family_key": "app_io_failure",
+    "status_in_test": "active"
   },
   {
     "cluster": 14,
@@ -1581,7 +1623,13 @@
         "event_id": 20,
         "template": "machine check <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.05277777777777778,
+    "unk_window_share": 0.6111111111111112,
+    "cluster_name": "Machine check & register DCR",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 15,
@@ -1796,7 +1844,13 @@
         "event_id": 46,
         "template": "icache prefetch <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0934873949579832,
+    "unk_window_share": 0.6974789915966386,
+    "cluster_name": "Konfigurasi FP/cache & prefetch",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 16,
@@ -1919,7 +1973,13 @@
         "event_id": 196,
         "template": "<EMPTY>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0,
+    "unk_window_share": 0.0,
+    "cluster_name": "Satu jendela pesan kosong (outlier)",
+    "cluster_family": "Aktivitas Rutin & Pesan Kosong",
+    "cluster_family_key": "routine_empty",
+    "status_in_test": "active"
   },
   {
     "cluster": 17,
@@ -2138,7 +2198,13 @@
         "event_id": 196,
         "template": "<EMPTY>"
       }
-    ]
+    ],
+    "unk_token_share": 3.6153289949385395e-05,
+    "unk_window_share": 0.0007230657989877079,
+    "cluster_name": "Pesan kosong (<EMPTY>) & iar/dear",
+    "cluster_family": "Aktivitas Rutin & Pesan Kosong",
+    "cluster_family_key": "routine_empty",
+    "status_in_test": "active"
   },
   {
     "cluster": 20,
@@ -2353,7 +2419,13 @@
         "event_id": 16,
         "template": "ciod: LOGIN <*> failed: No such file or directory"
       }
-    ]
+    ],
+    "unk_token_share": 0.005137614678899082,
+    "unk_window_share": 0.027522935779816515,
+    "cluster_name": "Gagal login (ciod) & soket CioStream",
+    "cluster_family": "Kejadian Serius (Alert Tinggi)",
+    "cluster_family_key": "serious_alert",
+    "status_in_test": "active"
   },
   {
     "cluster": 23,
@@ -2536,7 +2608,13 @@
         "event_id": 157,
         "template": "<NUM> floating point alignment exceptions"
       }
-    ]
+    ],
+    "unk_token_share": 0.0,
+    "unk_window_share": 0.0,
+    "cluster_name": "Floating point alignment (kecil)",
+    "cluster_family": "Error Hardware / Memori Terkoreksi",
+    "cluster_family_key": "hw_correctable",
+    "status_in_test": "active"
   },
   {
     "cluster": 24,
@@ -2763,7 +2841,13 @@
         "event_id": 10,
         "template": "ciod: Error loading <*> invalid or missing program image, No such file or directory"
       }
-    ]
+    ],
+    "unk_token_share": 0.020912951167728237,
+    "unk_window_share": 0.056617126680820945,
+    "cluster_name": "Gagal memuat program image / Lustre",
+    "cluster_family": "Kegagalan Aplikasi & I/O",
+    "cluster_family_key": "app_io_failure",
+    "status_in_test": "active"
   },
   {
     "cluster": 26,
@@ -2970,7 +3054,13 @@
         "event_id": 138,
         "template": "Ido chip status changed: <*> ip=<IP> v=<NUM> t=<NUM> status=M <*> <*> <NUM> <NUM>:<NUM>:<NUM> <*> <NUM>"
       }
-    ]
+    ],
+    "unk_token_share": 0.08773584905660377,
+    "unk_window_share": 0.4528301886792453,
+    "cluster_name": "Perubahan status chip Ido",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 30,
@@ -3081,7 +3171,13 @@
         "event_id": 266,
         "template": "iar <*> dear <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0,
+    "unk_window_share": 0.0,
+    "cluster_name": "Obrolan rutin alamat instruksi/data (iar/dear)",
+    "cluster_family": "Aktivitas Rutin & Pesan Kosong",
+    "cluster_family_key": "routine_empty",
+    "status_in_test": "active"
   },
   {
     "cluster": 32,
@@ -3300,7 +3396,13 @@
         "event_id": 20,
         "template": "machine check <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.041666666666666664,
+    "unk_window_share": 0.6666666666666666,
+    "cluster_name": "Interupsi program & data store",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 34,
@@ -3451,7 +3553,13 @@
         "event_id": 60,
         "template": "ciod: pollControlDescriptors: Detected the debugger died."
       }
-    ]
+    ],
+    "unk_token_share": 0.9681844084795989,
+    "unk_window_share": 0.9850695235924322,
+    "cluster_name": "Pesan tak dikenal (UNK) + debugger mati",
+    "cluster_family": "Kebisingan / Event Baru (UNK)",
+    "cluster_family_key": "unk_noise",
+    "status_in_test": "active"
   },
   {
     "cluster": 36,
@@ -3678,7 +3786,13 @@
         "event_id": 1,
         "template": "instruction cache parity error corrected"
       }
-    ]
+    ],
+    "unk_token_share": 0.0005768676088837611,
+    "unk_window_share": 0.008076146524372656,
+    "cluster_name": "Parity error cache instruksi terkoreksi",
+    "cluster_family": "Error Hardware / Memori Terkoreksi",
+    "cluster_family_key": "hw_correctable",
+    "status_in_test": "active"
   },
   {
     "cluster": 38,
@@ -3865,7 +3979,13 @@
         "event_id": 260,
         "template": "rts: kernel terminated for reason <NUM>"
       }
-    ]
+    ],
+    "unk_token_share": 0.01447876447876448,
+    "unk_window_share": 0.03861003861003861,
+    "cluster_name": "Kernel dihentikan (kernel terminated)",
+    "cluster_family": "Kejadian Serius (Alert Tinggi)",
+    "cluster_family_key": "serious_alert",
+    "status_in_test": "active"
   },
   {
     "cluster": 42,
@@ -4088,7 +4208,13 @@
         "event_id": 29,
         "template": "machine state register: <HEX>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0,
+    "unk_window_share": 0.0,
+    "cluster_name": "Interupsi program & instruksi (langka)",
+    "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+    "cluster_family_key": "node_interrupt",
+    "status_in_test": "active"
   },
   {
     "cluster": 43,
@@ -4291,7 +4417,13 @@
         "event_id": 6,
         "template": "CE sym <NUM>, at <HEX>, mask <HEX>"
       }
-    ]
+    ],
+    "unk_token_share": 0.1822902796271638,
+    "unk_window_share": 0.5459387483355526,
+    "cluster_name": "Error CE/DDR bercampur UNK",
+    "cluster_family": "Error Hardware / Memori Terkoreksi",
+    "cluster_family_key": "hw_correctable",
+    "status_in_test": "active"
   },
   {
     "cluster": 46,
@@ -4438,6 +4570,12 @@
         "event_id": 266,
         "template": "iar <*> dear <*>"
       }
-    ]
+    ],
+    "unk_token_share": 0.0,
+    "unk_window_share": 0.0,
+    "cluster_name": "iar/dear & floating point (varian)",
+    "cluster_family": "Aktivitas Rutin & Pesan Kosong",
+    "cluster_family_key": "routine_empty",
+    "status_in_test": "active"
   }
 ]

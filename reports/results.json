@@ -896,5 +896,178 @@
         "nmi_alert_tag": 0.12884730477774103
       }
     }
+  },
+  "evaluation": {
+    "selected_model": "lstm",
+    "selection_rule": "lowest validation loss",
+    "alert_coverage": {
+      "total_windows": 71216,
+      "alert_windows": 6005,
+      "base_alert_rate": 0.08432093911480566,
+      "n_clusters_used": 23,
+      "n_mostly_alert_clusters": 1,
+      "mostly_alert_clusters": "#38 Kernel dihentikan (kernel terminated)",
+      "alert_windows_in_mostly_alert_clusters": 518,
+      "normal_windows_in_mostly_alert_clusters": 0,
+      "alert_share_in_mostly_alert_clusters": 0.08626144879267278,
+      "alert_windows_in_below_base_rate_clusters": 129
+    },
+    "cluster_families": [
+      {
+        "cluster_family": "Kebisingan / Event Baru (UNK)",
+        "n_clusters": 1,
+        "n_windows": 43870,
+        "share": 0.6160132554482138,
+        "n_alert_windows": 4862,
+        "alert_rate": 0.11082744472304536,
+        "unk_token_share": 0.9681844084795989,
+        "cluster_ids": "#34"
+      },
+      {
+        "cluster_family": "Aktivitas Rutin & Pesan Kosong",
+        "n_clusters": 4,
+        "n_windows": 10743,
+        "share": 0.15085093237474725,
+        "n_alert_windows": 0,
+        "alert_rate": 0.0,
+        "unk_token_share": 4.654193428278879e-06,
+        "cluster_ids": "#30, #17, #46, #16"
+      },
+      {
+        "cluster_family": "Error Hardware / Memori Terkoreksi",
+        "n_clusters": 6,
+        "n_windows": 10332,
+        "share": 0.1450797573578971,
+        "n_alert_windows": 89,
+        "alert_rate": 0.008614014711575687,
+        "unk_token_share": 0.045194541231126595,
+        "cluster_ids": "#8, #36, #43, #6, #4, #23"
+      },
+      {
+        "cluster_family": "Kegagalan Aplikasi & I/O",
+        "n_clusters": 3,
+        "n_windows": 4430,
+        "share": 0.062205122444394516,
+        "n_alert_windows": 363,
+        "alert_rate": 0.081941309255079,
+        "unk_token_share": 0.017426636568848755,
+        "cluster_ids": "#24, #7, #13"
+      },
+      {
+        "cluster_family": "Kejadian Serius (Alert Tinggi)",
+        "n_clusters": 2,
+        "n_windows": 1063,
+        "share": 0.014926421028982251,
+        "n_alert_windows": 659,
+        "alert_rate": 0.6199435559736595,
+        "unk_token_share": 0.009689557855127,
+        "cluster_ids": "#20, #38"
+      },
+      {
+        "cluster_family": "Gangguan Node, Konfigurasi & Interupsi",
+        "n_clusters": 7,
+        "n_windows": 778,
+        "share": 0.010924511345764996,
+        "n_alert_windows": 32,
+        "alert_rate": 0.04113110539845758,
+        "unk_token_share": 0.04800771208226221,
+        "cluster_ids": "#10, #15, #0, #26, #14, #32, #42"
+      }
+    ],
+    "dl_loss_distribution": [
+      {
+        "model": "lstm",
+        "split": "val",
+        "subset": "all",
+        "n_windows": 71219,
+        "mean_loss": 0.3712868094444275,
+        "median_loss": 0.007808152120560408,
+        "p90_loss": 1.3562370538711548,
+        "p99_loss": 2.93298077583313,
+        "corr_with_unk_share": 0.06330084906076987
+      },
+      {
+        "model": "lstm",
+        "split": "val",
+        "subset": "unk_free",
+        "n_windows": 69359,
+        "mean_loss": 0.35630205273628235,
+        "median_loss": 0.007808152120560408,
+        "p90_loss": 1.3476200103759766,
+        "p99_loss": 2.888256788253784,
+        "corr_with_unk_share": 0.0
+      },
+      {
+        "model": "lstm",
+        "split": "test",
+        "subset": "all",
+        "n_windows": 71216,
+        "mean_loss": 0.5950301885604858,
+        "median_loss": 0.6135179996490479,
+        "p90_loss": 1.0590994358062744,
+        "p99_loss": 3.96405029296875,
+        "corr_with_unk_share": 0.25199313525621353
+      },
+      {
+        "model": "lstm",
+        "split": "test",
+        "subset": "unk_free",
+        "n_windows": 25356,
+        "mean_loss": 0.17549429833889008,
+        "median_loss": 0.007808152120560408,
+        "p90_loss": 0.6223125457763672,
+        "p99_loss": 2.6039199829101562,
+        "corr_with_unk_share": 0.0
+      },
+      {
+        "model": "gru",
+        "split": "val",
+        "subset": "all",
+        "n_windows": 71219,
+        "mean_loss": 0.4109099507331848,
+        "median_loss": 0.00825104396790266,
+        "p90_loss": 1.3824167251586914,
+        "p99_loss": 4.405452728271484,
+        "corr_with_unk_share": 0.08302026788110452
+      },
+      {
+        "model": "gru",
+        "split": "val",
+        "subset": "unk_free",
+        "n_windows": 69359,
+        "mean_loss": 0.39199158549308777,
+        "median_loss": 0.00825104396790266,
+        "p90_loss": 1.369827389717102,
+        "p99_loss": 4.405452728271484,
+        "corr_with_unk_share": 0.0
+      },
+      {
+        "model": "gru",
+        "split": "test",
+        "subset": "all",
+        "n_windows": 71216,
+        "mean_loss": 0.7117348909378052,
+        "median_loss": 0.8147606253623962,
+        "p90_loss": 1.0749999284744263,
+        "p99_loss": 3.9580085277557373,
+        "corr_with_unk_share": 0.3828101136250867
+      },
+      {
+        "model": "gru",
+        "split": "test",
+        "subset": "unk_free",
+        "n_windows": 25356,
+        "mean_loss": 0.1823044866323471,
+        "median_loss": 0.00825104396790266,
+        "p90_loss": 0.6466385722160339,
+        "p99_loss": 2.959334135055542,
+        "corr_with_unk_share": 0.0
+      }
+    ],
+    "tag_separation_scope": "umap_sample_29976",
+    "pending_local_data": [
+      "eval_anomaly_score.csv & eval_val_vs_test.csv require data/processed/windows_meta.parquet",
+      "eval_window_size_sensitivity.csv requires data/interim/parsed.parquet"
+    ]
   }
 }
