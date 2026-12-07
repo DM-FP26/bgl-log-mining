@@ -2,7 +2,7 @@
 
 Clustering and pattern mining of Blue Gene/L supercomputer logs (Loghub) using LSTM/GRU sequence embeddings. Numbers below use Indonesian formatting: `.` thousands, `,` decimals.
 
-Status: stages S00 to S06 are done (data audit, preprocessing, pattern mining, GPU training, clustering). S07 to S09 are planned, specs in `docs/stages/`. The progress deck for the lecturer is `reports/slides/progress-fp.pptx`.
+Status: S00 to S06 are done (data audit, preprocessing, pattern mining, GPU training, clustering). S07 core evaluation and named clusters are done, but three checks wait for `BGL.log` locally. S08 and S09 are specs only (`docs/stages/`). The S10 progress deck is done (`reports/slides/progress-fp.pptx`); S11 is still open. Per-stage notes are in `docs/notes/`.
 
 ## Results
 
@@ -19,7 +19,7 @@ Status: stages S00 to S06 are done (data audit, preprocessing, pattern mining, G
 
 ## Where things are
 
-- Pipeline modules: `src/bgllog/`; entry points `scripts/s01_*.py` to `s06_*.py`
+- Pipeline modules: `src/bgllog/`; entry points `scripts/s01_*.py` to `s07_*.py`
 - Slides: `scripts/s10_build_slides.py` reads `configs/slides.yaml` and writes `reports/slides/progress-fp.pptx`
 - Numbers: `reports/results.json` is the single source of truth; figures and tables under `reports/`
 - Specs, notes and progress: `docs/`, `docs/PROGRESS.md`
@@ -35,7 +35,7 @@ pip install -e . --no-deps
 pytest -q
 ```
 
-Place `BGL.log` under `data/raw/`, run `scripts/s01_*.py` to `s03_*.py`, train on a GPU (`docs/GPU-HANDOFF-FRIEND.md`), then `s04` to `s06`. Rebuild the deck with `python scripts/s10_build_slides.py`.
+Place `BGL.log` under `data/raw/`, run `scripts/s01_*.py` to `s03_*.py`, train on a GPU (`docs/GPU-HANDOFF-FRIEND.md`), then `s04` to `s06`, then `python scripts/s07_evaluate.py`. Rebuild the deck with `python scripts/s10_build_slides.py`; note it builds the 12-slide base, while the committed deck has one manual slide (see `docs/notes/S10-progress-deck.md`).
 
 ## Dataset and citation
 

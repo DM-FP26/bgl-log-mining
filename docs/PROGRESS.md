@@ -14,7 +14,7 @@ Updated at the end of every stage. Status values: `todo`, `in progress`, `waitin
 | S07 | Evaluation + analysis | in progress | | `src/bgllog/evaluation.py`, `scripts/s07_evaluate.py`, `docs/limitations.md`, `reports/tables/{final_summary,eval_alert_coverage,eval_cluster_families,eval_tag_separation,eval_error_examples,eval_dl_loss_distribution}.csv`, `reports/figures/eval_*.png`, notes (ID + EN) | Core evaluation, named-cluster coverage, error examples & limitations done; `eval_anomaly_score`, `eval_val_vs_test` & `eval_window_size_sensitivity` await `BGL.log` (`windows_meta.parquet` & `parsed.parquet`) |
 | S08 | Streamlit app | plan | | `docs/stages/S08-streamlit-app.md` | not started |
 | S09 | Report draft + final check | plan | | `docs/stages/S09-report-defense-and-final-check.md` | not started |
-| S10 | Progress deck (lecturer addition) | done | 2026-12-01 | `scripts/s10_build_slides.py`, `configs/slides.yaml`, `reports/slides/progress-fp.pptx` | 12 slides in Indonesian, covers S00 to S06 |
+| S10 | Progress deck (lecturer addition) | done | 2026-12-01 | `scripts/s10_build_slides.py`, `configs/slides.yaml`, `reports/slides/progress-fp.pptx`, `reports/slides/raw-log-example.png`, notes (ID + EN) | 13 slides in Indonesian, covers S00 to S06; slide 4 (raw log excerpt) added manually, script builds the 12-slide base |
 | S11 | Break-it-on-purpose demos (lecturer addition) | todo | | | one scenario per student, chosen by Nafi. See `docs/04-lecturer-additions.md` |
 
 ## Decisions log
@@ -37,9 +37,10 @@ Record every deviation from the specs here (date, stage, what, why).
 | 2026-11-25 | S05 | Added pandas and editable project installation to the GPU setup; `requirements-train.txt` now includes pandas | Training initially failed to import `bgllog`, then failed to import pandas in the minimal training environment |
 | 2026-12-01 | S10 | Deck covers only S00 to S06; S07 to S09 appear as `menyusul` with the stage list, no S07 numbers | Presenting only what the team can explain, per Nafi |
 | 2026-12-01 | S10 | Deck cites two comparison papers instead of five, and drops app, evaluation and report artifacts from the repo | Nafi's scope call; the report plan keeps the five references in `docs/references.md` |
-
+| 2026-12-01 | all | Working tree trimmed to S00 to S06 plus the S10 deck; S07 to S09 specs stay in `docs/stages/`, their implementations were removed | Nafi's scope call for the progress submission; the full S07, S08 and S09 code plus the report draft still exist in git history at `99403d8` |
+| 2026-12-02 | S10 | Committed deck is team-edited: 13 slides, raw-log excerpt inserted as slide 4, page numbers 4 to 13 | Nafi wanted a real log excerpt in class; `s10_build_slides.py` builds the 12-slide base, so a rebuild drops the manual slide |
 | 2026-12-06 | S06/S07 | Added `configs/cluster_names.yaml`, `cluster_names_all48.csv`, and named cluster figures; implemented partial S07 (`evaluation.py`, `s07_evaluate.py`, `limitations.md`) on committed artifacts | Makes all 48 centroids interpretable for the report/app without fabricating metrics that require missing local `windows_meta.parquet` / `parsed.parquet` |
 
 ## Next action
 
-S00 to S06 (with named clusters) and S10 deck are done; S07 core evaluation and limitations are complete (remaining anomaly AUROC and window-size sensitivity checks run automatically once `BGL.log` is placed in `data/raw/` and `s01`–`s02` finish). Next: S08 (Streamlit app), S09 (final report & defense pack), and S11 demos.
+S00 to S06 (with named clusters) and S10 deck are done; S07 core evaluation and limitations are complete (remaining anomaly AUROC and window-size sensitivity checks run automatically once `BGL.log` is placed in `data/raw/` and `s01`–`s02` finish). Next: S08 (Streamlit app), S09 (final report & defense pack), and S11 demos. The S07/S08/S09 implementations from 2026-11-30 still exist in git history at `99403d8` (removed by the 2026-12-01 trim) and can be restored instead of rebuilt.

@@ -1,6 +1,6 @@
 # Architecture
 
-Scope: stages S00 to S06 plus the S10 deck. S07 to S09 are specs only (`docs/stages/`).
+Scope: stages S00 to S07 (evaluation core) plus the S10 deck. S08 and S09 are specs only (`docs/stages/`).
 
 Thin CLIs in `scripts/` drive the package in `src/bgllog/`. Every number lands in `reports/results.json`.
 
@@ -8,9 +8,9 @@ Thin CLIs in `scripts/` drive the package in `src/bgllog/`. Every number lands i
 
 | Layer | Where | Job |
 |---|---|---|
-| Entry points | `scripts/s01` to `s06`, `s10`, `train.py` | args, figures, writing reports |
+| Entry points | `scripts/s01` to `s07`, `s10`, `train.py` | args, figures, writing reports |
 | Library | `src/bgllog/` | the testable logic, about 900 lines |
-| Config | `configs/default.yaml` | every tunable, seed 42 |
+| Config | `configs/default.yaml`, `configs/cluster_names.yaml`, `configs/slides.yaml` | tunables (seed 42), cluster names and families, deck text |
 | Data | `data/` | raw and interim never committed |
 | Artifacts | `artifacts/`, `handoff/` | models, cluster models, vocab, Drain3 state |
 | Outputs | `reports/` | `results.json`, figures, tables, deck |
@@ -26,8 +26,9 @@ flowchart LR
   s02 --> win[windows.npz]
   win --> s03
   win --> gpu[GPU training] --> s05[s05 embeddings]
-  s05 --> s06[s06 clustering]
-  s01 & s02 & s03 & s05 & s06 --> rj[results.json]
+  s05 --> s06[s06 clustering] --> s07[s07 evaluation]
+  s03 --> s07
+  s01 & s02 & s03 & s05 & s06 & s07 --> rj[results.json]
   rj --> deck[s10 deck]
 ```
 
@@ -41,6 +42,7 @@ flowchart LR
 | S04 | `s04_make_handoff.py`, `train.py` | `train`, `models` | hand-off package |
 | S05 | `s05_extract_embeddings.py` | `embed`, `models` | embeddings, `dl`, `dl_*` figures |
 | S06 | `s06_cluster.py` | `clustering`, `embed` | cluster models, `clu_*` figures, `clustering` |
+| S07 | `s07_evaluate.py`, `s06_cluster.py --refresh-names` | `evaluation`, `clustering` | `final_summary`, `eval_*` tables/figures, `evaluation` |
 | S10 | `s10_build_slides.py` | reads `reports/` | `reports/slides/progress-fp.pptx` |
 
 ## Modules
@@ -54,12 +56,13 @@ flowchart LR
 | `models.py` | LSTM/GRU next-event model | `LogRNN`, `build_model` |
 | `train.py` | loop, checkpoints, per-token eval | `load_windows`, `evaluate`, `unk_free_mask` |
 | `embed.py` | window embeddings | `embed_windows` |
-| `clustering.py` | K-Means sweep, HDBSCAN, metrics | `fit_kmeans`, `choose_k`, `external_metrics` |
+| `clustering.py` | K-Means sweep, HDBSCAN, metrics, cluster names and families | `fit_kmeans`, `choose_k`, `external_metrics`, `load_cluster_names`, `format_cluster_label`, `enrich_cluster_profiles` |
+| `evaluation.py` | final summary, alert coverage, families, tag separation, loss vs alert | `build_final_summary`, `alert_coverage_summary`, `family_summary`, `tag_separation`, `anomaly_scores` |
 | `schema.py` | `results.json` contract | `check_results_schema` |
 
 ## results.json
 
-One section per stage, nobody overwrites another's: `env` (S00), `dataset` + `dirty_data` (S01), `preprocessing` (S02), `patterns` (S03), `dl` (S05), `clustering` + `clustering_summary` + `sanity` (S06).
+One section per stage, nobody overwrites another's: `env` (S00), `dataset` + `dirty_data` (S01), `preprocessing` (S02), `patterns` (S03), `dl` (S05), `clustering` + `clustering_summary` + `sanity` (S06), `evaluation` (S07).
 
 A number that is not in `results.json` or `reports/tables/*.csv` does not go in a note or the deck. `tests/test_results_schema.py` enforces the keys.
 

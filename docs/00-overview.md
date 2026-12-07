@@ -60,9 +60,9 @@ S08 Streamlit app          S09 report draft (ID) + defense pack (ID) + final che
 ├─ CLAUDE.md
 ├─ README.md
 ├─ requirements.txt            requirements-train.txt   requirements.lock.txt
-├─ configs/                    default.yaml   train.yaml
+├─ configs/                    default.yaml   cluster_names.yaml   slides.yaml
 ├─ src/bgllog/                 io.py parsing.py windows.py patterns.py models.py train.py embed.py
-│                              clustering.py evaluate.py viz.py infer.py
+│                              clustering.py evaluation.py schema.py
 ├─ scripts/                    s01_download_and_eda.py s02_preprocess.py s03_patterns.py
 │                              s04_make_handoff.py s05_extract_embeddings.py s06_cluster.py
 │                              s07_evaluate.py s08_app_selftest.py s09_build_report_data.py

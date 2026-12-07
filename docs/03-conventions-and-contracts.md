@@ -65,7 +65,7 @@ Expected raw line layout (verify empirically in S01):
 
 ## 4. Config
 
-`configs/default.yaml` holds all knobs (see `starter/configs/default.yaml`). Scripts take `--config` (default `configs/default.yaml`), `--sample`, `--force`. Never hard-code a path or a hyperparameter in code.
+`configs/default.yaml` holds all knobs (see `starter/configs/default.yaml`). Scripts take `--config` (default `configs/default.yaml`), `--sample`, `--force`. Never hard-code a path or a hyperparameter in code. `configs/cluster_names.yaml` holds the 48 cluster names and their families (S07); `configs/slides.yaml` holds the deck text (S10).
 
 ## 5. `reports/results.json` contract
 
@@ -74,8 +74,11 @@ Top-level keys (add, never rename):
 ```
 dataset:    {n_lines, n_alert_lines, alert_line_ratio, n_templates, n_windows, n_windows_with_alert, window_size, window_step, split_sizes}
 dirty_data: {malformed_lines, empty_content, non_utf8_lines, duplicate_line_ratio, timestamp_out_of_order, ...}
+preprocessing: {n_templates, n_windows, vocab_size_incl_pad_unk, per_split: {train, val, test}, ...}
 dl:         {lstm: {...metrics}, gru: {...metrics}, baselines: {bigram_top1, most_frequent_top1}}
-clustering: [ {representation, algorithm, k, silhouette, davies_bouldin, calinski_harabasz, nmi_alert_tag, ari_alert_tag, homogeneity, completeness, split} ... ]
+clustering: [ {representation, algorithm, k, silhouette, davies_bouldin, calinski_harabasz, nmi_alert_tag, ari_alert_tag, homogeneity, completeness, split} ...]
+clustering_summary: {selected_model, selection_rule, metrics, validation}
+evaluation: {selected_model, selection_rule, alert_coverage, cluster_families, tag_separation_scope, dl_loss_distribution, pending_local_data}
 patterns:   {n_itemsets, n_rules, top_rules: [...], top_seq_patterns: [...]}
 sanity:     {shuffled_label_nmi, chance_baselines, seeds_checked, ...}
 env:        {python, torch, cuda, gpu_name, platform}
