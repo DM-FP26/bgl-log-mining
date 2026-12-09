@@ -58,7 +58,7 @@ Written now, before any model or cluster touches test. Seeded with 42.
 - no choice, threshold, k, or name is changed after that run;
 - validation is the only place where choices are compared.
 
-**Pre-registered scenario experiments (validation only):**
+**Scenario experiments (after the pipeline is frozen, labelled exploratory):**
 
 | scenario | what changes | what it answers |
 |---|---|---|
@@ -66,7 +66,15 @@ Written now, before any model or cluster touches test. Seeded with 42.
 | B | with vs without node stratification | is the single-node burst driving everything |
 | C | masks on vs off (exact messages) | does masking help or hide signal |
 
+These run in E7, after the pipeline is frozen. They are exploratory: they
+never choose the reported configuration, and any test number they produce is
+an appendix, not evidence for E2-E5 decisions.
+
 ## Signature
+
+Signed by: ______________________ (name, date)
+
+Signed by: ______________________ (name, date)
 
 Signed by: ______________________ (name, date)
 
