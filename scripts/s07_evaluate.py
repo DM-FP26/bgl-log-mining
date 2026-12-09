@@ -97,22 +97,66 @@ def _format_rep_events(profile: dict, max_items: int = 3) -> str:
 
 
 def _build_error_examples(profiles: list[dict]) -> pd.DataFrame:
-    """Create grounded right/wrong cluster examples from full test cluster profiles."""
-    by_id = {int(p["cluster"]): p for p in profiles}
-    specs = [
-        ("berhasil_alert", 38, "Satu-satunya cluster mayoritas alert (100,0% alert, didominasi KERNTERM 512/518 jendela)"),
-        ("berhasil_normal", 30, "Cluster besar bersih tanpa alert (0,0% alert pada 9.307 jendela aktivitas rutin iar/dear)"),
-        ("berhasil_normal", 17, "Cluster pesan kosong & iar/dear terpisah rapi tanpa false alarm (0,0% alert pada 1.383 jendela)"),
-        ("tercampur_unk", 34, "Cluster terbesar (61,6% uji, 4.862 jendela alert) tercampur 96,8% token UNK akibat concept drift"),
-        ("tercampur_alert", 24, "Cluster gagal muat program/Lustre memiliki 349 alert (12,3% alert), bercampur dengan 2.477 jendela normal"),
-        ("tercampur_alert", 20, "Cluster gagal login ciod menampung 141 alert (25,9% alert), sebagian besar APPSEV, bercampur 404 normal"),
-        ("terlewat_hardware", 43, "Cluster error CE/DDR memuat 57 alert (3,8% alert, di bawah rata-rata 8,43%) dan 18,2% token UNK"),
-    ]
+    """Create grounded right/wrong cluster examples from the primary clustering's test profiles."""
+    if not profiles:
+        return pd.DataFrame(columns=["verdict", "cluster", "cluster_name", "cluster_family", "cluster_size",
+                                     "cluster_alert_rate", "unk_token_share", "top_alert_tags",
+                                     "representative_events", "reason"])
+    total = sum(int(p["size"]) for p in profiles)
+    base_rate = sum(float(p["alert_window_rate"]) * int(p["size"]) for p in profiles) / max(total, 1)
+    by_alert = sorted(profiles, key=lambda p: -float(p["alert_window_rate"]))
+    clean = sorted((p for p in profiles
+                    if float(p["alert_window_rate"]) < base_rate / 2 and float(p.get("unk_token_share", 0.0)) < 0.5),
+                   key=lambda p: -int(p["size"]))
+    noisy = sorted((p for p in profiles if float(p.get("unk_token_share", 0.0)) > 0.5), key=lambda p: -int(p["size"]))
+    mixed = sorted((p for p in profiles if base_rate <= float(p["alert_window_rate"]) < 0.5),
+                   key=lambda p: -int(round(float(p["size"]) * float(p["alert_window_rate"]))))
+    weak = sorted((p for p in profiles if float(p["alert_window_rate"]) < base_rate),
+                  key=lambda p: -int(round(float(p["size"]) * float(p["alert_window_rate"]))))
+
+    used: set[int] = set()
+
+    def take(pool: list[dict]) -> dict | None:
+        for candidate in pool:
+            cid = int(candidate["cluster"])
+            if cid not in used:
+                used.add(cid)
+                return candidate
+        return None
+
+    specs: list[tuple[str, dict, str]] = []
+    p = take(by_alert)
+    if p:
+        n_alert = int(round(float(p["size"]) * float(p["alert_window_rate"])))
+        specs.append(("berhasil_alert", p,
+                      f"Alert rate tertinggi di antara cluster uji ({100*float(p['alert_window_rate']):.1f}%, "
+                      f"{n_alert} dari {int(p['size'])} jendela)"))
+    p = take(clean)
+    if p:
+        specs.append(("berhasil_normal", p,
+                      f"Cluster besar dengan alert jauh di bawah rata-rata ({100*float(p['alert_window_rate']):.2f}% "
+                      f"pada {int(p['size'])} jendela)"))
+    p = take(noisy)
+    if p:
+        n_alert = int(round(float(p["size"]) * float(p["alert_window_rate"])))
+        specs.append(("tercampur_unk", p,
+                      f"Cluster terbesar dengan mayoritas token UNK ({100*float(p['unk_token_share']):.1f}%), "
+                      f"berisi {n_alert} jendela alert"))
+    p = take(mixed)
+    if p:
+        n_alert = int(round(float(p["size"]) * float(p["alert_window_rate"])))
+        specs.append(("tercampur_alert", p,
+                      f"Bercampur: {n_alert} alert ({100*float(p['alert_window_rate']):.1f}%) "
+                      f"dalam {int(p['size'])} jendela"))
+    p = take(weak)
+    if p:
+        specs.append(("terlewat_alert", p,
+                      f"Alert di bawah rata-rata uji ({100*float(p['alert_window_rate']):.2f}% vs "
+                      f"{100*base_rate:.2f}%), {100*float(p.get('unk_token_share', 0.0)):.1f}% token UNK"))
+
     rows = []
-    for verdict, cid, reason in specs:
-        if cid not in by_id:
-            continue
-        p = by_id[cid]
+    for verdict, p, reason in specs:
+        cid = int(p["cluster"])
         rows.append({
             "verdict": verdict,
             "cluster": cid,
@@ -196,14 +240,15 @@ def _plot_eval_overview(results: dict, fam_df: pd.DataFrame, out_path: Path) -> 
     # Panel 2: Clustering NMI tag alert across representations
     ax = axes[0, 1]
     km_rows = [r for r in results["clustering"] if r["algorithm"] == "MiniBatchKMeans"]
-    rep_map = {"bow": "BoW\n(k=24)", "tfidf_svd": "TF-IDF+SVD\n(k=24)", "lstm": "LSTM\n(k=48)", "gru": "GRU\n(k=32)"}
-    x_rep = [rep_map.get(r["representation"], r["representation"]) for r in km_rows]
+    label = {"bow": "BoW", "tfidf_svd": "TF-IDF+SVD", "lstm": "LSTM", "gru": "GRU"}
+    x_rep = [f"{label.get(r['representation'], r['representation'])}\n(k={int(r['k'])})" for r in km_rows]
     nmi_vals = [r["nmi_alert_tag"] for r in km_rows]
     bars = ax.bar(x_rep, nmi_vals, color="#4C78A8")
-    ax.axhline(results["sanity"]["shuffled_label_nmi"]["lstm"]["alert_tag"], color="#E45756",
+    best_deep = results.get("clustering_summary", {}).get("best_deep_representation", "lstm")
+    ax.axhline(results["sanity"]["shuffled_label_nmi"][best_deep]["alert_tag"], color="#E45756",
                linestyle="--", linewidth=1.2, label="Acak (sanity)")
     ax.bar_label(bars, fmt="%.3f", fontsize=8.5, padding=2)
-    ax.set_ylim(0, 0.13)
+    ax.set_ylim(0, max(nmi_vals) * 1.35)
     ax.set_ylabel("NMI terhadap tag alert")
     ax.set_title("Kesesuaian cluster dengan tag alert (test)")
     ax.legend(fontsize=8.5)
@@ -280,9 +325,10 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False, figures
             meta = pd.read_parquet(meta_path)
             test_meta = meta.loc[meta["split"] == "test"].reset_index(drop=True)
             val_meta = meta.loc[meta["split"] == "val"].reset_index(drop=True)
-            bundle = joblib.load(REPO_ROOT / "artifacts" / "clusters" / "kmeans_lstm.joblib")
-            # Tag separation on full test split using recomputed embeddings if available
-            emb_test_path = REPO_ROOT / "artifacts" / "embeddings" / "lstm_test.npy"
+            best_deep = results.get("clustering_summary", {}).get("best_deep_representation", "lstm")
+            bundle = joblib.load(REPO_ROOT / "artifacts" / "clusters" / f"kmeans_{best_deep}.joblib")
+            # Tag separation on full test split using OOV-backoff embeddings of the primary representation
+            emb_test_path = REPO_ROOT / "artifacts" / "embeddings" / f"{best_deep}_test_oov.npy"
             if emb_test_path.is_file():
                 test_clusters = bundle["model"].predict(bundle["scaler"].transform(np.load(emb_test_path)))
                 sep = tag_separation(test_clusters, test_meta["alert_tag"].astype(str).to_numpy(), names)

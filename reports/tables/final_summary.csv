@@ -11,10 +11,10 @@ Pattern mining,Stabilitas temporal hold-out 70/30 (median lift top-20),"1.77 (60
 Deep learning,Top-1 test semua jendela (LSTM / GRU / Bigram / Repeat-last),95.77% / 96.03% / 96.27% / 95.76%,S05
 Deep learning,Top-1 test bebas UNK (LSTM / GRU / Bigram / Repeat-last),96.03% / 96.02% / 95.37% / 94.31%,S05
 Deep learning,Top-1 pada perubahan event bebas UNK (LSTM / GRU / Bigram),45.03% / 46.33% / 30.10%,S05
-Clustering,LSTM K-Means (k=48): Silhouette / NMI tag / ARI alert,0.8468 / 0.0959 / -0.0446,S06
-Clustering,GRU K-Means (k=32): Silhouette / NMI tag / ARI alert,0.8104 / 0.0787 / -0.0337,S06
+Clustering,LSTM K-Means (k=48): Silhouette / NMI tag / ARI alert,0.4486 / 0.1564 / 0.0415,S06
+Clustering,GRU K-Means (k=24): Silhouette / NMI tag / ARI alert,0.6135 / 0.1792 / 0.0786,S06
 Clustering,Baseline K-Means NMI tag (BoW k=24 / TF-IDF+SVD k=24),0.0407 / 0.0364,S06
-Clustering,"HDBSCAN (LSTM, UMAP 10d): klaster / noise / NMI tag",113 / 21.46% / 0.0354,S06
-Sanity check,NMI label acak tertinggi (LSTM tag alert),0.0019,S06
-Evaluasi klaster,Klaster aktif di test / mayoritas-alert (>50%),23 dari 48 / 1 (#38 Kernel dihentikan (kernel terminated)),S07
-Evaluasi klaster,Cakupan alert di klaster mayoritas-alert,518 / 6005 (8.63%),S07
+Clustering,"HDBSCAN (gru, UMAP 10d): klaster / noise / NMI tag",98 / 28.04% / 0.0731,S06
+Sanity check,NMI label acak tertinggi (gru tag alert),0.0015,S06
+Evaluasi klaster,Klaster aktif di test / mayoritas-alert (>50%),15 dari 24 / 1 (#16 Gagal login ciod & error prefix),S07
+Evaluasi klaster,Cakupan alert di klaster mayoritas-alert,2917 / 6005 (48.58%),S07

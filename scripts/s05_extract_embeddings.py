@@ -1,4 +1,10 @@
-"""Copy trained models into the app artifacts and extract embeddings on CPU."""
+"""Copy trained models into the app artifacts and extract embeddings on CPU.
+
+Besides the raw train-only-vocabulary embeddings (``{model}_{split}.npy``), this writes the
+OOV-backoff embeddings used by S06 clustering (``{model}_{split}_oov.npy``): unseen event ids are
+projected onto the closest known template before the RNN sees the window.  The next-event metrics
+still use the raw windows from the hand-off.
+"""
 from __future__ import annotations
 
 import argparse
@@ -40,7 +46,8 @@ def mean_window_loss(model: torch.nn.Module, windows: np.ndarray, batch_size: in
     return np.concatenate(losses) if losses else np.zeros(0, dtype=np.float32)
 
 
-def process_model(name: str, splits: dict[str, np.ndarray], batch_size: int, force: bool) -> dict:
+def process_model(name: str, splits: dict[str, np.ndarray], projected: dict[str, np.ndarray],
+                  batch_size: int, force: bool) -> dict:
     source = REPO_ROOT / "handoff" / "results" / name
     required = ("best.pt", "config.json", "history.csv", "metrics.json", "env.json")
     missing = [file for file in required if not (source / file).is_file()]
@@ -78,6 +85,16 @@ def process_model(name: str, splits: dict[str, np.ndarray], batch_size: int, for
             raise ValueError(f"{name}/{split_name} produced non-finite output")
         np.save(embedding_path, embeddings)
         all_losses.append(losses)
+    for split_name, windows in projected.items():
+        embedding_path = embed_out / f"{name}_{split_name}_oov.npy"
+        if embedding_path.exists() and not force:
+            raise FileExistsError(f"{embedding_path} exists; pass --force to replace it")
+        embeddings = embed_windows(model, windows, pooling=pooling, batch_size=batch_size, device="cpu")
+        if embeddings.shape != (len(windows), int(cfg["hidden_dim"])):
+            raise ValueError(f"{name}/{split_name} OOV embedding shape is {embeddings.shape}")
+        if not np.isfinite(embeddings).all():
+            raise ValueError(f"{name}/{split_name} produced non-finite OOV output")
+        np.save(embedding_path, embeddings)
     window_loss_path = embed_out / f"{name}_window_loss.npy"
     if window_loss_path.exists() and not force:
         raise FileExistsError(f"{window_loss_path} exists; pass --force to replace it")
@@ -162,11 +179,23 @@ def main() -> int:
     batch_size = args.batch_size or cfg.get("embed", {}).get("batch_size", 4096)
     data = load_windows(cfg["data"]["windows_path"])
     splits = {name: data[f"X_{name}"] for name in ("train", "val", "test")}
+    metadata = pd.read_parquet(REPO_ROOT / "data" / "processed" / "windows_meta.parquet")
+    oov_path = REPO_ROOT / "data" / "processed" / "windows_X_oov.npy"
+    if not oov_path.is_file():
+        raise FileNotFoundError(f"{oov_path} is missing; run scripts/s02_preprocess.py first")
+    oov_windows = np.load(oov_path, mmap_mode="r")
+    if len(oov_windows) != len(metadata):
+        raise ValueError("windows_X_oov.npy and windows_meta.parquet do not align")
+    split_codes = metadata["split"].to_numpy()
+    projected = {name: np.asarray(oov_windows[split_codes == name]) for name in ("train", "val", "test")}
+    for name, windows in projected.items():
+        if len(windows) != len(splits[name]):
+            raise ValueError(f"projected {name} rows do not match the hand-off split")
     results_path = REPO_ROOT / "reports" / "results.json"
     results = json.loads(results_path.read_text(encoding="utf-8"))
     results.setdefault("dl", {})
     for name in ("lstm", "gru"):
-        metrics = process_model(name, splits, batch_size, args.force)
+        metrics = process_model(name, splits, projected, batch_size, args.force)
         results["dl"][name] = metrics
         print(f"{name}: {metrics['epochs_trained']} epochs, {metrics['device_name']}")
     results_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

@@ -7,6 +7,7 @@ Pesan log yang berupa teks bebas diubah menjadi "jenis kejadian" (event) lewat D
 - Angka, alamat memori (hex), alamat IP, dan lokasi node ditutup (masking) sebelum Drain3 bekerja. Analogi: kalau dua surat hanya beda nomor, kita tetap menganggapnya satu jenis surat. Tanpa masking, jumlah template meledak.
 - Pembagian menurut waktu mencegah kebocoran: model tidak boleh "mengintip masa depan". Dua jendela dibuang di antara tiap bagian supaya tidak ada baris yang dipakai bersama.
 - Kamus event (vocab) hanya dibuat dari data latih. Event yang tidak dikenal menjadi UNK. Alternatif yang tidak dipilih: memasukkan semua event ke kamus; itu membocorkan informasi dari data uji.
+- Untuk keperluan clustering (S06), event yang tidak dikenal **diproyeksikan** ke template latih yang paling mirip teksnya (kemiripan karakter n-gram, ambang kosinus 0,4). Proyeksi hanya memakai teks pesan baru dan daftar template latih, tanpa label atau statistik data uji; kamus tetap train-only dan evaluasi next-event tetap memakai UNK asli.
 
 ## Hasil utama
 Sumber: `reports/results.json` (bagian `preprocessing`), `reports/tables/preprocessing_summary.csv`, `data/processed/templates.csv`.
@@ -15,6 +16,7 @@ Sumber: `reports/results.json` (bagian `preprocessing`), `reports/tables/preproc
 - Persentase jendela beralert: latih 9,00%, validasi 6,47%, uji 8,43%.
 - Kamus: 241 entri (239 event + PAD + UNK).
 - **Temuan penting:** pada data uji, **60,5% token adalah UNK** (latih 0,002%, validasi 2,2%). Hanya 25.356 jendela uji (35,6%) bebas UNK, dan hanya 1.056 di antaranya mengandung alert. Gambar: `prep_unk_ratio.png`.
+- **Proyeksi OOV:** 157 event id tidak ada di kamus latih; 127 di antaranya punya kemiripan teks ≥0,40 dan dipetakan ke template latih terdekat (`artifacts/oov_backoff.json`). Token UNK data uji turun **60,5% → 25,1%**; 30 template dengan kemiripan lemah sengaja dibiarkan UNK. Hasil proyeksi disimpan di `data/processed/windows_X_oov.npy` dan hanya dipakai representasi deep S06.
 
 ### Contoh dari awal sampai akhir
 Baris mentah pertama: `- 1117838570 2005.06.03 R02-M1-N0-C:J12-U11 2005-06-03-15.42.50.363779 R02-M1-N0-C:J12-U11 RAS KERNEL INFO instruction cache parity error corrected`
@@ -23,7 +25,8 @@ Baris mentah pertama: `- 1117838570 2005.06.03 R02-M1-N0-C:J12-U11 2005-06-03-15
 ## Yang harus bisa dijelaskan teman satu tim
 1. Template = pesan setelah angka/alamat diganti penanda (`<NUM>`, `<HEX>`, `<IP>`, `<NODE>`).
 2. Jendela 20 baris geser 10: dua jendela bertetangga berbagi 10 baris, makanya ada jeda antar bagian data.
-3. Kenapa data uji punya 60% UNK: pada 1 sampai 4 Desember 2005 seluruh mesin (65.533 node) mencetak dua jenis laporan penghitung yang tidak pernah muncul sebelumnya (masing-masing 135.092 baris). Ini bukan kesalahan kode; ini pergeseran perilaku sistem dari waktu ke waktu (concept drift).
+3. Kenapa data uji punya 60% UNK: pada 1 sampai 4 Desember 2005 seluruh mesin (65.533 node) mencetak dua jenis laporan penghitung yang tidak pernah muncul sebelumnya (masing-masing 135.092 baris). Ini bukan kesalahan kode; ini pergeseran perilaku sistem dari waktu ke waktu (concept drift). Untuk clustering, 127 dari 157 template baru diproyeksikan ke template latih yang teksnya paling mirip, sehingga UNK uji turun ke 25,1%.
+4. Proyeksi template bukan kebocoran: setiap pesan baru dipetakan sendiri berdasarkan teksnya; tidak ada label, statistik, atau model yang dilatih pada data uji.
 
 ## Pertanyaan dosen yang mungkin
 - Kenapa tidak mengacak data? → Log adalah deret waktu kejadian; mengacak membuat data uji bocor ke latih dan hasil tampak lebih bagus dari kenyataan.

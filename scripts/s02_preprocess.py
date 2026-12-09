@@ -23,6 +23,7 @@ import pyarrow.parquet as pq  # noqa: E402
 import seaborn as sns  # noqa: E402
 
 from bgllog.io import ensure_dirs, get_logger, get_path, load_config, set_seed  # noqa: E402
+from bgllog.oov import apply_backoff, backoff_map  # noqa: E402
 from bgllog.parsing import assign_event_ids, config_hash  # noqa: E402
 from bgllog.windows import apply_vocab, build_vocab, build_windows, chronological_split, window_starts  # noqa: E402
 
@@ -115,6 +116,26 @@ def main() -> None:
     vocab_idx = apply_vocab(v["event_id"].to_numpy(), vocab)
     w = build_windows(vocab_idx, v["is_alert"].to_numpy(), tag_codes, size, step)
     X = w["X"].astype(np.int16)
+
+    # ---- 5b. OOV backoff: unseen event id -> closest known template (clustering only) ------
+    # The train-only vocabulary maps every template from later periods to UNK.  For the embedding
+    # clustering we project those ids onto the most similar known template by template text.
+    # The training hand-off below still uses ``X`` (true UNK).
+    oov_cfg = cfg["vocab"].get("oov_backoff", {"enabled": False})
+    known_events = np.array(sorted(vocab), dtype=np.int64)
+    unknown_events = np.setdiff1d(np.unique(v["event_id"].to_numpy()), known_events)
+    if oov_cfg.get("enabled", False) and len(unknown_events):
+        oov_map, oov_scores = backoff_map(
+            dict(zip(tpl_df["event_id"], tpl_df["template"])), known_events, unknown_events,
+            tuple(oov_cfg["ngram_range"]), float(oov_cfg["min_similarity"]))
+    else:
+        oov_map, oov_scores = {}, {}
+    vocab_idx_oov = apply_vocab(apply_backoff(v["event_id"].to_numpy(), oov_map), vocab)
+    X_oov = build_windows(vocab_idx_oov, v["is_alert"].to_numpy(), tag_codes, size, step)["X"].astype(np.int16)
+    np.save(processed / f"windows_X_oov{tag}.npy", X_oov)
+    log.info("OOV backoff: %d unseen event ids, %d mapped; test UNK %.2f%% -> %.2f%%",
+             len(unknown_events), len(oov_map),
+             100 * float((X[split == "test"] == 1).mean()), 100 * float((X_oov[split == "test"] == 1).mean()))
     meta = pd.DataFrame({
         "window_id": np.arange(n_win, dtype=np.int32),
         "start_line": v["line_id"].to_numpy()[w["start_line"]], "end_line": v["line_id"].to_numpy()[w["end_line"]],
@@ -135,6 +156,15 @@ def main() -> None:
     vocab_json = {"pad": 0, "unk": 1, "event_to_index": {str(k): int(val) for k, val in vocab.items()}, "config_hash": chash}
     if not args.sample:
         (artifacts / "vocab.json").write_text(json.dumps(vocab_json))
+        (artifacts / "oov_backoff.json").write_text(json.dumps({
+            "enabled": bool(oov_cfg.get("enabled", False)),
+            "ngram_range": [int(x) for x in oov_cfg.get("ngram_range", (3, 5))],
+            "min_similarity": float(oov_cfg.get("min_similarity", 0.0)),
+            "n_known_events": int(len(known_events)), "n_unknown_events": int(len(unknown_events)),
+            "n_mapped": int(len(oov_map)),
+            "map": {str(key): int(value) for key, value in sorted(oov_map.items())},
+            "similarity": {str(key): round(float(oov_scores[key]), 4) for key in sorted(oov_scores)},
+        }, indent=2) + "\n")
         out = handoff / "windows.npz"
         np.savez_compressed(out, X_train=X[split == "train"], X_val=X[split == "val"], X_test=X[split == "test"],
                             vocab_size=np.int64(vocab_size), meta=np.array(meta_json))
@@ -148,9 +178,10 @@ def main() -> None:
     # ---- 7. report numbers ----------------------------------------------------------------
     rows, per_split = [], {}
     for s in ["train", "val", "test"]:
-        m, xs = meta[meta["split"] == s], X[split == s]
+        m, xs, xo = meta[meta["split"] == s], X[split == s], X_oov[split == s]
         per_split[s] = {"n_windows": int(len(m)), "alert_window_ratio": float(m["has_alert"].mean()),
                         "n_alert_windows": int(m["has_alert"].sum()), "unk_ratio": float((xs == 1).mean()),
+                        "unk_ratio_after_backoff": float((xo == 1).mean()),
                         "windows_with_any_unk_ratio": float((xs == 1).any(axis=1).mean()),
                         "windows_majority_unk_ratio": float(((xs == 1).mean(axis=1) > 0.5).mean()),
                         "n_windows_unk_free": int((~(xs == 1).any(axis=1)).sum()),
@@ -160,6 +191,7 @@ def main() -> None:
         "n_lines": n_lines, "n_lines_windowed": int(len(v)), "n_malformed_excluded": int(n_lines - len(v)),
         "n_unique_messages": prep_stats["n_unique_messages"], "n_templates": n_templates,
         "lines_changed_by_cleaning": prep_stats["lines_changed_by_cleaning"],
+        "n_unseen_event_ids": int(len(unknown_events)), "n_oov_backoff_mapped": int(len(oov_map)),
         "templates_covering_99pct_lines": int((tpl_df.sort_values("count", ascending=False)["count"].cumsum() < 0.99 * tpl_df["count"].sum()).sum() + 1),
         "singleton_templates": int((tpl_df["count"] == 1).sum()),
         "vocab_size_incl_pad_unk": vocab_size, "n_windows": n_win, "n_windows_with_alert": int(meta["has_alert"].sum()),
@@ -200,15 +232,18 @@ def main() -> None:
     ax.set_xlabel("Bagian data (urut waktu)"); ax.set_ylabel("% jendela dengan alert")
     savefig(fig, fig_dir / "prep_window_alert_ratio.png")
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    fig, ax = plt.subplots(figsize=(8.2, 4.5))
     xk = np.arange(3)
-    ax.bar(xk - 0.2, [100 * per_split[s]["unk_ratio"] for s in names], 0.4, color="#B07AA1", label="% token UNK")
-    ax.bar(xk + 0.2, [100 * per_split[s]["windows_with_any_unk_ratio"] for s in names], 0.4, color="#76B7B2", label="% jendela yang memuat UNK")
+    ax.bar(xk - 0.25, [100 * per_split[s]["unk_ratio"] for s in names], 0.25, color="#B07AA1", label="% token UNK (sebelum)")
+    ax.bar(xk, [100 * per_split[s]["unk_ratio_after_backoff"] for s in names], 0.25, color="#59A14F", label="% token UNK (setelah proyeksi template)")
+    ax.bar(xk + 0.25, [100 * per_split[s]["windows_with_any_unk_ratio"] for s in names], 0.25, color="#76B7B2", label="% jendela yang memuat UNK (sebelum)")
     for i, s in enumerate(names):
-        ax.text(i - 0.2, 100 * per_split[s]["unk_ratio"], f"{100 * per_split[s]['unk_ratio']:.1f}", ha="center", va="bottom", fontsize=9)
-        ax.text(i + 0.2, 100 * per_split[s]["windows_with_any_unk_ratio"], f"{100 * per_split[s]['windows_with_any_unk_ratio']:.1f}", ha="center", va="bottom", fontsize=9)
-    ax.set_xticks(xk); ax.set_xticklabels(names); ax.set_ylim(0, 105); ax.legend()
-    ax.set_title("Event tak dikenal (UNK) per bagian data")
+        for offset, value in ((-0.25, 100 * per_split[s]["unk_ratio"]),
+                              (0.0, 100 * per_split[s]["unk_ratio_after_backoff"]),
+                              (0.25, 100 * per_split[s]["windows_with_any_unk_ratio"])):
+            ax.text(i + offset, value, f"{value:.1f}", ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(xk); ax.set_xticklabels(names); ax.set_ylim(0, 105); ax.legend(fontsize=8)
+    ax.set_title("Event tak dikenal (UNK) per bagian data, sebelum dan sesudah proyeksi template")
     ax.set_xlabel("Bagian data (urut waktu)"); ax.set_ylabel("Persen")
     savefig(fig, fig_dir / "prep_unk_ratio.png")
 

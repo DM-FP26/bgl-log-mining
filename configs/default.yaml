@@ -48,6 +48,10 @@ windows:
 vocab:
   min_count: 5                   # counted on the train split only
   max_size: 2000
+  oov_backoff:                   # unseen event -> closest known template (clustering only)
+    enabled: true
+    ngram_range: [3, 5]
+    min_similarity: 0.4
 
 eda:
   burst_gap_seconds: 300

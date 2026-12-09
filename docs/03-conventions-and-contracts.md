@@ -65,7 +65,7 @@ Expected raw line layout (verify empirically in S01):
 
 ## 4. Config
 
-`configs/default.yaml` holds all knobs (see `starter/configs/default.yaml`). Scripts take `--config` (default `configs/default.yaml`), `--sample`, `--force`. Never hard-code a path or a hyperparameter in code. `configs/cluster_names.yaml` holds the 48 cluster names and their families (S07); `configs/slides.yaml` holds the deck text (S10).
+`configs/default.yaml` holds all knobs (see `starter/configs/default.yaml`). Scripts take `--config` (default `configs/default.yaml`), `--sample`, `--force`. Never hard-code a path or a hyperparameter in code. `configs/cluster_names.yaml` holds the names and families for every centroid of the primary S06 clustering; `configs/slides.yaml` holds the deck text (S10).
 
 ## 5. `reports/results.json` contract
 

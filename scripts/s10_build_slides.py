@@ -42,6 +42,9 @@ DL = R["dl"]
 BL = DL["baselines"]["detail"]
 PAT = R["patterns"]
 CL = R["clustering_summary"]["metrics"]
+BEST = R["clustering_summary"]["best_deep_representation"]
+PRIMARY = next(row for row in CL if row["representation"] == BEST and row["algorithm"] == "MiniBatchKMeans")
+PRIMARY_K = int(PRIMARY["k"])
 EV = R["evaluation"]
 FAM = _csv("eval_cluster_families.csv")
 TAGSEP = _csv("eval_tag_separation.csv")
@@ -411,10 +414,10 @@ def slide_prep(prs, n):
     grid(slide, rows, M, 3.4, 7.4, [0.25, 0.29, 0.22, 0.24], 0.5, size=12, head=10,
          align_right=(1, 2, 3))
     card(slide, 8.5, 3.4, 4.05, 1.85)
-    par(tb(slide, 8.75, 3.6, 3.5, 0.3), f"{pct(PRE['per_split']['test']['unk_ratio'])} token UNK di uji",
+    par(tb(slide, 8.75, 3.6, 3.9, 0.3), f"UNK uji: {pct(PRE['per_split']['test']['unk_ratio'])} → {pct(PRE['per_split']['test']['unk_ratio_after_backoff'])}",
         13.5, MINT, True, first=True, spacing=1.0)
     par(tb(slide, 8.75, 4.0, 3.5, 1.1),
-        "Mesin menulis pesan baru setelah periode latih. Ini drift, bukan bug, dan semua metrik uji dilaporkan dua kali.",
+        "Drift, bukan bug. Untuk clustering, 127 dari 157 template baru diproyeksikan ke template latih terdekat; evaluasi next-event tetap memakai UNK asli.",
         11.5, MUTED, first=True, spacing=1.15)
     par(tb(slide, M, 6.15, W, 0.3), "Kosakata dihitung dari data latih saja, supaya tidak ada informasi masa depan.",
         11.5, MUTED, first=True)
@@ -431,7 +434,7 @@ def slide_pipeline(prs, n):
              ("Jendela + split", "20 event, langkah 10", idn(PRE["n_windows"]) + " jendela"),
              ("LSTM/GRU", "prediksi event ke-20", "241 → 64 → 128"),
              ("Embedding", "rata-rata 20 posisi", "128 angka"),
-             ("Klaster", "K-Means, k dipilih", "23 klaster aktif")]
+             ("Klaster", "K-Means, k dipilih", f"{PRIMARY_K} klaster, {EV['alert_coverage']['n_clusters_used']} terisi")]
     bw, gap = 1.72, 0.26
     for i, (head, mid, num) in enumerate(steps):
         x = M + i * (bw + gap)
@@ -452,12 +455,12 @@ def slide_pipeline(prs, n):
             M + 0.24, 4.75, 5.2, 1.0, size=11.5)
     card(slide, 6.8, 4.15, 5.75, 1.75)
     par(tb(slide, 7.04, 4.35, 5.2, 0.3), "Keluaran akhir", 13, MINT, True, first=True, spacing=1.0)
-    bullets(slide, ["23 klaster bernama dalam 6 keluarga",
+    bullets(slide, [f"{PRIMARY_K} klaster bernama dalam {len(CN['families'])} keluarga",
                     "83 aturan pra-alert dan 293 sekuens",
                     "semua angka di reports/results.json"],
             7.04, 4.75, 5.2, 1.0, size=11.5)
     par(tb(slide, M, 6.4, W, 0.3),
-        f"Input {idn(D['n_lines'])} baris teks, output 23 klaster bernama dan 83 aturan.", 11.5, MUTED, first=True)
+        f"Input {idn(D['n_lines'])} baris teks, output {PRIMARY_K} klaster bernama dan 83 aturan.", 11.5, MUTED, first=True)
     footer(slide, n)
     notes(slide, "Nafi", "Telusuri enam kotak, lalu dua cabang keluaran. Sebut bahwa tiap tahap menulis bagiannya sendiri di results.json.")
 
@@ -532,7 +535,7 @@ def slide_families(prs, n):
         share = float(fam["share"])
         par(tb(slide, xs[0], y + 0.05, 3.4, 0.3), SHORT_FAM.get(fam["cluster_family"], fam["cluster_family"]),
             12.5, WHITE, True, first=True, spacing=1.0)
-        par(tb(slide, xs[1], y + 0.05, 1.5, 0.3), fam["cluster_ids"].replace("#", "").replace(", ", ","), 10, MUTED, first=True, spacing=1.0)
+        par(tb(slide, xs[1], y + 0.05, 1.5, 0.3), fam["cluster_ids"].replace("#", "").replace(", ", "·"), 10, MUTED, first=True, spacing=1.0)
         rect(slide, xs[2], y + 0.13, 3.55, 0.14, CARD)
         rect(slide, xs[2], y + 0.13, max(0.04, 3.55 * share / max_share), 0.14, BAR)
         par(tb(slide, xs[3], y + 0.05, 1.0, 0.3), pct(share, 1), 11.5, WHITE, first=True, spacing=1.0,
@@ -541,8 +544,9 @@ def slide_families(prs, n):
             first=True, spacing=1.0, align=PP_ALIGN.RIGHT)
         hair(slide, M, y + 0.58, W)
     top = fams[0]
+    top_id = str(top["cluster_ids"]).split(",")[0].strip().lstrip("#")
     par(tb(slide, M, 6.6, W, 0.3),
-        f"Klaster #34 sendirian menampung {pct(float(top['share']), 1)} jendela uji, dan "
+        f"Klaster #{top_id} sendirian menampung {pct(float(top['share']), 1)} jendela uji, dan "
         f"{pct(float(top['unk_token_share']), 1)} tokennya UNK.", 11.5, MUTED, first=True)
     footer(slide, n)
     notes(slide, "Zaki", "Enam keluarga, urut porsi. Keluarga UNK mendominasi, keluarga serius kecil tapi hampir semua alert.")
@@ -551,14 +555,14 @@ def slide_families(prs, n):
 def slide_why(prs, n):
     slide = blank(prs)
     header(slide, "Klaster", "Nama diambil dari template dominan, lalu diuji")
-    examples = [
-        ("#24 Gagal memuat program image", '66% "ciod: Error loading … invalid or missing program image"',
-         pct(float(PROFILES[24]["alert_window_rate"]), 1)),
-        ("#20 Gagal login (ciod)", '74% "ciod: LOGIN … failed: No such file or directory"',
-         pct(float(PROFILES[20]["alert_window_rate"]), 1)),
-        ("#38 Kernel dihentikan", '100% "rts: kernel terminated for reason <NUM>"',
-         pct(float(PROFILES[38]["alert_window_rate"]), 1)),
-    ]
+    ranked = sorted(PROFILES.values(), key=lambda p: (-float(p["alert_window_rate"]), -int(p["size"])))
+    examples = []
+    for profile in ranked[:3]:
+        cid = int(profile["cluster"])
+        top_templates = str(profile.get("top_events", "")).split(" | ")
+        evidence = top_templates[0][:64] if top_templates and top_templates[0] else "-"
+        examples.append((f"#{cid} {profile['cluster_name']}", f'"{evidence}"',
+                         pct(float(profile["alert_window_rate"]), 1)))
     for i, (name, evidence, rate) in enumerate(examples):
         y = 1.5 + i * 1.02
         card(slide, M, y, W, 0.92)
@@ -567,22 +571,26 @@ def slide_why(prs, n):
         par(tb(slide, 9.4, y + 0.3, 2.9, 0.3), rate + " alert", 13, MINT, True, first=True, spacing=1.0,
             align=PP_ALIGN.RIGHT)
     cov = EV["alert_coverage"]
-    loss = {row["subset"]: row for row in EV["dl_loss_distribution"]
-            if row["model"] == "lstm" and row["split"] == "test"}
-    stats = [(f"{cov['n_clusters_used']} / 48", "klaster aktif di uji"),
+    loss_rows = [row for row in EV["dl_loss_distribution"] if row["split"] == "test"]
+    loss = {row["subset"]: row for row in loss_rows if row["model"] == BEST}
+    if not loss:
+        loss = {row["subset"]: row for row in loss_rows if row["model"] == "lstm"}
+    stats = [(f"{cov['n_clusters_used']} / {PRIMARY_K}", "klaster aktif di uji"),
              (str(cov["n_mostly_alert_clusters"]), "klaster mayoritas alert"),
              (pct(cov["alert_share_in_mostly_alert_clusters"], 2), "cakupan jendela alert"),
              (idn(float(next(r["f1"] for r in TAGSEP if r["alert_tag"] == "KERNTERM")), 2), "F1 tag KERNTERM"),
-             (idn(loss["all"]["mean_loss"], 3), "loss uji LSTM")]
+             (idn(loss["all"]["mean_loss"], 3), f"loss uji {BEST.upper()}")]
     for i, (value, label) in enumerate(stats):
         kpi(slide, M + i * 2.32, 4.7, 2.26, value, label, size=21, h=1.0)
     par(tb(slide, M, 5.95, W, 0.3),
         f"Loss turun ke {idn(loss['unk_free']['mean_loss'], 4)} pada jendela bebas UNK, dan naik bersama "
         f"porsi UNK (r = {idn(loss['all']['corr_with_unk_share'], 2)}).", 11.5, MUTED, first=True)
     par(tb(slide, M, 6.35, W, 0.3),
-        "NMI 0,096: klaster memisahkan jenis pesan, bukan status alert.", 11.5, MINT, True, first=True)
+        f"NMI {idn(float(PRIMARY['nmi_alert_tag']), 3)}: klaster memisahkan jenis pesan, bukan status alert.",
+        11.5, MINT, True, first=True)
     footer(slide, n)
-    notes(slide, "Zaki", "Tiga contoh: nama diambil dari template dominan, alert rate sebagai pemeriksaan. Tutup dengan NMI 0,096.")
+    notes(slide, "Zaki", f"Tiga contoh: nama diambil dari template dominan, alert rate sebagai pemeriksaan. "
+                         f"Tutup dengan NMI {idn(float(PRIMARY['nmi_alert_tag']), 3)}.")
 
 
 # ---------------------------------------------------------------- slides 14-15

@@ -1,2 +1,2 @@
 total_windows,alert_windows,base_alert_rate,n_clusters_used,n_mostly_alert_clusters,mostly_alert_clusters,alert_windows_in_mostly_alert_clusters,normal_windows_in_mostly_alert_clusters,alert_share_in_mostly_alert_clusters,alert_windows_in_below_base_rate_clusters
-71216,6005,0.08432093911480566,23,1,#38 Kernel dihentikan (kernel terminated),518,0,0.08626144879267278,129
+71216,6005,0.08432093911480566,15,1,#16 Gagal login ciod & error prefix,2917,403,0.4857618651124063,380

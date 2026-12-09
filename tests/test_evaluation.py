@@ -9,27 +9,34 @@ from bgllog.evaluation import (alert_coverage_summary, anomaly_scores, build_fin
 from bgllog.io import REPO_ROOT
 
 
-def test_cluster_names_cover_all_48_centroids():
+def test_cluster_names_cover_the_primary_clustering():
+    results = json.loads((REPO_ROOT / "reports" / "results.json").read_text(encoding="utf-8"))
+    best = results["clustering_summary"]["best_deep_representation"]
+    k = int(next(row["k"] for row in results["clustering"]
+                 if row["representation"] == best and row["algorithm"] == "MiniBatchKMeans"))
     names, families = load_cluster_names()
-    assert len(names) == 48
-    for cid in range(48):
+    assert len(names) == k
+    for cid in range(k):
         entry = names[cid]
         assert entry["cluster_name"] and not entry["cluster_name"].isdigit()
         assert entry["cluster_family_key"] in families
-    assert format_cluster_label(38, names) == "#38 Kernel dihentikan (kernel terminated)"
+    sample_cid = next(iter(names))
+    assert format_cluster_label(sample_cid, names).startswith(f"#{sample_cid} ")
 
 
 def test_cluster_profiles_and_families_on_committed_artifacts():
     profiles = json.loads((REPO_ROOT / "artifacts" / "clusters" / "cluster_profiles.json").read_text(encoding="utf-8"))
-    assert len(profiles) == 23
+    assert profiles
+    names, _ = load_cluster_names()
+    assert {int(p["cluster"]) for p in profiles} <= set(names)
     enriched = enrich_cluster_profiles(profiles)
     for row in enriched:
         assert row["cluster_name"]
-        assert row["cluster_family"]
+        assert row["cluster_family"] and row["cluster_family"] != "unassigned"
     cov = alert_coverage_summary(enriched)
     assert cov["total_windows"] == 71216
     assert cov["alert_windows"] == 6005
-    assert cov["n_mostly_alert_clusters"] == 1
+    assert cov["n_clusters_used"] == len(enriched)
     fam = family_summary(enriched)
     assert fam["n_windows"].sum() == 71216
 

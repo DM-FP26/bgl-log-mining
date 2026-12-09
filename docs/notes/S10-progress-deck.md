@@ -15,11 +15,11 @@ Sumber: `reports/results.json`, `reports/tables/cluster_profiles.csv`, `eval_clu
 
 1. Deck final berisi **15 slide**; judul dan nama tim dari `configs/slides.yaml`.
 2. Dataset: **4.747.963 baris**, **396 template**, **474.795 jendela**.
-3. Klaster: **23 dari 48** centroid aktif di data uji, dikelompokkan menjadi **6 keluarga**; keluarga UNK (`#34`) menampung **61,60%** jendela uji dengan **96,82%** token `UNK`.
-4. Cakupan alert: hanya **1 klaster mayoritas alert** (`#38 Kernel dihentikan`, 518 jendela), yaitu **8,63%** dari seluruh jendela alert.
+3. Klaster: **15 dari 24** centroid GRU aktif di data uji, dikelompokkan menjadi **6 keluarga**; keluarga UNK (`#20, #12`) menampung **40,7%** jendela uji dengan **99,1%** token `UNK`.
+4. Cakupan alert: hanya **1 klaster mayoritas alert** (`#16 Gagal login ciod`, 3.320 jendela, 87,9% alert), yang menangkap **48,58%** dari seluruh jendela alert.
 5. Pola: **83 aturan** dan **293 sekuens**; aturan teratas support **0,0421**, confidence **1,0000**, lift **2,0000**.
 6. Model: top-1 LSTM **95,77%** (semua jendela), **96,03%** (bebas `UNK`), **45,03%** saat event berubah; Bigram **30,10%** saat berubah.
-7. NMI tag alert klaster LSTM **0,096**; slide menjelaskan bahwa klaster memisahkan jenis pesan, bukan status alert.
+7. NMI tag alert klaster GRU **0,179**; slide menjelaskan bahwa klaster memisahkan jenis pesan, bukan status alert.
 
 ## Yang harus bisa dijelaskan teman satu tim
 1. Asal setiap angka di slide: `reports/results.json` dan tabel di `reports/tables/`; script membacanya saat deck dibangun.
@@ -29,9 +29,9 @@ Sumber: `reports/results.json`, `reports/tables/cluster_profiles.csv`, `eval_clu
 ## Pertanyaan dosen yang mungkin
 - Apakah angka di slide bisa dihitung ulang? → Ya, `python scripts/s10_build_slides.py` membangun ulang seluruh 15 slide dari hasil yang tersimpan.
 - Kenapa Top-1 tinggi tetapi klaimnya rendah hati? → Repeat-last saja sudah **95,76%**; keunggulan model baru terlihat saat event berubah atau bebas `UNK`.
-- Apakah klaster bisa memprediksi alert? → Tidak; hanya 1 klaster mayoritas alert dan cakupannya **8,63%** jendela alert, sehingga dipakai untuk pemetaan jenis masalah.
+- Apakah klaster bisa memprediksi alert? → Tidak; hanya 1 klaster mayoritas alert (48,58% jendela alert), sehingga dipakai untuk pemetaan jenis masalah, bukan deteksi.
 
 ## Hal yang tidak berjalan sesuai rencana
 - `docs/04-lecturer-additions.md` menjadwalkan slide setelah aplikasi S08 selesai. Deck tetap dikerjakan lebih dulu atas keputusan Nafi.
-- Slide rencana menandai S07 selesai, padahal tiga pemeriksaan S07 (`eval_anomaly_score`, `eval_val_vs_test`, `eval_window_size_sensitivity`) masih menunggu `BGL.log` lokal. Jangan mengklaim S07 lengkap saat presentasi.
+- Slide rencana menandai S07 selesai, padahal `eval_val_vs_test` dan `eval_window_size_sensitivity` belum dihasilkan oleh script S07. `eval_anomaly_score` sudah dihitung penuh. Jangan mengklaim S07 lengkap saat presentasi.
 - Versi 13 slide yang lama sempat disunting manual; versi 15 slide sekarang sepenuhnya dihasilkan script, sehingga rebuild tidak lagi menghapus slide apa pun.

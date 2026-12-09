@@ -137,7 +137,11 @@ def build_final_summary(results: dict, profiles: list[dict] | None = None) -> pd
     gru_km = cl_rows[("gru", "MiniBatchKMeans")]
     bow_km = cl_rows[("bow", "MiniBatchKMeans")]
     tfidf_km = cl_rows[("tfidf_svd", "MiniBatchKMeans")]
-    hdb = cl_rows[("lstm", "HDBSCAN")]
+    best_deep = results.get("clustering_summary", {}).get("best_deep_representation", "lstm")
+    hdb = cl_rows.get((best_deep, "HDBSCAN"))
+    if hdb is None:
+        hdb = next(row for (_, algorithm), row in cl_rows.items() if algorithm == "HDBSCAN")
+    primary_k = int(cl_rows.get((best_deep, "MiniBatchKMeans"), lstm_km)["k"])
 
     rows = [
         ("Dataset", "Jumlah baris log mentah", d["n_lines"], "S01"),
@@ -159,23 +163,23 @@ def build_final_summary(results: dict, profiles: list[dict] | None = None) -> pd
          f"{100*dl['lstm']['test_unk_free']['top1']:.2f}% / {100*dl['gru']['test_unk_free']['top1']:.2f}% / {100*dl['baselines']['detail']['test_unk_free']['bigram']['top1']:.2f}% / {100*dl['baselines']['detail']['test_unk_free']['repeat_last']['top1']:.2f}%", "S05"),
         ("Deep learning", "Top-1 pada perubahan event bebas UNK (LSTM / GRU / Bigram)",
          f"{100*dl['lstm']['test_unk_free']['top1_on_changes']:.2f}% / {100*dl['gru']['test_unk_free']['top1_on_changes']:.2f}% / {100*dl['baselines']['detail']['test_unk_free']['bigram']['top1_on_changes']:.2f}%", "S05"),
-        ("Clustering", "LSTM K-Means (k=48): Silhouette / NMI tag / ARI alert",
+        ("Clustering", f"LSTM K-Means (k={int(lstm_km['k'])}): Silhouette / NMI tag / ARI alert",
          f"{lstm_km['silhouette']:.4f} / {lstm_km['nmi_alert_tag']:.4f} / {lstm_km['ari_alert']:.4f}", "S06"),
-        ("Clustering", "GRU K-Means (k=32): Silhouette / NMI tag / ARI alert",
+        ("Clustering", f"GRU K-Means (k={int(gru_km['k'])}): Silhouette / NMI tag / ARI alert",
          f"{gru_km['silhouette']:.4f} / {gru_km['nmi_alert_tag']:.4f} / {gru_km['ari_alert']:.4f}", "S06"),
-        ("Clustering", "Baseline K-Means NMI tag (BoW k=24 / TF-IDF+SVD k=24)",
+        ("Clustering", f"Baseline K-Means NMI tag (BoW k={int(bow_km['k'])} / TF-IDF+SVD k={int(tfidf_km['k'])})",
          f"{bow_km['nmi_alert_tag']:.4f} / {tfidf_km['nmi_alert_tag']:.4f}", "S06"),
-        ("Clustering", "HDBSCAN (LSTM, UMAP 10d): klaster / noise / NMI tag",
+        ("Clustering", f"HDBSCAN ({best_deep}, UMAP 10d): klaster / noise / NMI tag",
          f"{hdb['k']} / {100*hdb['noise_ratio']:.2f}% / {hdb['nmi_alert_tag']:.4f}", "S06"),
-        ("Sanity check", "NMI label acak tertinggi (LSTM tag alert)",
-         f"{results['sanity']['shuffled_label_nmi']['lstm']['alert_tag']:.4f}", "S06"),
+        ("Sanity check", f"NMI label acak tertinggi ({best_deep} tag alert)",
+         f"{results['sanity']['shuffled_label_nmi'][best_deep]['alert_tag']:.4f}", "S06"),
     ]
     if profiles:
         cov = alert_coverage_summary(profiles)
         rows.append((
             "Evaluasi klaster",
             "Klaster aktif di test / mayoritas-alert (>50%)",
-            f"{cov['n_clusters_used']} dari 48 / {cov['n_mostly_alert_clusters']} ({cov['mostly_alert_clusters']})",
+            f"{cov['n_clusters_used']} dari {primary_k} / {cov['n_mostly_alert_clusters']} ({cov['mostly_alert_clusters']})",
             "S07",
         ))
         rows.append((

@@ -14,7 +14,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-import torch
 from sklearn.cluster import HDBSCAN
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.metrics import normalized_mutual_info_score
@@ -26,9 +25,7 @@ from bgllog.clustering import (choose_best_deep, choose_k, enrich_cluster_profil
                                event_count_matrix, external_metrics, fit_kmeans,
                                format_cluster_label, internal_metrics, load_cluster_names,
                                stratified_sample_indices)
-from bgllog.embed import embed_windows
 from bgllog.io import REPO_ROOT, load_config
-from bgllog.models import build_model
 
 
 def _savefig(fig, path: Path) -> None:
@@ -55,15 +52,19 @@ def _load_features(name: str, splits: dict[str, np.ndarray], vocab_size: int, cf
         }
 
     embed_root = REPO_ROOT / "artifacts" / "embeddings"
-    values = {
-        split: np.load(embed_root / f"{name}_{split}.npy", mmap_mode="r")[:len(splits[split])]
-        for split in splits
-    }
+    paths = {split: embed_root / f"{name}_{split}_oov.npy" for split in splits}
+    missing = [str(path) for path in paths.values() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(f"{', '.join(missing)} missing; rerun scripts/s05_extract_embeddings.py --force")
+    values = {split: np.asarray(np.load(paths[split], mmap_mode="r")[:len(splits[split])]) for split in splits}
+    for split, array in values.items():
+        if len(array) != len(splits[split]):
+            raise ValueError(f"{name}/{split} OOV embeddings do not match the split size")
     scaler = StandardScaler()
-    train = scaler.fit_transform(np.asarray(values["train"], dtype=np.float32))
-    val = scaler.transform(np.asarray(values["val"], dtype=np.float32))
-    test = scaler.transform(np.asarray(values["test"], dtype=np.float32))
-    return {"train": train, "val": val, "test": test}, {"kind": "scaled", "scaler": scaler}
+    train = scaler.fit_transform(values["train"])
+    val = scaler.transform(values["val"])
+    test = scaler.transform(values["test"])
+    return {"train": train, "val": val, "test": test}, {"kind": "scaled_oov", "scaler": scaler}
 
 
 def _plot_sweep(sweep: pd.DataFrame, path: Path) -> None:
@@ -79,7 +80,7 @@ def _plot_sweep(sweep: pd.DataFrame, path: Path) -> None:
 
 def _profile_clusters(features_test: np.ndarray, labels: np.ndarray, windows: np.ndarray,
                       global_windows: np.ndarray, metadata: pd.DataFrame, vocab: dict,
-                      templates: pd.DataFrame) -> list[dict]:
+                      templates: pd.DataFrame, raw_windows: np.ndarray | None = None) -> list[dict]:
     index_to_event = {int(index): int(event) for event, index in vocab.items()}
     event_templates = {int(row.event_id): str(row.template) for row in templates.itertuples()}
     global_counts = np.bincount(global_windows.reshape(-1), minlength=max(index_to_event, default=1) + 1)[2:].astype(float)
@@ -88,6 +89,7 @@ def _profile_clusters(features_test: np.ndarray, labels: np.ndarray, windows: np
     for cluster in sorted(np.unique(labels)):
         mask = labels == cluster
         member_windows = windows[mask]
+        raw_member = raw_windows[mask] if raw_windows is not None else member_windows
         counts = np.bincount(member_windows.reshape(-1), minlength=len(global_counts) + 2)[2:].astype(float)
         total_events = max(counts.sum(), 1.0)
         frequencies = counts / total_events
@@ -106,8 +108,8 @@ def _profile_clusters(features_test: np.ndarray, labels: np.ndarray, windows: np
             "size": int(mask.sum()),
             "share": float(mask.mean()),
             "alert_window_rate": float(alerts.mean()),
-            "unk_token_share": float((member_windows == 1).mean()),
-            "unk_window_share": float((member_windows == 1).any(axis=1).mean()),
+            "unk_token_share": float((raw_member == 1).mean()),
+            "unk_window_share": float((raw_member == 1).any(axis=1).mean()),
             "top_alert_tags": [{"tag": tag, "count": int(count)} for tag, count in tag_counts.items()],
             "top_events_by_frequency": [
                 {"event_id": index_to_event.get(int(i + 2)), "template": event_templates.get(index_to_event.get(int(i + 2)), ""),
@@ -195,6 +197,26 @@ def _hdbscan(best_features: dict, labels: dict, cfg: dict, seed: int,
 
 def _fmt_idn(value: float, digits: int = 0) -> str:
     return f"{value:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _save_mixing_table(profiles: list[dict], path: Path) -> None:
+    """Write the clusters that mix alert and normal windows, most alert windows first."""
+    mixed = [p for p in profiles if 0.0 < float(p["alert_window_rate"]) < 0.5]
+    mixed.sort(key=lambda p: -int(round(float(p["size"]) * float(p["alert_window_rate"]))))
+    rows = []
+    for profile in mixed[:5]:
+        events = profile.get("top_events_by_frequency", [])[:3]
+        rows.append({
+            "cluster": int(profile["cluster"]),
+            "cluster_name": profile.get("cluster_name", ""),
+            "cluster_family": profile.get("cluster_family", ""),
+            "n_windows": int(profile["size"]),
+            "n_alert": int(round(float(profile["size"]) * float(profile["alert_window_rate"]))),
+            "alert_rate": float(profile["alert_window_rate"]),
+            "unk_share": float(profile.get("unk_token_share", float("nan"))),
+            "top_templates": " || ".join(f"{int(event['count'])}x {event['template']}" for event in events),
+        })
+    pd.DataFrame(rows).to_csv(path, index=False)
 
 
 def _save_cluster_profile_tables(profiles: list[dict], out_root: Path, report_root: Path) -> None:
@@ -327,7 +349,7 @@ def _plot_named_cluster_figures(profiles: list[dict], sample_data: Any, best_dee
         ax.text(s_val * 1.18, y, f"{_fmt_idn(s_val)} ({_fmt_idn(pct, 2)}%)", va="center", fontsize=8)
     ax.set_xlabel("Jumlah jendela uji (skala logaritmik)")
     ax.set_ylabel("Cluster (ID & nama)")
-    ax.set_title("Ukuran 23 cluster aktif pada data uji (skala logaritmik)")
+    ax.set_title(f"Ukuran {len(profiles)} cluster aktif pada data uji (skala logaritmik)")
     ax.grid(axis="x", linestyle=":", alpha=0.5)
     _savefig(fig, figures_dir / "clu_cluster_sizes.png")
 
@@ -348,26 +370,21 @@ def _plot_named_cluster_figures(profiles: list[dict], sample_data: Any, best_dee
     _savefig(fig, figures_dir / "clu_confusion_tag_vs_cluster.png")
 
 
-def _build_all48_catalog(cfg: dict) -> tuple[pd.DataFrame, dict[int, tuple[float, float]]]:
-    """Predict LSTM cluster assignments across train/val/test to catalog all 48 centroids."""
+def _build_cluster_catalog(best_deep: str) -> tuple[pd.DataFrame, dict[int, tuple[float, float]]]:
+    """Predict the primary deep representation's cluster ids across train/val/test for every centroid."""
     names, _ = load_cluster_names()
     hand = np.load(REPO_ROOT / "handoff" / "windows.npz")
-    model_cfg = json.loads((REPO_ROOT / "artifacts" / "models" / "lstm" / "config.json").read_text(encoding="utf-8"))["model"]
-    model = build_model(model_cfg, int(model_cfg["vocab_size"]), "lstm")
-    ckpt = torch.load(REPO_ROOT / "artifacts" / "models" / "lstm" / "best.pt", map_location="cpu", weights_only=False)
-    model.load_state_dict(ckpt["model"])
-    bundle = joblib.load(REPO_ROOT / "artifacts" / "clusters" / "kmeans_lstm.joblib")
+    bundle = joblib.load(REPO_ROOT / "artifacts" / "clusters" / f"kmeans_{best_deep}.joblib")
     vocab = json.loads((REPO_ROOT / "artifacts" / "vocab.json").read_text(encoding="utf-8"))["event_to_index"]
     idx2evt = {int(v): int(k) for k, v in vocab.items()}
     templates = pd.read_csv(REPO_ROOT / "data" / "processed" / "templates.csv").set_index("event_id")["template"].to_dict()
 
     preds, splits_x = {}, {}
-    batch_size = int(cfg["embed"]["batch_size"])
-    pooling = str(cfg["embed"]["pooling"])
+    embed_root = REPO_ROOT / "artifacts" / "embeddings"
     for sp in ("train", "val", "test"):
         x = hand[f"X_{sp}"]
         splits_x[sp] = x
-        emb = embed_windows(model, x, pooling=pooling, batch_size=batch_size, device="cpu")
+        emb = np.asarray(np.load(embed_root / f"{best_deep}_{sp}_oov.npy", mmap_mode="r"))
         preds[sp] = bundle["model"].predict(bundle["scaler"].transform(emb))
 
     test_unk_stats: dict[int, tuple[float, float]] = {}
@@ -411,17 +428,21 @@ def _build_all48_catalog(cfg: dict) -> tuple[pd.DataFrame, dict[int, tuple[float
 
 def refresh_named_outputs(config_path: str = "configs/default.yaml", figures_only: bool = False) -> dict:
     """Enrich existing S06 cluster profiles, tables, and figures with Indonesian cluster names."""
-    cfg = load_config(config_path)
     out_root = REPO_ROOT / "artifacts" / "clusters"
     report_root = REPO_ROOT / "reports"
     profiles_path = out_root / "cluster_profiles.json"
     profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
-    n_all_centroids = len(profiles)
+
+    results_path = report_root / "results.json"
+    res = json.loads(results_path.read_text(encoding="utf-8")) if results_path.is_file() else {}
+    best_deep = res.get("clustering_summary", {}).get("best_deep_representation", "lstm")
+    test_alert_rate = res.get("preprocessing", {}).get("per_split", {}).get("test", {}).get("alert_window_ratio")
+    n_all_centroids = len(load_cluster_names()[0])
 
     if not figures_only:
-        all48_df, test_unk_stats = _build_all48_catalog(cfg)
-        all48_df.to_csv(report_root / "tables" / "cluster_names_all48.csv", index=False)
-        n_all_centroids = len(all48_df)
+        catalog_df, test_unk_stats = _build_cluster_catalog(best_deep)
+        catalog_df.to_csv(report_root / "tables" / "cluster_names_all.csv", index=False)
+        n_all_centroids = len(catalog_df)
 
         for p in profiles:
             cid = int(p["cluster"])
@@ -445,14 +466,6 @@ def refresh_named_outputs(config_path: str = "configs/default.yaml", figures_onl
     else:
         profiles = enrich_cluster_profiles(profiles)
 
-    results_path = report_root / "results.json"
-    test_alert_rate = None
-    best_deep = "lstm"
-    if results_path.is_file():
-        res = json.loads(results_path.read_text(encoding="utf-8"))
-        best_deep = res.get("clustering_summary", {}).get("best_deep_representation", "lstm")
-        test_alert_rate = res.get("preprocessing", {}).get("per_split", {}).get("test", {}).get("alert_window_ratio")
-
     sample_data = np.load(out_root / "umap_sample.npz")
     _plot_named_cluster_figures(profiles, sample_data, best_deep, report_root / "figures", test_alert_rate)
     return {"n_named_test_clusters": len(profiles), "n_all_centroids": n_all_centroids}
@@ -464,6 +477,14 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict
     data_root = REPO_ROOT / "data" / "processed"
     metadata = pd.read_parquet(data_root / "windows_meta.parquet")
     windows_all = np.load(data_root / "windows_X.npy", mmap_mode="r")
+    oov_path = data_root / "windows_X_oov.npy"
+    if not oov_path.is_file():
+        raise FileNotFoundError(f"{oov_path} is missing; run scripts/s02_preprocess.py first")
+    windows_oov_all = np.load(oov_path, mmap_mode="r")
+    if len(windows_oov_all) != len(metadata):
+        raise ValueError("windows_X_oov.npy and windows_meta.parquet do not align")
+    split_codes = metadata["split"].to_numpy()
+    split_oov = {name: np.asarray(windows_oov_all[split_codes == name]) for name in ("train", "val", "test")}
     train_data = np.load(REPO_ROOT / "handoff" / "windows.npz")
     splits = {name: train_data[f"X_{name}"] for name in ("train", "val", "test")}
     split_meta = {name: metadata.loc[metadata["split"] == name].reset_index(drop=True)
@@ -472,8 +493,10 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict
     if sample:
         limits = {"train": 5000, "val": 2000, "test": 2000}
         splits = {name: values[:limits[name]] for name, values in splits.items()}
+        split_oov = {name: values[:limits[name]] for name, values in split_oov.items()}
         split_meta = {name: frame.iloc[:limits[name]].copy() for name, frame in split_meta.items()}
         windows_all = np.concatenate(list(splits.values()), axis=0)
+        windows_oov_all = np.concatenate(list(split_oov.values()), axis=0)
         out_root = REPO_ROOT / "artifacts" / "sample" / "clusters"
         report_root = REPO_ROOT / "reports" / "sample"
     else:
@@ -563,10 +586,11 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict
     if not sample:
         # Profile the test windows, which have not influenced model selection or fitting.
         test_profiles = _profile_clusters(
-            best_features[best_deep]["test"], best_prediction, splits["test"], windows_all,
-            split_meta["test"], vocab, templates,
+            best_features[best_deep]["test"], best_prediction, split_oov["test"], windows_oov_all,
+            split_meta["test"], vocab, templates, raw_windows=splits["test"],
         )
         _save_cluster_profile_tables(test_profiles, out_root, report_root)
+        _save_mixing_table(test_profiles, report_root / "tables" / "cluster_mixing.csv")
 
     sweep = pd.DataFrame(sweep_rows)
     metrics = pd.DataFrame(metrics_rows)
@@ -590,10 +614,14 @@ def run(config_path: str = "configs/default.yaml", sample: bool = False) -> dict
     ax.set_ylabel("Silhouette")
     _savefig(fig, report_root / "figures" / "clu_representation_comparison.png")
 
+    oov_info = json.loads((REPO_ROOT / "artifacts" / "oov_backoff.json").read_text(encoding="utf-8"))
     results = {
         "metrics": metrics_rows,
         "best_deep_representation": best_deep,
         "validation": best_validation,
+        "deep_features": "oov_backoff",
+        "oov_backoff": {"n_unknown_events": oov_info["n_unknown_events"], "n_mapped": oov_info["n_mapped"],
+                        "min_similarity": oov_info["min_similarity"]},
     }
     if not sample:
         results_path = REPO_ROOT / "reports" / "results.json"
