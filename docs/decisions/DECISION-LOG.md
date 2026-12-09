@@ -33,7 +33,7 @@ Evidence tables used here:
 | 12 | clustering algorithm and k | KMeans k in 2..20; HDBSCAN; agglomerative | no E1 artifact: cluster structure was not measured, so this row quotes a procedure, not evidence | KMeans; scaler and clustering fitted on train; k chosen by validation silhouette in 2..20, ties broken toward smaller k *(recommended)* | k is not EDA-supported; the selection rule is pre-registered so the choice cannot be blamed on test |
 | 13 | internal metrics | silhouette; Davies-Bouldin; Calinski-Harabasz | same as row 12 | all three, on train for fitting and once on test | internal metrics do not imply useful clusters; always paired with row 14 |
 | 14 | external metrics | NMI, ARI, homogeneity, completeness, purity against binary alert and against 41 tags | `e1_03_alert_tags.csv`, `e1_05_alert_*.csv` | all five, for both label views, plus a shuffled-label sanity check and the UNK-free view *(recommended)* | tag-level NMI is noisy for rare tags; report support per tag |
-| 15 | pattern mining: yes/no | skip; full corpus; storm-start alerts only with controls | `e1_04_burstiness.csv` (968 bursts at a 60 s gap), `e1_09_prealert_overlap.csv` (99.7% of alerts have an earlier alert within 60 s), `e1_10_pattern_viability.csv` | proceed only on storm-start alerts (first alert of each burst, about 968), 5-minute look-back required to contain zero earlier alerts, time-matched controls, support at least 5 storms, maximum pattern length 3; otherwise skip with a written reason *(recommended)* | the usable population is small and unstable; recall is reported, not just confidence and lift |
+| 15 | pattern mining: yes/no | skip; full corpus; storm-start alerts only with controls | `e1_04_burstiness.csv` (968 bursts at a 60 s gap), `e1_09_prealert_overlap.csv` (99.7% of alerts have an earlier alert within 60 s), `e1_10_pattern_viability.csv` | **skip** (team decision). No pattern mining in this rebuild; E6 documents the reason | we lose the pattern angle entirely, and any "patterns precede alerts" claim is left unanswered; recorded as a decision, not a failure |
 
 ## Pre-registration (before the first test run)
 
@@ -43,13 +43,12 @@ Written now, before any model or cluster touches test. Seeded with 42.
 
 - clustering: binary-alert NMI at least 0.05, and 41-tag NMI at least 0.10, on test.
 - sequence model: top-1 at least 2 percentage points above the bigram baseline on validation.
-- pattern mining: precision at least 0.5 at support of at least 5 storms, with recall reported.
 
 **Negative result, reported as such:**
 
 - every baseline beating the sequence model;
 - any external metric below the thresholds above;
-- pattern mining skipped, or producing no pattern above support.
+- E6 skipped: documented in the E6 note as a decision from E2, not a result.
 
 **Test discipline:**
 
