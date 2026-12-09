@@ -31,6 +31,9 @@ python scripts/e1_eda.py all --force  # E1: parquet + ten analyses
 python scripts/e1_eda.py all --sample 200000 --force   # fast path
 ```
 
+Guided tour of the E1 evidence: `notebooks/e1_eda_tour.ipynb` (needs the
+`e1_eda.py prep` run first).
+
 ## Rules in short
 
 - raw data never committed; see `.gitignore`
