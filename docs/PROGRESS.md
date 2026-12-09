@@ -14,7 +14,7 @@ Updated at the end of every stage. Status values: `todo`, `in progress`, `waitin
 | S07 | Evaluation + analysis | in progress | | `src/bgllog/evaluation.py`, `scripts/s07_evaluate.py`, `docs/limitations.md`, `reports/tables/{final_summary,eval_alert_coverage,eval_cluster_families,eval_tag_separation,eval_error_examples,eval_dl_loss_distribution}.csv`, `reports/figures/eval_*.png`, notes (ID + EN) | Core evaluation, named-cluster coverage, error examples & limitations done; `eval_anomaly_score`, `eval_val_vs_test` & `eval_window_size_sensitivity` await `BGL.log` (`windows_meta.parquet` & `parsed.parquet`) |
 | S08 | Streamlit app | plan | | `docs/stages/S08-streamlit-app.md` | not started |
 | S09 | Report draft + final check | plan | | `docs/stages/S09-report-defense-and-final-check.md` | not started |
-| S10 | Progress deck (lecturer addition) | done | 2026-12-01 | `scripts/s10_build_slides.py`, `configs/slides.yaml`, `reports/slides/progress-fp.pptx`, `reports/slides/raw-log-example.png`, notes (ID + EN) | 13 slides in Indonesian, covers S00 to S06; slide 4 (raw log excerpt) added manually, script builds the 12-slide base |
+| S10 | Progress deck (lecturer addition) | done | 2026-12-01 | `scripts/s10_build_slides.py`, `configs/slides.yaml`, `reports/slides/progress-fp.pptx`, `reports/slides/raw-log-example.png`, notes (ID + EN) | 15 slides in Indonesian, new dark theme, covers S00 to S07; every slide is script-generated, including the raw log slide |
 | S11 | Break-it-on-purpose demos (lecturer addition) | todo | | | one scenario per student, chosen by Nafi. See `docs/04-lecturer-additions.md` |
 
 ## Decisions log
@@ -40,6 +40,7 @@ Record every deviation from the specs here (date, stage, what, why).
 | 2026-12-01 | all | Working tree trimmed to S00 to S06 plus the S10 deck; S07 to S09 specs stay in `docs/stages/`, their implementations were removed | Nafi's scope call for the progress submission; the full S07, S08 and S09 code plus the report draft still exist in git history at `99403d8` |
 | 2026-12-02 | S10 | Committed deck is team-edited: 13 slides, raw-log excerpt inserted as slide 4, page numbers 4 to 13 | Nafi wanted a real log excerpt in class; `s10_build_slides.py` builds the 12-slide base, so a rebuild drops the manual slide |
 | 2026-12-06 | S06/S07 | Added `configs/cluster_names.yaml`, `cluster_names_all48.csv`, and named cluster figures; implemented partial S07 (`evaluation.py`, `s07_evaluate.py`, `limitations.md`) on committed artifacts | Makes all 48 centroids interpretable for the report/app without fabricating metrics that require missing local `windows_meta.parquet` / `parsed.parquet` |
+| 2026-12-09 | S10 | Deck rebuilt in a new theme with 15 script-generated slides; adds raw-log slide, six cluster families, cluster naming, and loss distribution; supersedes the 13-slide manual-edit version | Team supplied a new deck design; keeping every slide in the script makes the deck reproducible |
 
 ## Next action
 

@@ -35,7 +35,7 @@ pip install -e . --no-deps
 pytest -q
 ```
 
-Place `BGL.log` under `data/raw/`, run `scripts/s01_*.py` to `s03_*.py`, train on a GPU (`docs/GPU-HANDOFF-FRIEND.md`), then `s04` to `s06`, then `python scripts/s07_evaluate.py`. Rebuild the deck with `python scripts/s10_build_slides.py`; note it builds the 12-slide base, while the committed deck has one manual slide (see `docs/notes/S10-progress-deck.md`).
+Place `BGL.log` under `data/raw/`, run `scripts/s01_*.py` to `s03_*.py`, train on a GPU (`docs/GPU-HANDOFF-FRIEND.md`), then `s04` to `s06`, then `python scripts/s07_evaluate.py`. Rebuild the deck with `python scripts/s10_build_slides.py`; it regenerates all 15 slides from `reports/results.json` and the tables (see `docs/notes/S10-progress-deck.md`).
 
 ## Dataset and citation
 

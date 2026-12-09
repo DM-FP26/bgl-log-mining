@@ -1,29 +1,30 @@
 # S10. Progress deck
 
 ## Goal
-Produce the Indonesian progress deck for lecturer meeting 14 (2 December 2026) from real results only, covering stages S00 to S06 and marking S07 to S09 as `menyusul`.
+Produce the Indonesian progress deck for the lecturer from real results only, in a readable dark theme, covering S00 to S07 and marking S08, S09 and S11 as `menyusul`.
 
 ## Execution
-1. `configs/slides.yaml` holds the course, event, date, title, five team members with NRP and focus, and the three-line timeline.
-2. `scripts/s10_build_slides.py` reads `reports/results.json`, `reports/tables/cluster_profiles.csv`, `reports/tables/cluster_mixing.csv`, `reports/tables/association_rules.csv`, and figures from `reports/figures/`, then writes `reports/slides/progress-fp.pptx` with 12 base slides and speaker notes.
-3. The committed deck is the team-edited 13-slide version: a real `BGL.log` excerpt was inserted as slide 4 and page numbers shifted to 4 to 13. `reports/slides/raw-log-example.png` is kept next to the deck as provenance.
-4. Slide order: title, team, background, raw log excerpt, comparison papers, dataset, EDA, preprocessing, method, pattern results, cluster results, plan (S07 to S09 `menyusul`), references.
+1. `configs/slides.yaml` holds the course, event, date, title, five team members with NRP and focus, and the timeline.
+2. `scripts/s10_build_slides.py` reads `reports/results.json`, `reports/tables/cluster_profiles.csv`, `eval_cluster_families.csv`, `eval_alert_coverage.csv`, `eval_tag_separation.csv`, and `association_rules.csv`, plus figures under `reports/figures/`, and writes `reports/slides/progress-fp.pptx`.
+3. The script builds all 15 slides itself, including the raw log slide from `reports/slides/raw-log-example.png`; there is no manual post-edit step.
+4. Slide order: 1 cover, 2 team, 3 raw log shape, 4 background, 5 comparison papers, 6 dataset, 7 EDA, 8 preprocessing, 9 end-to-end pipeline, 10 next-event model, 11 pattern and model results, 12 six cluster families, 13 cluster naming plus loss distribution, 14 plan, 15 references.
 
-## Numbers shown (all from `reports/results.json`)
+## Numbers shown (all from `reports/results.json` and `reports/tables/`)
 - Dataset: 4,747,963 lines, 396 templates, 474,795 windows.
-- Test `UNK` token share: 60.47% (`preprocessing.per_split.test.unk_ratio`).
-- LSTM test top-1: 95.77% all windows vs bigram 96.27%; UNK-free 96.03% vs 95.37%; on non-repeating transitions, UNK-free 45.03% vs 30.10%.
-- Clustering: best deep representation LSTM with `k=48`, alert-tag NMI 0.0959 (`clustering_summary.metrics`); HDBSCAN noise ratio 21.46%.
-- Patterns: 83 association rules, 293 sequential patterns, 606 pre-alert and 606 control windows.
+- Clusters: 23 of 48 centroids active in test, grouped into 6 families; the UNK family (`#34`) holds 61.60% of test windows with 96.82% UNK tokens.
+- Alert coverage: 1 mostly-alert cluster (`#38 kernel terminated`, 518 windows), 8.63% of all test alert windows.
+- Patterns: 83 rules, 293 sequences; top rule support 0.0421, confidence 1.0000, lift 2.0000.
+- Model: LSTM test top-1 95.77% all windows, 96.03% UNK-free, 45.03% on changes; bigram 30.10% on changes.
+- Cluster alert-tag NMI 0.096; the slide states clusters separate message types, not alert status.
 
 ## Caveats
-- The script does not reference `raw-log-example.png`; slide 4 exists only in the committed `.pptx`. Rebuilding with `python scripts/s10_build_slides.py` drops that slide and renumbers pages, so re-insert it afterward or keep the committed file.
-- `docs/04-lecturer-additions.md` schedules slides after S08, but Nafi decided to present progress early with S00 to S06 only (recorded in the `docs/PROGRESS.md` decisions log).
-- Only two comparison papers appear (Loghub, ISSRE 2023; Aziz and Munir, IEEE Access 2024); the five references remain in `docs/references.md` for the report.
-- The timeline in `configs/slides.yaml` marks S07 and S08 as `berjalan` as of 2 December 2026; S07 is only partly done.
+- `docs/04-lecturer-additions.md` schedules slides after S08, but Nafi decided to present progress early; the deck includes S07 results before the app exists.
+- The plan slide marks S07 as done, while `eval_anomaly_score`, `eval_val_vs_test` and `eval_window_size_sensitivity` still wait for a local `BGL.log`. Do not claim S07 is complete in the defense.
+- Only two comparison papers appear, plus the dataset origin paper (Oliner and Stearley, DSN 2007); the five references stay in `docs/references.md`.
+- The earlier 13-slide deck needed a manual raw-log slide; this 15-slide version is fully script-generated, so a rebuild reproduces the committed file.
 
 ## Reproduce
 ```powershell
 python scripts/s10_build_slides.py
 ```
-This rebuilds the 12-slide base from current `reports/results.json`; then re-insert the raw-log slide if the 13-slide version is needed.
+This rebuilds all 15 slides from current `reports/results.json` and the tables listed above.

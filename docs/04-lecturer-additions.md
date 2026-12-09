@@ -10,7 +10,8 @@ These two items came after the blueprint was written. They are **requirements**,
 - **Content source:** the slides use only numbers and figures from `reports/results.json`, `reports/figures/` and `reports/tables/` (same "never fabricate numbers" rule as everything else). App screenshots come from S08.
 - **Language:** ask Nafi when the template arrives (the report and defense pack are Indonesian, so the default is Indonesian).
 - **Open:** slide count and time limit are unknown. Ask Nafi when the template arrives.
-- **Update 2026-12-01:** Nafi pulled the deck forward before S08 and limited it to S00 to S06; S07 to S09 appear as `menyusul`, so the deck has no app screenshots. See the decisions log in `docs/PROGRESS.md` and `docs/notes/S10-progress-deck.md`.
+- **Update 2026-12-01:** Nafi pulled the deck forward before S08 and limited it to S00 to S06; S07 to S09 appeared as `menyusul`, so the deck has no app screenshots. See the decisions log in `docs/PROGRESS.md` and `docs/notes/S10-progress-deck.md`.
+- **Update 2026-12-09:** the deck was rebuilt in a new theme with 15 script-generated slides and now includes S07 results (named clusters, families, alert coverage); only S08, S09 and S11 remain `menyusul`.
 
 ## B. "Break it on purpose" demos (new stage S11)
 
