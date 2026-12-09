@@ -1,0 +1,68 @@
+{
+  "stage": "E3",
+  "sample_limit": null,
+  "counts": {
+    "lines": 4747963,
+    "parsed": 4747953,
+    "malformed": 10,
+    "empty": 34470
+  },
+  "templates": {
+    "overall": 4372,
+    "e1_reference": 4372,
+    "relative_diff": 0.0,
+    "within_tolerance": true,
+    "tolerance": 0.01,
+    "note": ""
+  },
+  "vocab": {
+    "size": 921,
+    "unk_id": 0,
+    "min_train_count": 5,
+    "train_templates": 3427
+  },
+  "split_boundaries_us": [
+    1117838570363779,
+    1125676406070328,
+    1131152774418766
+  ],
+  "splits": {
+    "train": {
+      "events": 3320804,
+      "alerts": 260197,
+      "alert_rate": 0.0784,
+      "windows": 110693,
+      "unknown_share": 0.0019,
+      "first_ts_us": 1117838570363779,
+      "last_ts_us": 1125671764964707
+    },
+    "validation": {
+      "events": 722517,
+      "alerts": 41985,
+      "alert_rate": 0.0581,
+      "windows": 24083,
+      "unknown_share": 0.1944,
+      "first_ts_us": 1125676406070328,
+      "last_ts_us": 1131148874156758
+    },
+    "test": {
+      "events": 704632,
+      "alerts": 46278,
+      "alert_rate": 0.0657,
+      "windows": 23487,
+      "unknown_share": 0.6845,
+      "first_ts_us": 1131152774418766,
+      "last_ts_us": 1136390405233639
+    }
+  },
+  "windows": {
+    "size": 30,
+    "step": 30,
+    "total": 158263,
+    "shape": [
+      158263,
+      30
+    ],
+    "positive_share": 0.0881
+  }
+}
