@@ -1,0 +1,5 @@
+min_train_count,vocab_size,validation_unknown_share,validation_mapped_to_unk_share,validation_events,test_unknown_share,test_mapped_to_unk_share,test_events
+1,3427,0.1671,0.1671,722517,0.6824,0.6824,704632
+5,920,0.1671,0.1944,722517,0.6824,0.6845,704632
+10,560,0.1671,0.2006,722517,0.6824,0.6847,704632
+20,442,0.1671,0.2028,722517,0.6824,0.6871,704632
