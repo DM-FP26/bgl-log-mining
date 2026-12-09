@@ -1,0 +1,23 @@
+# Base configuration for the EDA-driven rebuild.
+# Only environment and dataset-identity values live here.
+# Pipeline parameters (masks, windows, splits, models, k, metrics) are
+# decided in E2 and must not appear before the decision lock.
+
+[run]
+seed = 42
+
+[paths]
+raw_log = "data/raw/BGL.log"
+reports_dir = "reports"
+
+[dataset]
+name = "BGL"
+source = "Loghub"
+# Published figures for the Loghub BGL.log release, used by E0 only.
+published_line_count = 4747963
+published_alert_count = 348460
+# Stop if the local file differs from the published figures by more than this.
+tolerance = 0.01
+
+[environment]
+python = "3.12"

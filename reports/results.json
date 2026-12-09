@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "project": "BGL log mining - EDA-driven rebuild",
+  "single_source_of_truth": true,
+  "populated_by_stages": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7"
+  ],
+  "stages": {}
+}
