@@ -1,8 +1,7 @@
 # Decision log
 
-Status: **DRAFT for signature**. Nothing here is locked until the team signs
-below. After signing, changes are appended as dated memos, never edited in
-place.
+Status: **draft, not yet locked**. Once the team agrees, this file is
+frozen; later changes are appended as dated memos, never edited in place.
 
 Evidence must name a file under `reports/`. Rows marked *(recommended)* are the
 executor's proposal, not a decision.
@@ -69,18 +68,6 @@ Written now, before any model or cluster touches test. Seeded with 42.
 These run in E7, after the pipeline is frozen. They are exploratory: they
 never choose the reported configuration, and any test number they produce is
 an appendix, not evidence for E2-E5 decisions.
-
-## Signature
-
-Signed by: ______________________ (name, date)
-
-Signed by: ______________________ (name, date)
-
-Signed by: ______________________ (name, date)
-
-Signed by: ______________________ (name, date)
-
-Signed by: ______________________ (name, date)
 
 ## Amendments
 
