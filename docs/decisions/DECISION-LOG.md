@@ -1,7 +1,7 @@
 # Decision log
 
-Status: **draft, not yet locked**. Once the team agrees, this file is
-frozen; later changes are appended as dated memos, never edited in place.
+Status: **locked 2026-12-09**. Later changes are appended as dated memos,
+never edited in place. Row 15 (pattern mining) was set to skip by the team.
 
 Evidence must name a file under `reports/`. Rows marked *(recommended)* are the
 executor's proposal, not a decision.
