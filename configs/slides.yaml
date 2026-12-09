@@ -10,5 +10,5 @@ team:
   - {name: "Ahmad Zaki Fauzan Nabil", nrp: "5054251044", focus: "Klasterisasi, visualisasi, laporan"}
 timeline:
   - {when: "Pertemuan 14 (2 Des)", what: "Presentasi progres sampai S06", state: "selesai"}
-  - {when: "Pertemuan 15", what: "S07 (evaluasi) dan S08 (aplikasi demo)", state: "berjalan"}
+  - {when: "Pertemuan 15", what: "S08 (aplikasi demo)", state: "berjalan"}
   - {when: "Pertemuan 16 (UAS)", what: "Laporan final (S09) dan demo", state: "rencana"}
