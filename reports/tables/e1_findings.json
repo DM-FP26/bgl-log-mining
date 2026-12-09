@@ -1,0 +1,469 @@
+{
+  "1_time": {
+    "days": 215,
+    "first": "2005-06-03 22:42:50.363779+00:00",
+    "last": "2006-01-04 16:00:05.233639+00:00",
+    "gap_p50_s": 0.026439,
+    "gap_p99_s": 2.092980370000003,
+    "gap_max_s": 176572.661698,
+    "gaps_over_60s": 17336,
+    "gaps_over_3600s": 1006,
+    "hours_in_gaps_over_60s": 4981.4,
+    "quiet_days": 0
+  },
+  "2_dirty": {
+    "lines": 4747963,
+    "parsed": 4747953,
+    "malformed": 10,
+    "empty_message": 34470,
+    "non_ascii": 8,
+    "no_repeat": 306,
+    "garbled_repeat": 8,
+    "duplicate_lines": 4,
+    "masked_messages": 3502577,
+    "max_line_length": 928,
+    "unique_exact_messages": 358352,
+    "unique_templates": 4372,
+    "duration_seconds": 30.87,
+    "node_dash": 314,
+    "node_unknown_location": 27039,
+    "distinct_nodes": 69252,
+    "distinct_types": 2,
+    "distinct_components": 10,
+    "distinct_levels": 6
+  },
+  "3_labels": {
+    "alert_rate": 0.073392,
+    "tags": 41,
+    "tags_under_10": 10,
+    "tags_under_100": 20,
+    "tags_under_1000": 29,
+    "top_tag": "KERNDTLB",
+    "top_tag_share": 0.4383,
+    "top5_share": 0.9205,
+    "level_alert_rate": {
+      "ERROR": 0.0,
+      "FAILURE": 0.0362,
+      "FATAL": 0.4072,
+      "INFO": 0.0,
+      "SEVERE": 0.0,
+      "WARNING": 0.0
+    },
+    "level_alert_lines": {
+      "ERROR": 0,
+      "FAILURE": 62,
+      "FATAL": 348398,
+      "INFO": 0,
+      "SEVERE": 0,
+      "WARNING": 0
+    }
+  },
+  "4_bursts": {
+    "gap_1s": {
+      "bursts": 2653,
+      "mean_size": 131.35,
+      "median_size": 2.0,
+      "max_size": 152183,
+      "alerts_in_multi_bursts": 0.997
+    },
+    "gap_10s": {
+      "bursts": 1315,
+      "mean_size": 264.99,
+      "median_size": 2.0,
+      "max_size": 152183,
+      "alerts_in_multi_bursts": 0.9985
+    },
+    "gap_60s": {
+      "bursts": 968,
+      "mean_size": 359.98,
+      "median_size": 3.0,
+      "max_size": 152183,
+      "alerts_in_multi_bursts": 0.9992
+    },
+    "gap_300s": {
+      "bursts": 821,
+      "mean_size": 424.43,
+      "median_size": 6.0,
+      "max_size": 152183,
+      "alerts_in_multi_bursts": 0.9994
+    },
+    "gap_3600s": {
+      "bursts": 533,
+      "mean_size": 653.77,
+      "median_size": 5.0,
+      "max_size": 152183,
+      "alerts_in_multi_bursts": 0.9997
+    },
+    "inter_alert_gap_median_s": 0.1009519100189209,
+    "inter_alert_gap_p90_s": 0.22025818824768068
+  },
+  "5_composition": {
+    "months": 8,
+    "busiest_month": "2005-06",
+    "busiest_month_alerts": 224979,
+    "quietest_month": "2006-01",
+    "quietest_month_alerts": 473,
+    "distinct_alert_nodes": 31375,
+    "top10_node_share": 0.4407,
+    "top_node": "R30-M0-N9-C:J16-U01",
+    "top_node_alerts": 152185,
+    "component_shares": {
+      "KERNEL": 0.816,
+      "APP": 0.1832,
+      "LINKCARD": 0.0006,
+      "BGLMASTER": 0.0001,
+      "MONITOR": 0.0,
+      "MMCS": 0.0
+    },
+    "component_counts": {
+      "KERNEL": 284344,
+      "APP": 63845,
+      "LINKCARD": 206,
+      "BGLMASTER": 47,
+      "MONITOR": 15,
+      "MMCS": 3
+    }
+  },
+  "6_messages": {
+    "unique_exact_messages": 358352,
+    "unique_templates_provisional": 4372,
+    "compression_ratio": 81.97,
+    "lines_masked": 3502577,
+    "lines_masked_share": 0.7377,
+    "msg_len_mean": 48.8,
+    "msg_len_p50": 26,
+    "msg_len_p90": 133,
+    "msg_len_p99": 180,
+    "msg_len_max": 838,
+    "empty_messages": 34470
+  },
+  "7_drift": {
+    "weeks": 31,
+    "templates_first_week": 162,
+    "templates_after_day_30": 3967,
+    "templates_after_day_90": 942,
+    "share_lines_from_first_week_templates": 0.5744,
+    "novelty_share_first_week": 1.0,
+    "novelty_share_last_week": 0.2391
+  },
+  "8_windows": [
+    {
+      "size_events": 10,
+      "step_events": 5,
+      "windows": 949589,
+      "overlap_ratio": 0.5,
+      "share_with_alert": 0.0822,
+      "share_mixed_label": 0.015,
+      "share_all_alert": 0.0672
+    },
+    {
+      "size_events": 10,
+      "step_events": 10,
+      "windows": 474795,
+      "overlap_ratio": 0.0,
+      "share_with_alert": 0.0822,
+      "share_mixed_label": 0.015,
+      "share_all_alert": 0.0672
+    },
+    {
+      "size_events": 30,
+      "step_events": 15,
+      "windows": 316529,
+      "overlap_ratio": 0.5,
+      "share_with_alert": 0.088,
+      "share_mixed_label": 0.0224,
+      "share_all_alert": 0.0657
+    },
+    {
+      "size_events": 30,
+      "step_events": 30,
+      "windows": 158265,
+      "overlap_ratio": 0.0,
+      "share_with_alert": 0.088,
+      "share_mixed_label": 0.0223,
+      "share_all_alert": 0.0657
+    },
+    {
+      "size_events": 60,
+      "step_events": 30,
+      "windows": 158264,
+      "overlap_ratio": 0.5,
+      "share_with_alert": 0.0947,
+      "share_mixed_label": 0.0308,
+      "share_all_alert": 0.0638
+    },
+    {
+      "size_events": 60,
+      "step_events": 60,
+      "windows": 79132,
+      "overlap_ratio": 0.0,
+      "share_with_alert": 0.0946,
+      "share_mixed_label": 0.0308,
+      "share_all_alert": 0.0639
+    },
+    {
+      "size_events": 120,
+      "step_events": 60,
+      "windows": 79131,
+      "overlap_ratio": 0.5,
+      "share_with_alert": 0.1042,
+      "share_mixed_label": 0.0434,
+      "share_all_alert": 0.0609
+    },
+    {
+      "size_events": 120,
+      "step_events": 120,
+      "windows": 39566,
+      "overlap_ratio": 0.0,
+      "share_with_alert": 0.1042,
+      "share_mixed_label": 0.0432,
+      "share_all_alert": 0.061
+    },
+    {
+      "size_events": 240,
+      "step_events": 120,
+      "windows": 39565,
+      "overlap_ratio": 0.5,
+      "share_with_alert": 0.1168,
+      "share_mixed_label": 0.0605,
+      "share_all_alert": 0.0563
+    },
+    {
+      "size_events": 240,
+      "step_events": 240,
+      "windows": 19783,
+      "overlap_ratio": 0.0,
+      "share_with_alert": 0.1162,
+      "share_mixed_label": 0.0601,
+      "share_all_alert": 0.0562
+    }
+  ],
+  "9_prealert": [
+    {
+      "horizon_s": 60,
+      "share_alerts_with_earlier_alert": 0.9972,
+      "mean_earlier_alerts": 658.1,
+      "p90_earlier_alerts": 1891
+    },
+    {
+      "horizon_s": 300,
+      "share_alerts_with_earlier_alert": 0.9976,
+      "mean_earlier_alerts": 2268.71,
+      "p90_earlier_alerts": 6136
+    },
+    {
+      "horizon_s": 900,
+      "share_alerts_with_earlier_alert": 0.9979,
+      "mean_earlier_alerts": 4187.05,
+      "p90_earlier_alerts": 6384
+    },
+    {
+      "horizon_s": 3600,
+      "share_alerts_with_earlier_alert": 0.9985,
+      "mean_earlier_alerts": 13101.73,
+      "p90_earlier_alerts": 24568
+    }
+  ],
+  "10_patterns": [
+    {
+      "template_id": 2,
+      "count": 1706751,
+      "alert_rate": 0.0,
+      "minutes_present": 1459,
+      "support_minutes": 0.0954,
+      "best_partner": 3,
+      "best_pair_minutes": 259,
+      "pair_lift": 0.53
+    },
+    {
+      "template_id": 1335,
+      "count": 442966,
+      "alert_rate": 0.0,
+      "minutes_present": 266,
+      "support_minutes": 0.0174,
+      "best_partner": 282,
+      "best_pair_minutes": 91,
+      "pair_lift": 19.1
+    },
+    {
+      "template_id": 282,
+      "count": 257317,
+      "alert_rate": 0.0,
+      "minutes_present": 274,
+      "support_minutes": 0.0179,
+      "best_partner": 1335,
+      "best_pair_minutes": 91,
+      "pair_lift": 19.1
+    },
+    {
+      "template_id": 5,
+      "count": 201206,
+      "alert_rate": 0.0,
+      "minutes_present": 5865,
+      "support_minutes": 0.3834,
+      "best_partner": 6,
+      "best_pair_minutes": 5238,
+      "pair_lift": 2.6
+    },
+    {
+      "template_id": 11,
+      "count": 175184,
+      "alert_rate": 0.0,
+      "minutes_present": 133,
+      "support_minutes": 0.0087,
+      "best_partner": 1335,
+      "best_pair_minutes": 15,
+      "pair_lift": 6.49
+    },
+    {
+      "template_id": 21,
+      "count": 152734,
+      "alert_rate": 1.0,
+      "minutes_present": 438,
+      "support_minutes": 0.0286,
+      "best_partner": 2,
+      "best_pair_minutes": 30,
+      "pair_lift": 0.72
+    },
+    {
+      "template_id": 4270,
+      "count": 135090,
+      "alert_rate": 0.0,
+      "minutes_present": 66,
+      "support_minutes": 0.0043,
+      "best_partner": 4271,
+      "best_pair_minutes": 66,
+      "pair_lift": 231.76
+    },
+    {
+      "template_id": 4271,
+      "count": 135090,
+      "alert_rate": 0.0,
+      "minutes_present": 66,
+      "support_minutes": 0.0043,
+      "best_partner": 4270,
+      "best_pair_minutes": 66,
+      "pair_lift": 231.76
+    },
+    {
+      "template_id": 287,
+      "count": 120580,
+      "alert_rate": 0.0,
+      "minutes_present": 99,
+      "support_minutes": 0.0065,
+      "best_partner": 3,
+      "best_pair_minutes": 18,
+      "pair_lift": 0.55
+    },
+    {
+      "template_id": 0,
+      "count": 105924,
+      "alert_rate": 0.0,
+      "minutes_present": 6513,
+      "support_minutes": 0.4258,
+      "best_partner": 5,
+      "best_pair_minutes": 45,
+      "pair_lift": 0.02
+    },
+    {
+      "template_id": 599,
+      "count": 84168,
+      "alert_rate": 0.0,
+      "minutes_present": 32,
+      "support_minutes": 0.0021,
+      "best_partner": null,
+      "best_pair_minutes": 0,
+      "pair_lift": null
+    },
+    {
+      "template_id": 183,
+      "count": 63493,
+      "alert_rate": 1.0,
+      "minutes_present": 40,
+      "support_minutes": 0.0026,
+      "best_partner": 22,
+      "best_pair_minutes": 13,
+      "pair_lift": 14.2
+    },
+    {
+      "template_id": 22,
+      "count": 51227,
+      "alert_rate": 0.0,
+      "minutes_present": 350,
+      "support_minutes": 0.0229,
+      "best_partner": 3,
+      "best_pair_minutes": 127,
+      "pair_lift": 1.09
+    },
+    {
+      "template_id": 4188,
+      "count": 39457,
+      "alert_rate": 0.0,
+      "minutes_present": 225,
+      "support_minutes": 0.0147,
+      "best_partner": 4196,
+      "best_pair_minutes": 64,
+      "pair_lift": 22.66
+    },
+    {
+      "template_id": 410,
+      "count": 34470,
+      "alert_rate": 0.0,
+      "minutes_present": 101,
+      "support_minutes": 0.0066,
+      "best_partner": 1335,
+      "best_pair_minutes": 73,
+      "pair_lift": 41.56
+    },
+    {
+      "template_id": 3,
+      "count": 33939,
+      "alert_rate": 0.0,
+      "minutes_present": 5094,
+      "support_minutes": 0.333,
+      "best_partner": 5,
+      "best_pair_minutes": 4981,
+      "pair_lift": 2.55
+    },
+    {
+      "template_id": 6,
+      "count": 28481,
+      "alert_rate": 0.0,
+      "minutes_present": 5261,
+      "support_minutes": 0.3439,
+      "best_partner": 5,
+      "best_pair_minutes": 5238,
+      "pair_lift": 2.6
+    },
+    {
+      "template_id": 4196,
+      "count": 26546,
+      "alert_rate": 1.0,
+      "minutes_present": 192,
+      "support_minutes": 0.0126,
+      "best_partner": 4188,
+      "best_pair_minutes": 64,
+      "pair_lift": 22.66
+    },
+    {
+      "template_id": 701,
+      "count": 20480,
+      "alert_rate": 0.0,
+      "minutes_present": 39,
+      "support_minutes": 0.0025,
+      "best_partner": null,
+      "best_pair_minutes": 0,
+      "pair_lift": null
+    },
+    {
+      "template_id": 4297,
+      "count": 19728,
+      "alert_rate": 0.0,
+      "minutes_present": 43,
+      "support_minutes": 0.0028,
+      "best_partner": 4196,
+      "best_pair_minutes": 2,
+      "pair_lift": 3.71
+    }
+  ]
+}

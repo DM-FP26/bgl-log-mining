@@ -1,0 +1,15 @@
+{
+  "lines": 4747963,
+  "parsed": 4747953,
+  "malformed": 10,
+  "empty_message": 34470,
+  "non_ascii": 8,
+  "no_repeat": 306,
+  "garbled_repeat": 8,
+  "duplicate_lines": 4,
+  "masked_messages": 3502577,
+  "max_line_length": 928,
+  "unique_exact_messages": 358352,
+  "unique_templates": 4372,
+  "duration_seconds": 30.87
+}

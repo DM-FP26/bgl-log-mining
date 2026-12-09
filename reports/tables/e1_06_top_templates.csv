@@ -1,0 +1,21 @@
+template_id,count,first_seen_us,sample
+2,1706751,1117839085712950,generating core.304
+1335,442966,1125082044991121,iar 003a90fc dear 00c07208
+282,257317,1119482089101467,3 floating point alignment exceptions
+5,201206,1117839710945374,"CE sym 0, at 0x0b8580c0, mask 0x10"
+11,175184,1117842187560710,1347195 double-hummer alignment exceptions
+21,152734,1117955293410695,data TLB error interrupt
+4270,135090,1133447685094935,0 microseconds spent in the rbs signal handler during 0 calls. 0 microseconds was the maximum time for a single instance of a correctable ddr.
+4271,135090,1133447685163891,"10732 total interrupts. 0 critical input interrupts. 0 microseconds total spent on critical input interrupts, 0 microseconds max time in a critical input interrupt."
+287,120580,1119547283942892,12364800 double-hummer alignment exceptions
+0,105924,1117838570363779,instruction cache parity error corrected
+599,84168,1123109324514886,"idoproxydb hit ASSERT condition: ASSERT expression=0 Source file=idotransportmgr.cpp Source line=1043 Function=int IdoTransportMgr::SendPacket(IdoUdpMgr*, BglCtlPavTrace*)"
+183,63493,1118709380973743,data storage interrupt
+22,51227,1117957787926325,instruction address: 0x0000df30
+4188,39457,1132233257105933,"ciod: Received signal 15, code=0, errno=0, address=0x000001b0"
+410,34470,1120866514004234,
+3,33939,1117839710687138,"1 ddr errors(s) detected and corrected on rank 0, symbol 0, bit 3"
+6,28481,1117839711141964,total of 1 ddr error(s) detected and corrected
+4196,26546,1132234404623263,"ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43572, Link has been severed"
+701,20480,1123914001496813,"ciod: Error loading /bgl/apps/scaletest/performance/MINIBEN/mb_243_0810/allreduce.rts: invalid or missing program image, Exec format error"
+4297,19728,1133925817857400,"Kernel detected 4643454 integer alignment exceptions (4643447) iar 0x00544ea8, dear 0x01fc1ae0 (4643448) iar 0x00544eb8, dear 0x01fc1b00 (4643449) iar 0x00544ea8, dear 0x01fc1b20 (4643450) iar 0x00544eb8, dear 0x01fc1b40 (4643451) iar 0x00544ee0, dear 0x01fc1b60 (4643452) iar 0x00544ef0, dear 0x01fc"

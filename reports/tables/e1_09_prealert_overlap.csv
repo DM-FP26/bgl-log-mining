@@ -1,0 +1,5 @@
+horizon_s,share_alerts_with_earlier_alert,mean_earlier_alerts,p90_earlier_alerts
+60,0.9972,658.1,1891
+300,0.9976,2268.71,6136
+900,0.9979,4187.05,6384
+3600,0.9985,13101.73,24568

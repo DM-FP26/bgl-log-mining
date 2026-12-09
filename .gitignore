@@ -22,6 +22,11 @@ data/processed/*
 # --- heavy artifacts: models, vocabularies, cluster objects ---
 artifacts/
 
+# --- fast-path (--sample) outputs: regenerable, not results ---
+reports/tables/*_sample.csv
+reports/tables/*_sample.json
+reports/figures/*_sample.png
+
 # --- scratch ---
 tmp/
 logs/

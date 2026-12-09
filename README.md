@@ -11,7 +11,7 @@ Binding specification: [`docs/V2-SPEC.md`](docs/V2-SPEC.md).
 | Stage | Purpose | Status |
 |---|---|---|
 | E0 | setup and dataset verification | done |
-| E1 | EDA, ten analyses | not started |
+| E1 | EDA, ten analyses | done |
 | E2 | decision lock and pre-registration | not started |
 | E3 | preprocessing | not started |
 | E4 | representations and baselines | not started |
@@ -27,6 +27,8 @@ python -m venv .venv
 python scripts/e0_setup.py            # verify the log, write the manifest
 python scripts/e0_setup.py --sample   # fast partial scan
 python scripts/e0_setup.py --force    # recompute
+python scripts/e1_eda.py all --force  # E1: parquet + ten analyses
+python scripts/e1_eda.py all --sample 200000 --force   # fast path
 ```
 
 ## Rules in short
