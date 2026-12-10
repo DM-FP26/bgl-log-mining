@@ -27,6 +27,9 @@ reports/tables/*_sample.csv
 reports/tables/*_sample.json
 reports/figures/*_sample.png
 
+# --- local distribution bundles ---
+dist/
+
 # --- scratch ---
 tmp/
 logs/

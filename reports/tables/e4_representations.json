@@ -1,0 +1,23 @@
+{
+  "vocab_size": 921,
+  "positions": {
+    "train": 3210097,
+    "validation": 698407
+  },
+  "majority_template_id": 1,
+  "bigram_seen_pairs": 921,
+  "representation": {
+    "tfidf": "fit on train windows only",
+    "svd_dims": 64,
+    "explained_variance": 0.948,
+    "train_shape": [
+      110693,
+      64
+    ],
+    "validation_shape": [
+      24083,
+      64
+    ]
+  },
+  "test_used": false
+}

@@ -4,3 +4,8 @@ pandas==3.1.1
 pyarrow==26.0.1
 matplotlib==3.11.2
 pytest==9.2.0
+scipy==1.18.1
+scikit-learn==1.9.1
+# torch is installed separately: pick the build matching your CUDA
+# (pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu124)
+torch==2.15.0

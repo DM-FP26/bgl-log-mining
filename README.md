@@ -14,7 +14,7 @@ Binding specification: [`docs/V2-SPEC.md`](docs/V2-SPEC.md).
 | E1 | EDA, ten analyses | done |
 | E2 | decision lock and pre-registration | locked 2026-12-09 |
 | E3 | preprocessing | done |
-| E4 | representations and baselines | not started |
+| E4 | representations and baselines | baselines done, GRU run delegated |
 | E5 | clustering | not started |
 | E6 | pattern mining (conditional) | skipped by E2 decision |
 | E7 | delivery and report | not started |
@@ -30,7 +30,9 @@ python scripts/e0_setup.py --force    # recompute
 python scripts/e1_eda.py all --force  # E1: parquet + ten analyses
 python scripts/e1_eda.py all --sample 200000 --force   # fast path
 python scripts/e3_preprocess.py --force   # E3: parser, masks, windows, split
-python -m pytest tests/ -q                # E1/E3 checks
+python scripts/e4_baselines.py            # E4 baselines + SVD
+python scripts/e4_train_gru.py --device cpu --limit 2000 --epochs 1   # smoke
+python -m pytest tests/ -q                # all checks
 ```
 
 Guided tour of the E1 evidence: `notebooks/e1_eda_tour.ipynb` (needs the
