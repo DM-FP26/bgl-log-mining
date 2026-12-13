@@ -1,76 +1,97 @@
 # E4 - Representations and baselines
 
-Status: baselines done; the GRU run is delegated to a friend's laptop and not
-in yet.
-Date: 2026-12-10
+Status: done. Sequence-model result: **negative** against the pre-registration.
+Date: 2026-12-13
 Branch: `eda-driven`
 
 ## Goal
 
-Establish the floor a model must clear: next-event prediction inside a
-window. No test data is read.
+Answer: how far does a sequence model beat cheap baselines on next-event
+prediction, and which representation E5 should use.
 
-## Baselines (train and validation)
+## Commands
 
-Source: `reports/tables/e4_baselines.csv`. Top-1 accuracy per position.
+```bash
+python scripts/e4_baselines.py --force     # baselines + TF-IDF/SVD
+python scripts/e4_train_gru.py --device cuda --epochs 15
+python -m pytest tests/ -q
+```
 
-| model | split | all | UNK-free | change positions |
+GRU training ran on a teammate's laptop (GPU), not on this machine.
+
+## Baselines (validation, next-event top-1)
+
+| model | all positions | UNK-free | changed positions |
+|---|---|---|---|
+| majority_next | 0.0000 | 0.0000 | 0.0000 |
+| repeat_last | 0.8680 | 0.8432 | 0.0000 |
+| bigram | **0.8877** | **0.8650** | **0.2644** |
+
+`majority_next` is 0 on validation because the most frequent train target
+does not occur as a next event there. The baseline to beat is bigram.
+
+## GRU
+
+| run | best epoch | all positions | UNK-free | changed positions |
 |---|---|---|---|---|
-| majority | train | 51.40% | 51.50% | 3.39% |
-| repeat-last | train | 88.82% | 88.83% | 0.00% |
-| bigram | train | 91.17% | 91.16% | 26.37% |
-| majority | validation | 0.00% | 0.00% | 0.00% |
-| repeat-last | validation | 86.80% | 84.32% | 0.00% |
-| bigram | validation | 88.77% | 86.50% | 26.44% |
+| `e4_20261210_201742` | 7 of 15 | 0.8961 | 0.8762 | 0.3678 |
+| delta vs bigram | | **+0.0084** | +0.0112 | +0.1034 |
 
-Positions: 3,210,097 train, 698,407 validation.
+Pre-registered criterion: at least **+0.02** on all positions.
+Observed: **+0.0084**. The sequence model **fails** the bar.
 
-## Count representation
+Changed positions improve by +0.1034 (10.3 points). That is a real signal that
+the GRU captures local order, but it was not the registered criterion, so it
+is reported as a secondary finding, not a win.
 
-- TF-IDF fitted on train, SVD to 64 dimensions.
-- Explained variance 94.8%.
-- Saved at `artifacts/e4/tfidf_svd_train.npy` and `..._validation.npy`
-  (not committed).
+## Verification
 
-## Key findings
+The run arrived as a zip from a teammate. What was checked:
 
-- **Majority collapses to 0% on validation.** The most frequent train
-  template never appears in the validation period. Global frequency does not
-  carry across time.
-- **Repeat-last is already 86.8% on validation.** Events repeat inside a
-  window; that is the number to beat, not a random baseline.
-- **Bigram adds only +1.97 points** over repeat-last on all positions, but
-  26.4% on change positions. That is where order is actually tested.
+| check | result |
+|---|---|
+| `best.pt` loads under torch 2.15.0+cpu | yes |
+| re-evaluated on our validation data | 0.8961 / 0.8762 / 0.3678, exact match |
+| `config.json` | matches E2 defaults (15 epochs, 256 batch, lr 1e-3, 32/64, vocab 921) |
+| bigram numbers in `metrics.json` | identical to `e4_baselines.csv` to 4 decimals |
+| `test_used` | false |
+| sha256 zip / best.pt | `0911b4fc...` / `aed13983...` |
 
-## GRU training
+The first epoch of their first attempt was lost to the `model.train()` bug.
+That bug was ours, fixed in commit `8fd0738`; the shipped run uses the same
+one-line patch. It is not a resumed run.
 
-Code: `scripts/e4_train_gru.py`. E2 rules: fit on train, select the epoch on
-validation, never touch test (the script has no test path).
+## Environment
 
-- per-epoch checkpoints: `last.pt` (atomic write), `best.pt`, `history.csv`,
-  `config.json`, `env.json`, `metrics.json`
-- resume: `python scripts/e4_train_gru.py --resume artifacts/runs/e4_...`
-- epoch selection: validation top-1 over all positions
-- pre-registered bar: at least +2 points over bigram on validation
+| | GPU run | project pin |
+|---|---|---|
+| Python | 3.11.9 | 3.12 |
+| torch | 2.11.0+cu128 | 2.15.0 |
+| numpy | 2.4.6 | 2.5.5 |
+| device | RTX 5060 Laptop, CUDA 12.8 | CPU |
 
-Status: code and the resume path were verified locally (CPU, small sample;
-resume continued at the correct epoch). Official numbers wait for the GPU
-laptop.
+The divergence is recorded, not hidden. The checkpoint still loads and the
+numbers reproduce under torch 2.15, but the run is not bit-identical to the
+pinned environment.
 
-## Bundle for the friend
+## Risks and notes
 
-`python scripts/export_training_bundle.py` writes
-`dist/e4_training_bundle.zip` (2.1 MB): windows, meta, vocab, the E3 manifest,
-and a README with sha256, commands, and the "do not touch test" rule.
+- The +0.84 point win is small; most of it comes from changed positions,
+  which are only about 13% of target positions.
+- The bigram baseline is very strong (0.8877). That is itself a finding: this
+  data is dominated by repeated events, not long-range order.
+- No test numbers at this stage. Test has not been touched once.
 
-## Risks
+## Outputs
 
-- GPU is not bit-identical to CPU; the environment is recorded in `env.json`.
-- Do not judge the model on a small sample; `--limit` only checks the plumbing.
-- If the GRU fails the +2 point bar, that is a reported negative result, not a
-  reason to add epochs until it wins.
+- `reports/tables/e4_baselines.csv`
+- `reports/tables/e4_representations.json`
+- `reports/tables/e4_gru_validation.json`
+- `reports/tables/e4_summary.csv`, `e4_gru_history.csv`
+- raw run under `artifacts/runs/e4_20261210_201742/` (not committed)
 
 ## Next
 
-When the GPU run lands: fill `reports/tables/e4_metrics.json`, compare with the
-baselines, then E5 uses the representation chosen on validation.
+E5: clustering on **TF-IDF + SVD(64)** as the primary representation per
+decision row 11, since the GRU failed the threshold. GRU embeddings are still
+computed as a comparison, not as the basis for the choice.

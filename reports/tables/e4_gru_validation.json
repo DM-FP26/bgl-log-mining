@@ -1,0 +1,78 @@
+{
+  "stage": "E4",
+  "run": "e4_20261210_201742",
+  "source_zip": {
+    "file": "e4_run_20261210_201742.zip",
+    "sha256": "0911b4fc531be96d5ff3af28c7ab1cae7232b5d6acd5fa7770beea33dff69294"
+  },
+  "checkpoint": {
+    "file": "best.pt",
+    "sha256": "aed139839eaccd43305166c92ce09cb21739bac77cabc8620ab35a066cabca2a",
+    "epoch": 7
+  },
+  "config": {
+    "epochs": 15,
+    "batch_size": 256,
+    "lr": 0.001,
+    "embedding": 32,
+    "hidden": 64,
+    "limit": null,
+    "seed": 42,
+    "device": "cuda",
+    "vocab_size": 921
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "seed": 42
+  },
+  "data_sha256": {
+    "windows_X.npy": "79ac11b1b2e9d3895ceba34b37d2a6402172288065b3178be7c55f4ac5b9a455",
+    "windows_meta.parquet": "d49a996f095e324d18aaaac2879a2b8fcbb50d93fec3871121992b968b8b672a",
+    "vocab.json": "93f0ec8ca2fcb779b39ab63f83373f4bb4f577c4325971f2cdb69f8175b42366"
+  },
+  "verification": {
+    "method": "loaded best.pt with torch 2.15.0+cpu and evaluated on data/processed validation windows",
+    "reproduced": {
+      "all": 0.8961,
+      "unk_free": 0.8762,
+      "change": 0.3678
+    },
+    "reported": {
+      "all": 0.8961,
+      "unk_free": 0.8762,
+      "change": 0.3678
+    },
+    "exact_match": true,
+    "test_used": false,
+    "code_note": "run used commit 1c98d0e plus the one-line model.train() patch; our commit 8fd0738 contains the same fix, so the code is equivalent"
+  },
+  "validation": {
+    "all": 0.8961,
+    "unk_free": 0.8762,
+    "change": 0.3678
+  },
+  "bigram_validation": {
+    "all": 0.8877,
+    "unk_free": 0.865,
+    "change": 0.2644
+  },
+  "delta_vs_bigram": {
+    "all": 0.0084,
+    "unk_free": 0.0112,
+    "change": 0.1034
+  },
+  "pre_registered": {
+    "criterion": "validation all-position top-1 >= bigram + 0.02",
+    "threshold": 0.02,
+    "observed": 0.0084,
+    "passed": false
+  },
+  "verdict": "negative: sequence model does not clear the pre-registered bar; E5 uses TF-IDF+SVD as primary representation",
+  "history": "reports/tables/e4_gru_history.csv",
+  "best_epoch": 7
+}

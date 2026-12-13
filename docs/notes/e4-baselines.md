@@ -1,75 +1,97 @@
 # E4 - Representasi dan baseline
 
-Status: baseline selesai; pelatihan GRU didelegasikan ke laptop teman dan
-belum masuk.
-Tanggal: 2026-12-10
+Status: selesai. Hasil model urutan: **negatif** terhadap pra-registrasi.
+Tanggal: 2026-12-13
 Branch: `eda-driven`
 
 ## Tujuan
 
-Menetapkan batas bawah yang harus dilampaui model: prediksi event berikutnya
-di dalam jendela. Tidak ada data test yang dibaca.
+Menjawab: seberapa jauh model urutan mengalahkan baseline murah untuk
+prediksi event berikutnya, dan representasi mana yang dipakai E5.
 
-## Baseline (training dan validasi)
+## Perintah
 
-Sumber: `reports/tables/e4_baselines.csv`. Akurasi top-1 per posisi.
+```bash
+python scripts/e4_baselines.py --force     # baseline + TF-IDF/SVD
+python scripts/e4_train_gru.py --device cuda --epochs 15
+python -m pytest tests/ -q
+```
 
-| model | split | semua | tanpa UNK | posisi berubah |
+Latihan GRU dijalankan di laptop anggota tim (GPU), bukan di mesin ini.
+
+## Baseline (validasi, top-1 prediksi event berikutnya)
+
+| model | semua posisi | tanpa UNK | posisi berubah |
+|---|---|---|---|
+| majority_next | 0.0000 | 0.0000 | 0.0000 |
+| repeat_last | 0.8680 | 0.8432 | 0.0000 |
+| bigram | **0.8877** | **0.8650** | **0.2644** |
+
+`majority_next` di validasi 0 karena label paling sering di train tidak muncul
+sebagai event berikutnya di validasi. Baseline yang perlu dikalahkan: bigram.
+
+## GRU
+
+| run | epoch terbaik | semua posisi | tanpa UNK | posisi berubah |
 |---|---|---|---|---|
-| majority | train | 51,40% | 51,50% | 3,39% |
-| repeat-last | train | 88,82% | 88,83% | 0,00% |
-| bigram | train | 91,17% | 91,16% | 26,37% |
-| majority | validasi | 0,00% | 0,00% | 0,00% |
-| repeat-last | validasi | 86,80% | 84,32% | 0,00% |
-| bigram | validasi | 88,77% | 86,50% | 26,44% |
+| `e4_20261210_201742` | 7 dari 15 | 0.8961 | 0.8762 | 0.3678 |
+| selisih vs bigram | | **+0.0084** | +0.0112 | +0.1034 |
 
-Jumlah posisi: 3.210.097 train, 698.407 validasi.
+Ambang pra-registrasi: selisih minimal **+0.02** pada semua posisi.
+Hasil: **+0.0084**, gagal. Model urutan **tidak** lolos.
 
-## Representasi hitungan
+Posposisi berubah naik +0.1034 (10,3 poin). Itu sinyal nyata bahwa GRU
+menangkap urutan lokal, tetapi bukan kriteria yang didaftarkan lebih dulu,
+jadi dilaporkan sebagai temuan sekunder, bukan kemenangan.
 
-- TF-IDF di-fit pada train, SVD 64 dimensi.
-- Variansi terjelaskan 94,8%.
-- Disimpan di `artifacts/e4/tfidf_svd_train.npy` dan `..._validation.npy`
-  (tidak di-commit).
+## Verifikasi
 
-## Temuan penting
+Run berasal dari zip yang dikirim anggota tim. Yang diperiksa:
 
-- **majority jatuh ke 0% di validasi.** Template paling sering di train tidak
-  muncul sama sekali di periode validasi. Frekuensi global tidak bisa dipakai
-  lintas waktu.
-- **repeat-last sudah 86,8% di validasi.** Event memang berulang di dalam
-  jendela; model harus mengalahkan angka ini, bukan angka acak.
-- **bigram hanya +1,97 poin** di atas repeat-last pada semua posisi, tetapi
-  26,4% pada posisi yang berubah. Di situlah urutan benar-benar diuji.
+| pemeriksaan | hasil |
+|---|---|
+| `best.pt` dimuat di torch 2.15.0+cpu | berhasil |
+| evaluasi ulang pada data validasi kita | 0.8961 / 0.8762 / 0.3678, sama persis |
+| `config.json` | cocok dengan default E2 (15 epoch, 256 batch, lr 1e-3, 32/64, vocab 921) |
+| baseline bigram di `metrics.json` | sama dengan `e4_baselines.csv` sampai 4 desimal |
+| `test_used` | false |
+| sha256 zip / best.pt | `0911b4fc...` / `aed13983...` |
 
-## Pelatihan GRU
+Batch pertama epoch 1 kehilangan satu epoch karena bug `model.train()`.
+Itu bug kami, sudah diperbaiki di commit `8fd0738` dan run memakai patch yang
+sama. Bukan run hasil resume.
 
-Kode: `scripts/e4_train_gru.py`. Aturan E2: train untuk fitting, validasi
-untuk memilih epoch, test tidak disentuh (skrip tidak punya jalur test).
+## Lingkungan
 
-- checkpoint tiap epoch: `last.pt` (tulis atomik), `best.pt`, `history.csv`,
-  `config.json`, `env.json`, `metrics.json`
-- resume: `python scripts/e4_train_gru.py --resume artifacts/runs/e4_...`
-- pemilihan epoch: top-1 validasi pada semua posisi
-- kriteria pra-registrasi: minimal +2 poin di atas bigram pada validasi
+| | run GPU | pin proyek |
+|---|---|---|
+| Python | 3.11.9 | 3.12 |
+| torch | 2.11.0+cu128 | 2.15.0 |
+| numpy | 2.4.6 | 2.5.5 |
+| perangkat | RTX 5060 Laptop, CUDA 12.8 | CPU |
 
-Status: kode dan jalur resume sudah diuji lokal (CPU, sampel kecil, resume
-melanjutkan epoch dengan benar). Angka resmi menunggu laptop GPU.
+Perbedaan ini dicatat, tidak disembunyikan. Checkpoint tetap dapat dimuat dan
+angka tereproduksi di torch 2.15, tetapi run tidak bit-identik dengan
+lingkungan pin.
 
-## Paket untuk teman
+## Risiko dan catatan
 
-`python scripts/export_training_bundle.py` menghasilkan
-`dist/e4_training_bundle.zip` (2,1 MB): windows, meta, vocab, manifest E3,
-README berisi sha256, perintah, dan aturan "jangan sentuh test".
+- Kemenangan +0.84 poin kecil; sebagian besar keunggulan datang dari posisi
+  berubah, yang hanya 13% dari posisi target.
+- Baseline bigram sangat kuat (0.8877). Itu temuan tersendiri: data ini
+  didominasi event berulang, bukan urutan panjang.
+- Tidak ada angka test di tahap ini. Test belum disentuh sekali pun.
 
-## Risiko
+## Keluaran
 
-- GPU tidak bit-identik dengan CPU; environment dicatat di `env.json`.
-- Jangan menilai model dari sampel kecil; jalur `--limit` hanya untuk pipa.
-- Jika GRU gagal +2 poin, itu hasil negatif yang dilaporkan, bukan alasan
-  menambah epoch sampai menang.
+- `reports/tables/e4_baselines.csv`
+- `reports/tables/e4_representations.json`
+- `reports/tables/e4_gru_validation.json`
+- `reports/tables/e4_summary.csv`, `e4_gru_history.csv`
+- run mentah di `artifacts/runs/e4_20261210_201742/` (tidak di-commit)
 
 ## Langkah berikutnya
 
-Setelah run GPU masuk: isi `reports/tables/e4_metrics.json`, bandingkan dengan
-baseline, lalu E5 memakai representasi yang dipilih di validasi.
+E5: clustering memakai **TF-IDF + SVD(64)** sebagai representasi utama sesuai
+baris 11 tabel keputusan, karena GRU tidak lolos ambang. Embedding GRU tetap
+dihitung sebagai pembanding, bukan dasar pemilihan.
