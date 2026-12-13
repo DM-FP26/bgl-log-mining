@@ -15,7 +15,7 @@ Binding specification: [`docs/V2-SPEC.md`](docs/V2-SPEC.md).
 | E2 | decision lock and pre-registration | locked 2026-12-09 |
 | E3 | preprocessing | done |
 | E4 | representations and baselines | done (GRU negative) |
-| E5 | clustering | not started |
+| E5 | clustering | done (negative) |
 | E6 | pattern mining (conditional) | skipped by E2 decision |
 | E7 | delivery and report | not started |
 

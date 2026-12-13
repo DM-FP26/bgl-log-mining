@@ -1,0 +1,216 @@
+{
+  "stage": "E5",
+  "representation": "gru64",
+  "k": 15,
+  "selection": {
+    "tfidf_svd64": {
+      "silhouette": 0.6413,
+      "k": 17
+    },
+    "gru64": {
+      "silhouette": 0.7562,
+      "k": 15
+    }
+  },
+  "degenerate_k": {
+    "tfidf_svd64": [
+      2,
+      4
+    ],
+    "gru64": []
+  },
+  "internal_test": {
+    "silhouette": 0.8685,
+    "davies_bouldin": 1.019,
+    "calinski_harabasz": 9993.1,
+    "n": 10000,
+    "degenerate": false
+  },
+  "external_test": {
+    "binary": {
+      "nmi": 0.0337,
+      "ari": -0.0732,
+      "homogeneity": 0.0775,
+      "completeness": 0.0215,
+      "purity": 0.9106,
+      "windows": 23487
+    },
+    "tag": {
+      "nmi": 0.0731,
+      "ari": 0.0181,
+      "homogeneity": 0.0459,
+      "completeness": 0.1807,
+      "purity": 0.6052,
+      "windows": 2100
+    }
+  },
+  "shuffled_label_nmi": 0.0002,
+  "unk_free_test": {
+    "windows": 6306,
+    "binary": {
+      "nmi": 0.1313,
+      "ari": 0.0568,
+      "homogeneity": 0.6759,
+      "completeness": 0.0727,
+      "purity": 0.9868,
+      "windows": 6306
+    },
+    "tags": {
+      "nmi": 0.7563,
+      "ari": 0.9096,
+      "homogeneity": 0.7456,
+      "completeness": 0.7673,
+      "purity": 0.9163,
+      "windows": 239
+    }
+  },
+  "coverage": [
+    {
+      "cluster": 0,
+      "windows": 2992,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.1274,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 1,
+      "windows": 0,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 2,
+      "windows": 0,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 3,
+      "windows": 2047,
+      "alert_windows": 59.0,
+      "alert_events": 229.0,
+      "window_share": 0.0872,
+      "alert_window_share": 0.0281,
+      "alert_event_share": 0.0049
+    },
+    {
+      "cluster": 4,
+      "windows": 0,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 5,
+      "windows": 0,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 6,
+      "windows": 227,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0097,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 7,
+      "windows": 666,
+      "alert_windows": 67.0,
+      "alert_events": 1513.0,
+      "window_share": 0.0284,
+      "alert_window_share": 0.0319,
+      "alert_event_share": 0.0327
+    },
+    {
+      "cluster": 8,
+      "windows": 16107,
+      "alert_windows": 1920.0,
+      "alert_events": 43996.0,
+      "window_share": 0.6858,
+      "alert_window_share": 0.9143,
+      "alert_event_share": 0.9509
+    },
+    {
+      "cluster": 9,
+      "windows": 0,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 10,
+      "windows": 270,
+      "alert_windows": 50.0,
+      "alert_events": 522.0,
+      "window_share": 0.0115,
+      "alert_window_share": 0.0238,
+      "alert_event_share": 0.0113
+    },
+    {
+      "cluster": 11,
+      "windows": 0,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 12,
+      "windows": 19,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0008,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    },
+    {
+      "cluster": 13,
+      "windows": 1157,
+      "alert_windows": 4.0,
+      "alert_events": 10.0,
+      "window_share": 0.0493,
+      "alert_window_share": 0.0019,
+      "alert_event_share": 0.0002
+    },
+    {
+      "cluster": 14,
+      "windows": 2,
+      "alert_windows": 0.0,
+      "alert_events": 0.0,
+      "window_share": 0.0001,
+      "alert_window_share": 0.0,
+      "alert_event_share": 0.0
+    }
+  ],
+  "fit": {
+    "train_sample_windows": 110693,
+    "scaler": "StandardScaler fitted on the train sample",
+    "kmeans": "fitted on the train sample, n_init=10 final",
+    "k_selection": "validation silhouette, 2..20, ties to smaller k"
+  },
+  "test_used_once": true,
+  "notes": [
+    "internal metrics computed on the test split once",
+    "GRU embeddings are the pre-registered comparison; tfidf_svd64 wins on validation silhouette",
+    "cluster names are not assigned; profiles exist first"
+  ]
+}
