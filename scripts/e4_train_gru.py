@@ -30,7 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from bgllog.baselines import accuracy, position_masks  # noqa: E402
-from bgllog.sequence import NextEventGRU, load_checkpoint, save_checkpoint  # noqa: E402
+from bgllog.sequence import (NextEventGRU, evaluate, load_checkpoint,  # noqa: E402
+                            restore_rng, rng_state, save_checkpoint)
 
 PROCESSED = ROOT / "data" / "processed"
 TABLES = ROOT / "reports" / "tables"
@@ -65,30 +66,44 @@ def load_data(limit: int | None, vocab_size: int):
     return (train_in, train_target, train_raw), (val_in, val_target, val_raw)
 
 
-@torch.no_grad()
-def evaluate(model: nn.Module, inputs: torch.Tensor, targets: torch.Tensor,
-             device: torch.device, vocab_size: int, batch_size: int = 1024) -> dict:
-    model.eval()
-    predictions = []
-    for start in range(0, len(inputs), batch_size):
-        batch = inputs[start:start + batch_size].to(device)
-        logits = model(batch)
-        predictions.append(logits.argmax(dim=-1).cpu())
-    prediction = torch.cat(predictions).numpy()
-    target = targets.numpy()
-    masks = position_masks(inputs.numpy(), target)
-    return {name: round(accuracy(prediction, target, mask), 4) for name, mask in masks.items()}
+def sha256_file(path: Path) -> str:
+    import hashlib
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def git_info() -> tuple[str | None, bool | None]:
+    import subprocess
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                                         text=True, stderr=subprocess.DEVNULL).strip()
+        dirty = bool(subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT,
+            text=True, stderr=subprocess.DEVNULL).strip())
+        return commit, dirty
+    except Exception:
+        return None, None
 
 
 def env_snapshot(device: torch.device) -> dict:
+    data_hashes = {name: sha256_file(PROCESSED / name) for name in
+                   ("windows_X.npy", "windows_meta.parquet", "vocab.json")}
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
         "torch": torch.__version__,
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
         "cuda_available": torch.cuda.is_available(),
         "device": str(device),
         "device_name": torch.cuda.get_device_name(0) if device.type == "cuda" else platform.processor(),
         "seed": SEED,
+        "git_commit": (git := git_info())[0],
+        "git_dirty": git[1],
+        "data_sha256": data_hashes,
     }
 
 
@@ -127,6 +142,14 @@ def main(argv: list[str] | None = None) -> int:
         start_epoch = state["epoch"]
         best = state["best"]
         history = pd.read_csv(run_dir / "history.csv")
+        if config.get("vocab_size") != vocab_size:
+            raise SystemExit("resume config mismatch: vocab size differs from the run")
+        for key, default in (("batch_size", 256), ("lr", 1e-3), ("embedding", 32),
+                             ("hidden", 64), ("limit", None)):
+            value = getattr(args, key)
+            if value != default and value != config.get(key):
+                raise SystemExit(f"resume config mismatch for {key}: {value} vs {config.get(key)}")
+        restore_rng(state.get("rng"))
         if args.device != "auto":
             config["device"] = args.device
         print(f"resuming {run_dir.name} at epoch {start_epoch}")
@@ -159,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
 
     total = len(train_in)
     for epoch in range(start_epoch, config["epochs"]):
+        model.train()
         started = time.time()
         permutation = torch.randperm(total)
         running = 0.0
@@ -182,7 +206,8 @@ def main(argv: list[str] | None = None) -> int:
         history.to_csv(run_dir / "history.csv", index=False)
 
         payload = {"model": model.state_dict(), "optimizer": optimizer.state_dict(),
-                   "epoch": epoch + 1, "best": best, "config": config}
+                   "epoch": epoch + 1, "best": best, "config": config,
+                   "rng": rng_state()}
         save_checkpoint(run_dir / "last.pt", payload)
         if metrics["all"] > best:
             best = metrics["all"]
