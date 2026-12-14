@@ -1,0 +1,4 @@
+window_size,train_windows,val_windows,val_positive_share,majority_next_all,majority_next_unk_free,majority_next_change,repeat_last_all,repeat_last_unk_free,repeat_last_change,bigram_all,bigram_unk_free,bigram_change,ranking_all,ranking_unk_free,svd_best_k,svd_val_silhouette
+20,166040,36125,0.067,0.0,0.0,0.0,0.868,0.8432,0.0,0.8877,0.8649,0.2643,bigram>repeat_last>majority_next,bigram>repeat_last>majority_next,19,0.6938
+30,110693,24083,0.0708,0.0,0.0,0.0,0.868,0.8432,0.0,0.8877,0.865,0.2644,bigram>repeat_last>majority_next,bigram>repeat_last>majority_next,17,0.6413
+60,55346,12041,0.0806,0.0,0.0,0.0,0.8679,0.8432,0.0,0.8877,0.8649,0.2643,bigram>repeat_last>majority_next,bigram>repeat_last>majority_next,18,0.6881

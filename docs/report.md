@@ -86,6 +86,72 @@ pembuka badai hanya 968). Alasan dan bukti: `docs/notes/e6-patterns.md`.
 - Run GRU memakai lingkungan berbeda dari pin (torch 2.11.0+cu128, py3.11.9).
 - Rantai preskursor tidak dijawab karena E6 dilewati.
 
+## Lampiran - cek skenario E2 (eksploratif)
+
+Sudah didaftarkan di log keputusan sebagai baris skenario A/B/C dan
+dijalankan setelah pembekuan. Semua isi lampiran ini eksploratif dan
+hanya-validasi: test tidak dibaca, dan tidak ada angka di sini yang
+mengubah konfigurasi yang dilaporkan. Tabel:
+`reports/tables/e7_annex_a_windows.csv`, `e7_annex_b_nodes.csv`,
+`e7_annex_c_masks.csv`; kesimpulan: `e7_annex_summary.json`. Pemindaian
+ulang lampiran mereproduksi `windows_X` terkunci secara persis, jadi semua
+perbandingan dimulai dari pipeline beku.
+
+**A - ukuran jendela 20 / 30 / 60** (baseline + TF-IDF/SVD; GRU tidak
+dilatih ulang):
+
+| ukuran | jendela val | bigram top-1 | peringkat | k terbaik SVD | silhouette val |
+|---|---|---|---|---|---|
+| 20 | 36.125 | 0,8877 | bigram > repeat-last > majority | 19 | 0,6938 |
+| 30 | 24.083 | 0,8877 | bigram > repeat-last > majority | 17 | 0,6413 |
+| 60 | 12.041 | 0,8877 | bigram > repeat-last > majority | 18 | 0,6881 |
+
+Baris ukuran 30 mereproduksi angka validasi terkunci sampai digit terakhir,
+jadi perbandingannya jujur. Peringkat baseline tidak pernah berubah: 30
+bukan pilihan di ujung pisau.
+
+**B - ablation node badai** (jendela yang didominasi node 43,7% alert
+R30-M0-N9-C:J16-U01 dihapus dari, atau dibatasi di dalam, pemfitinan
+clustering; dievaluasi pada split validasi penuh):
+
+| representasi | varian | NMI biner val | NMI tag val | share cluster dominan | jendela alert di dalamnya |
+|---|---|---|---|---|---|
+| GRU k=15 | penuh | 0,0759 | 0,4826 | 35,5% | 0,0% |
+| GRU k=15 | hapus | 0,0778 | 0,5014 | 35,4% | 0,0% |
+| GRU k=15 | batas | 0,0814 | 0,5617 | 35,4% | 0,0% |
+| TF-IDF+SVD k=17 | penuh | 0,0845 | 0,2306 | 45,6% | 94,4% |
+| TF-IDF+SVD k=17 | hapus | 0,0912 | 0,5364 | 61,9% | 65,5% |
+| TF-IDF+SVD k=17 | batas | 0,1065 | 0,4313 | 34,6% | 0,0% |
+
+Baris "penuh" mereproduksi tabel sensitivitas beku secara persis. Node
+badai tidak mendominasi satu pun jendela validasi - alert-nya semua ada di
+train - dan menghapusnya dari pemfitinan justru menaikkan NMI validasi
+sedikit untuk kedua representasi. Di validasi, gambaran clustering karena
+itu tidak ditopang oleh badai. Dominasi badai di split test (95,1% alert
+test di cluster dominan) tetap batasan yang dinyatakan; lampiran ini tidak
+membuktikan maupun membantahnya di test, karena test tidak dibaca lagi.
+
+**C - masker mati** (pesan persis sebagai pengganti template termasker;
+aturan kosakata, ukuran jendela, dan resep sama; tiap representasi pada
+k terpilihnya sendiri di validasi):
+
+| tampilan | masked (terkunci) | pesan persis |
+|---|---|---|
+| ukuran kosakata (jumlah train >= 5) | 921 | 65.319 |
+| share UNK validasi | 19,44% | 70,55% |
+| bigram top-1, semua | 0,8877 | 0,8359 |
+| bigram top-1, tanpa UNK | 0,8650 | 0,5218 |
+| repeat-last top-1, semua | 0,8680 | 0,8133 |
+| k terbaik SVD / silhouette val | 17 / 0,6413 | 7 / 0,7634 |
+| NMI biner validasi | 0,0845 | 0,0000 |
+
+Masking membantu. Pesan persis meledakkan kosakata 71 kali, mendorong UNK
+validasi dari 19% ke 71%, memangkas 5,2 poin bigram top-1, dan klaster yang
+dihasilkan tidak punya keselarasan label biner sama sekali. Silhouette yang
+lebih tinggi untuk pesan persis bukan bukti representasi yang lebih baik -
+silhouette tidak sebanding antar-ruang fitur (batasan yang dinyatakan),
+dan NMI mengatakan klaster pesan persis tidak melacak apa pun.
+
 ## Reproduksi
 
 ```bash
@@ -97,6 +163,7 @@ python scripts/e4_baselines.py --force
 python scripts/e4_train_gru.py --device cuda --epochs 15
 python scripts/e5_cluster.py
 python scripts/e5_sensitivity.py
+python scripts/e7_annex_scenarios.py
 python scripts/e7_results.py --force
 python -m pytest tests/ -q
 ```

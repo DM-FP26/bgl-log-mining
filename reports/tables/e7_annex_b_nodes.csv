@@ -1,0 +1,7 @@
+representation,k,variant,fit_windows,validation_silhouette,binary_nmi,tag_nmi,dominant_cluster_share,dominant_cluster_alert_share,populated_clusters
+gru64,15,full,110693,0.7562,0.0759,0.4826,0.3547,0.0,9
+gru64,15,drop_storm,105610,0.7478,0.0778,0.5014,0.3544,0.0,10
+gru64,15,cap_storm,107818,0.7527,0.0814,0.5617,0.3544,0.0,10
+tfidf_svd64,17,full,110693,0.4437,0.0845,0.2306,0.4555,0.9443,6
+tfidf_svd64,17,drop_storm,105610,0.1328,0.0912,0.5364,0.6194,0.6547,9
+tfidf_svd64,17,cap_storm,107818,0.6516,0.1065,0.4313,0.3464,0.0,9

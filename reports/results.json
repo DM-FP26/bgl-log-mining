@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "project": "BGL log mining - EDA-driven rebuild",
   "generated_by": "scripts/e7_results.py",
   "single_source_of_truth": true,
@@ -230,6 +230,114 @@
     "usable_population_estimate": 968,
     "note": "docs/notes/e6-patterns.md"
   },
+  "exploratory_annex": {
+    "stage": "E7-annex",
+    "label": "exploratory",
+    "validation_only": true,
+    "test_read": false,
+    "changes_reported_config": false,
+    "generated": "2026-12-14T16:29:10",
+    "scan": {
+      "counts": {
+        "lines": 4747963,
+        "parsed": 4747953,
+        "malformed": 10
+      },
+      "alignment": {
+        "train": {
+          "windows": 110693,
+          "reproduces_locked": true
+        },
+        "validation": {
+          "windows": 24083,
+          "reproduces_locked": true
+        },
+        "test": {
+          "windows": 23487,
+          "reproduces_locked": true
+        }
+      }
+    },
+    "A_window_size": {
+      "reproduces_locked_at_30": true,
+      "ranking_by_size": {
+        "20": "bigram>repeat_last>majority_next",
+        "30": "bigram>repeat_last>majority_next",
+        "60": "bigram>repeat_last>majority_next"
+      },
+      "ranking_stable": true,
+      "bigram_all_by_size": {
+        "20": 0.8877,
+        "30": 0.8877,
+        "60": 0.8877
+      },
+      "svd_best_k_by_size": {
+        "20": 19,
+        "30": 17,
+        "60": 18
+      },
+      "svd_silhouette_by_size": {
+        "20": 0.6938,
+        "30": 0.6413,
+        "60": 0.6881
+      },
+      "verdict": "baseline ranking is unchanged across window 20/30/60 (bigram > repeat-last > majority-next holds at every size; bigram top-1 20:0.8877, 30:0.8877, 60:0.8877)"
+    },
+    "B_node_stratification": {
+      "storm_node_events": 152185,
+      "storm_alert_share": 0.4367,
+      "storm_windows_dominated_in_val": 0,
+      "gru": {
+        "full": {
+          "binary_nmi": 0.0759,
+          "dominant_cluster_share": 0.3547
+        },
+        "drop_storm": {
+          "binary_nmi": 0.0778,
+          "dominant_cluster_share": 0.3544
+        },
+        "cap_storm": {
+          "binary_nmi": 0.0814,
+          "dominant_cluster_share": 0.3544
+        }
+      },
+      "tfidf": {
+        "full": {
+          "binary_nmi": 0.0845,
+          "dominant_cluster_share": 0.4555
+        },
+        "drop_storm": {
+          "binary_nmi": 0.0912,
+          "dominant_cluster_share": 0.6194
+        },
+        "cap_storm": {
+          "binary_nmi": 0.1065,
+          "dominant_cluster_share": 0.3464
+        }
+      },
+      "verdict": "the storm node contributes no validation-dominated windows (its alerts are all in train); removing it from the clustering fit moves validation binary NMI 0.0759 -> 0.0778, so the validation clustering picture is not carried by the storm; the test-split storm dominance stays a limitation, not a proven cause"
+    },
+    "C_masks_off": {
+      "vocab_size": 65319,
+      "val_unk_share": 0.7055,
+      "val_unk_share_masked": 0.1944,
+      "bigram_all": 0.8359,
+      "bigram_all_masked": 0.8877,
+      "bigram_unk_free": 0.5218,
+      "bigram_unk_free_masked": 0.865,
+      "svd_best_k": 7,
+      "svd_val_silhouette": 0.7634,
+      "svd_val_silhouette_masked": 0.4437,
+      "binary_nmi": 0.0,
+      "binary_nmi_masked": 0.0845,
+      "verdict": "masking helps generalisation: exact messages give bigram top-1 0.8359 vs 0.8877 masked (-0.0518), validation UNK 70.55% vs 19.44% masked"
+    },
+    "tables": [
+      "reports/tables/e7_annex_a_windows.csv",
+      "reports/tables/e7_annex_b_nodes.csv",
+      "reports/tables/e7_annex_c_masks.csv"
+    ]
+  },
   "test_usage": {
     "times_evaluated": 1,
     "lock": "reports/tables/e5_test_lock.json",
@@ -260,6 +368,7 @@
       "python scripts/e4_train_gru.py --device cuda --epochs 15",
       "python scripts/e5_cluster.py",
       "python scripts/e5_sensitivity.py",
+      "python scripts/e7_annex_scenarios.py",
       "python scripts/e7_results.py --force"
     ]
   }

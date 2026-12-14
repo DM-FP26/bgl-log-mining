@@ -39,3 +39,11 @@ def test_test_split_is_used_once():
 def test_limitations_are_listed():
     results = load_results()
     assert len(results["limitations"]) >= 5
+
+
+def test_exploratory_annex_is_labelled_and_test_free():
+    results = load_results()
+    annex = results["exploratory_annex"]
+    assert annex.get("label") == "exploratory", "annex must be labelled exploratory"
+    assert annex.get("test_read") is False, "annex must never read test"
+    assert annex.get("changes_reported_config") is False, "annex may not steer the report"

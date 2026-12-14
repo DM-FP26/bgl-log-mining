@@ -1,0 +1,2 @@
+representation,vocab_size,train_windows,val_windows,val_unk_share,bigram_all,bigram_unk_free,bigram_change,repeat_last_all,svd_best_k,svd_val_silhouette,binary_nmi
+exact_messages,65319,110693,24083,0.7055,0.8359,0.5218,0.1643,0.8133,7,0.7634,0.0

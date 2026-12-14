@@ -86,6 +86,71 @@ storm-start alerts). Reason and evidence: `docs/notes/en/e6-patterns.md`.
 - The GRU run used a different environment than the pins (torch 2.11.0+cu128, py3.11.9).
 - Precursor chains stay unanswered because E6 was skipped.
 
+## Appendix - E2 scenario checks (exploratory)
+
+Pre-registered in the decision log as scenario rows A/B/C and run after the
+freeze. Everything in this appendix is exploratory and validation-only:
+test was not read, and none of these numbers changed the reported
+configuration. Tables: `reports/tables/e7_annex_a_windows.csv`,
+`e7_annex_b_nodes.csv`, `e7_annex_c_masks.csv`; verdicts:
+`e7_annex_summary.json`. The annex scan reproduces the locked `windows_X`
+exactly, so every comparison starts from the frozen pipeline.
+
+**A - window size 20 / 30 / 60** (baselines + TF-IDF/SVD; the GRU was not
+retrained):
+
+| size | val windows | bigram top-1 | ranking | SVD best k | val silhouette |
+|---|---|---|---|---|---|
+| 20 | 36,125 | 0.8877 | bigram > repeat-last > majority | 19 | 0.6938 |
+| 30 | 24,083 | 0.8877 | bigram > repeat-last > majority | 17 | 0.6413 |
+| 60 | 12,041 | 0.8877 | bigram > repeat-last > majority | 18 | 0.6881 |
+
+The size-30 row reproduces the locked validation numbers to the digit, so
+the comparison is honest. The baseline ranking never changes: 30 was not a
+knife-edge choice.
+
+**B - storm node ablation** (windows dominated by the 43.7%-alert node
+R30-M0-N9-C:J16-U01 removed from, or capped inside, the clustering fit;
+evaluated on the full validation split):
+
+| representation | variant | val binary NMI | val tag NMI | dominant cluster share | alert windows inside it |
+|---|---|---|---|---|---|
+| GRU k=15 | full | 0.0759 | 0.4826 | 35.5% | 0.0% |
+| GRU k=15 | drop | 0.0778 | 0.5014 | 35.4% | 0.0% |
+| GRU k=15 | cap | 0.0814 | 0.5617 | 35.4% | 0.0% |
+| TF-IDF+SVD k=17 | full | 0.0845 | 0.2306 | 45.6% | 94.4% |
+| TF-IDF+SVD k=17 | drop | 0.0912 | 0.5364 | 61.9% | 65.5% |
+| TF-IDF+SVD k=17 | cap | 0.1065 | 0.4313 | 34.6% | 0.0% |
+
+The "full" rows reproduce the frozen sensitivity table exactly. The storm
+node dominates zero validation windows - its alerts are all in train - and
+removing it from the fit raises validation NMI slightly for both
+representations. On validation, the clustering picture is therefore not
+carried by the storm. The test-split storm dominance (95.1% of test alerts
+in the dominant cluster) stays a declared limitation; this annex neither
+proves nor disproves it on test, because test was not read again.
+
+**C - masks off** (exact messages instead of masked templates, same
+vocab rule, same window size, same recipes, each representation at its own
+validation-selected k):
+
+| view | masked (locked) | exact messages |
+|---|---|---|
+| vocab size (train count >= 5) | 921 | 65,319 |
+| validation UNK share | 19.44% | 70.55% |
+| bigram top-1, all | 0.8877 | 0.8359 |
+| bigram top-1, UNK-free | 0.8650 | 0.5218 |
+| repeat-last top-1, all | 0.8680 | 0.8133 |
+| SVD best k / val silhouette | 17 / 0.6413 | 7 / 0.7634 |
+| validation binary NMI | 0.0845 | 0.0000 |
+
+Masking helps. Exact messages explode the vocabulary 71x, push validation
+UNK from 19% to 71%, cost 5.2 points of bigram top-1, and their clusters
+carry zero binary-label alignment. The higher silhouette for exact
+messages is not evidence of a better representation - silhouette is not
+comparable across feature spaces (declared limitation), and NMI says the
+exact-message clusters track nothing.
+
 ## Reproduction
 
 ```bash
@@ -97,6 +162,7 @@ python scripts/e4_baselines.py --force
 python scripts/e4_train_gru.py --device cuda --epochs 15
 python scripts/e5_cluster.py
 python scripts/e5_sensitivity.py
+python scripts/e7_annex_scenarios.py
 python scripts/e7_results.py --force
 python -m pytest tests/ -q
 ```

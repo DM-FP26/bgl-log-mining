@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     e4_gru = read_json(TABLES / "e4_gru_validation.json")
     e5 = read_json(TABLES / "e5_metrics.json")
     e5_lock = read_json(TABLES / "e5_test_lock.json")
+    annex_path = TABLES / "e7_annex_summary.json"
     baselines = pd.read_csv(TABLES / "e4_baselines.csv")
     val = baselines[baselines.split == "validation"].set_index(["model", "subset"])["accuracy"]
     coverage = pd.read_csv(TABLES / "e5_coverage.csv")
@@ -71,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     biggest = coverage.loc[coverage["windows"].idxmax()]
 
     results = {
-        "schema_version": 2,
+        "schema_version": 3,
         "project": "BGL log mining - EDA-driven rebuild",
         "generated_by": "scripts/e7_results.py",
         "single_source_of_truth": True,
@@ -173,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
         "e6": {"status": "skipped", "reason": "E1 viability check failed",
                "usable_population_estimate": e1["4_bursts"]["gap_60s"]["bursts"],
                "note": "docs/notes/e6-patterns.md"},
+        "exploratory_annex": (read_json(annex_path) if annex_path.exists() else
+                              {"status": "not run",
+                               "command": "python scripts/e7_annex_scenarios.py"}),
         "test_usage": {"times_evaluated": 1, "lock": "reports/tables/e5_test_lock.json",
                        "locked_at": e5_lock["timestamp"]},
         "headline_results": {
@@ -200,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
                 "python scripts/e4_train_gru.py --device cuda --epochs 15",
                 "python scripts/e5_cluster.py",
                 "python scripts/e5_sensitivity.py",
+                "python scripts/e7_annex_scenarios.py",
                 "python scripts/e7_results.py --force",
             ],
         },
