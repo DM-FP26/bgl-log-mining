@@ -101,7 +101,8 @@ Tur terpandu bukti E1: `notebooks/e1_eda_tour.ipynb`.
 
 ## Tim dan kredit
 
-Muhamad Nafi' Mulyo, Bima Satriawan, Muhammad Nazwar Fakhrurrozy.
+Muhamad Nafi' Mulyo, Bima Satriawan, Ahmad Zaki Fauzan Nabil,
+Muhammad Nazwar Fakhrurrozy, Rayyan Binar Ramadhan.
 Kelompok 1, Pembelajaran Mesin.
 
 Dataset: log BlueGene/Supercloud, Lawrence Livermore National Labs, via

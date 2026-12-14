@@ -105,7 +105,8 @@ Guided tour of the E1 evidence: `notebooks/e1_eda_tour.ipynb`.
 
 ## Team and credit
 
-Muhamad Nafi' Mulyo, Bima Satriawan, Muhammad Nazwar Fakhrurrozy.
+Muhamad Nafi' Mulyo, Bima Satriawan, Ahmad Zaki Fauzan Nabil,
+Muhammad Nazwar Fakhrurrozy, Rayyan Binar Ramadhan.
 Group 1, Machine Learning.
 
 Dataset: BlueGene/Supercloud logs, Lawrence Livermore National Labs, via
