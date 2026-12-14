@@ -1,0 +1,16 @@
+cluster,windows,alert_rate,unk_share,top_templates,dominant_tags,empty_on_test
+0,2992,0.0,0.0014,"iar <HEX> dear <HEX> | <EMPTY> | CE sym <NUM>, at <HEX>, mask <HEX> | <NUM> floating point alignment exceptions",,False
+1,0,,,,,True
+2,0,,,,,True
+3,2047,0.0288,0.1247,"CE sym <NUM>, at <HEX>, mask <HEX> | total of <NUM> ddr error(s) detected and corrected | <NUM> ddr errors(s) detected and corrected on rank <NUM>, sy | <NUM> tree receiver <NUM> in re-synch state event(s) (dcr <H",APPSEV | KERNMC,False
+4,0,,,,,True
+5,0,,,,,True
+6,227,0.0,0.0153,<NUM> floating point alignment exceptions | iar <HEX> dear <HEX> | <EMPTY> | <NUM> tree receiver <NUM> in re-synch state event(s) (dcr <H,,False
+7,666,0.1006,0.0383,<EMPTY> | ciod: pollControlDescriptors: Detected the debugger died. | ciod: Error reading message prefix after LOAD_MESSAGE on Cio | <NUM> floating point alignment exceptions,APPSEV | KERNMC,False
+8,16107,0.1192,0.9769,"rts: kernel terminated for reason <NUM> | CE sym <NUM>, at <HEX>, mask <HEX> | <NUM> ddr errors(s) detected and corrected on rank <NUM>, sy | instruction cache parity error corrected",APPSEV | KERNTERM,False
+9,0,,,,,True
+10,270,0.1852,0.1819,Can not get assembly information for node card | Node card status: no ALERTs are active. Clock Mode is Low. C | Node card is not fully functional | ciod: Error loading /home/glosli/src/ddcMD/ddcMD1.<NUM>/bin/,APPSEV | KERNMC,False
+11,0,,,,,True
+12,19,0.0,0.1719,"PrepareForService shutting down LinkCard(mLctn(<NODE>), mCar | PrepareForService is being done on this Midplane (mLctn(<NOD | uncorrectable error detected in directory <NUM>....<NUM> | parity error in bank <NUM>.........................<NUM>",,False
+13,1157,0.0035,0.0011,"instruction cache parity error corrected | <NUM> ddr errors(s) detected and corrected on rank <NUM>, sy | CE sym <NUM>, at <HEX>, mask <HEX> | total of <NUM> ddr error(s) detected and corrected",KERNMC | APPSEV,False
+14,2,0.0,0.05,Ido packet timeout | NodeCard power module U70 is not accessible | EndServiceAction is restarting the LinkCards in midplane <NO | critical input interrupt (unit=<HEX> bit=<HEX>): warning for,,False

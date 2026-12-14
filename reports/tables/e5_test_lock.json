@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-13T21:27:52",
+  "representation": "gru64",
+  "k": 15,
+  "data_sha256": {
+    "windows_X.npy": "79ac11b1b2e9d3895ceba34b37d2a6402172288065b3178be7c55f4ac5b9a455",
+    "windows_meta.parquet": "d49a996f095e324d18aaaac2879a2b8fcbb50d93fec3871121992b968b8b672a",
+    "vocab.json": "93f0ec8ca2fcb779b39ab63f83373f4bb4f577c4325971f2cdb69f8175b42366"
+  },
+  "metrics_sha256": "6e6818207e8f4536e278251697d1c970431ab67b03c04395766a38840cd44924"
+}
