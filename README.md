@@ -9,16 +9,50 @@ Hasilnya tiga *negative results* jujur - dan itu justru produk utamanya.
 Bahasa: **id** | [English](docs/en/README.md)
 
 ```mermaid
-flowchart LR
-  A[Log mentah<br/>4.747.963 baris] --> B[E1 EDA<br/>10 analisis]
-  B --> C[E2 kunci keputusan<br/>15 baris, frozen 2026-12-09]
-  C --> D[E3 jendela tetap<br/>158.263 x 30 event]
-  D --> E[E4 baseline + GRU<br/>next-event top-1]
-  D --> F[E5 clustering<br/>k 2..20 via silhouette]
-  E --> G[E7 laporan dwibahasa<br/>results.json]
-  F --> G
-  G -.-> H[Lampiran skenario A/B/C<br/>eksploratif, hanya validasi,<br/>test tidak disentuh]
+flowchart TD
+  RAW["Log mentah<br/>4.747.963 baris"] --> E0["E0 · verifikasi<br/>cocok angka publikasi: 0,0000%"]
+  E0 --> E1["E1 · EDA, 10 analisis<br/>hening 96,5% · node gemuk 43,7%<br/>drift: UNK test 68,45% · pra-alert sirkular 99,72%"]
+  E1 --> E2["E2 · kunci keputusan<br/>15 baris · frozen 2026-12-09<br/>ambang pra-registrasi"]
+  E2 --> E3["E3 · jendela tetap<br/>158.263 x 30 event · kosakata 921 + UNK"]
+  E3 --> TR["train<br/>110.693 jendela"]
+  E3 --> VA["validasi<br/>24.083 jendela"]
+  E3 --> TE["test<br/>23.487 · sekali · terkunci"]
+
+  subgraph E4["E4 · top-1 event berikutnya (validasi)"]
+    direction LR
+    M["majority<br/>0,0000"]:::cand
+    R["repeat-last<br/>0,8680"]:::cand
+    B["bigram<br/>0,8877"]:::win
+    G["GRU<br/>0,8961 · +0,84 vs bar +2,0"]:::fail
+  end
+  TR --> E4
+  VA --> E4
+
+  subgraph E5["E5 · clustering (k 2..20, silhouette validasi)"]
+    direction LR
+    T["TF-IDF+SVD(64)<br/>k=17 · sil 0,6413"]:::cand
+    GE["embedding GRU<br/>k=15 · sil 0,7562"]:::win
+    X["test sekali<br/>NMI 0,034 / 0,073<br/>ambang 0,05 / 0,10"]:::fail
+    GE --> X
+  end
+  TR --> E5
+  VA --> E5
+  G -.->|embedding| GE
+  TE -.-> X
+
+  E4 --> E7["E7 · results.json v3<br/>laporan dwibahasa"]:::final
+  X --> E7
+  E7 -.-> AN["Lampiran A/B/C · eksploratif, hanya validasi<br/>A: peringkat stabil 20/30/60 · B: badai bukan penopang<br/>C: masking menolong (UNK 19%→71%, NMI→0)"]:::cand
+  E7 --> FIN["Hasil akhir: negatif yang jujur<br/>· bigram terkuat, GRU gagal ambang +2,0<br/>· klaster tidak selaras label - drift penjelasnya<br/>· protokolnya yang produk: pra-registrasi, test sekali"]:::final
+
+  classDef fail stroke:#e5484d,stroke-width:2px
+  classDef win stroke:#30a46c,stroke-width:2px
+  classDef cand stroke:#f5a623,stroke-width:2px
+  classDef final stroke:#0ea5e9,stroke-width:2px
 ```
+
+Kotak hijau = terpilih/terkuat, oranye = kandidat/baseline, merah = gagal ambang
+yang didaftarkan. Panah putus-putus = jalur yang tidak mengubah konfigurasi.
 
 ## Hasil singkat
 

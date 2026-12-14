@@ -10,16 +10,51 @@ product.
 Language: [id](../README.md) | **en**
 
 ```mermaid
-flowchart LR
-  A[Raw log<br/>4,747,963 lines] --> B[E1 EDA<br/>10 analyses]
-  B --> C[E2 decision lock<br/>15 rows, frozen 2026-12-09]
-  C --> D[E3 fixed windows<br/>158,263 x 30 events]
-  D --> E[E4 baselines + GRU<br/>next-event top-1]
-  D --> F[E5 clustering<br/>k 2..20 via silhouette]
-  E --> G[E7 bilingual report<br/>results.json]
-  F --> G
-  G -.-> H[Scenario annex A/B/C<br/>exploratory, validation only,<br/>test untouched]
+flowchart TD
+  RAW["Raw log<br/>4,747,963 lines"] --> E0["E0 · verification<br/>published figures match: 0.0000%"]
+  E0 --> E1["E1 · EDA, 10 analyses<br/>quiet 96.5% · fat node 43.7%<br/>drift: test UNK 68.45% · circular pre-alerts 99.72%"]
+  E1 --> E2["E2 · decision lock<br/>15 rows · frozen 2026-12-09<br/>pre-registered thresholds"]
+  E2 --> E3["E3 · fixed windows<br/>158,263 x 30 events · vocab 921 + UNK"]
+  E3 --> TR["train<br/>110,693 windows"]
+  E3 --> VA["validation<br/>24,083 windows"]
+  E3 --> TE["test<br/>23,487 · once · locked"]
+
+  subgraph E4["E4 · next-event top-1 (validation)"]
+    direction LR
+    M["majority<br/>0.0000"]:::cand
+    R["repeat-last<br/>0.8680"]:::cand
+    B["bigram<br/>0.8877"]:::win
+    G["GRU<br/>0.8961 · +0.84 vs bar +2.0"]:::fail
+  end
+  TR --> E4
+  VA --> E4
+
+  subgraph E5["E5 · clustering (k 2..20, validation silhouette)"]
+    direction LR
+    T["TF-IDF+SVD(64)<br/>k=17 · sil 0.6413"]:::cand
+    GE["GRU embedding<br/>k=15 · sil 0.7562"]:::win
+    X["test once<br/>NMI 0.034 / 0.073<br/>bars 0.05 / 0.10"]:::fail
+    GE --> X
+  end
+  TR --> E5
+  VA --> E5
+  G -.->|embedding| GE
+  TE -.-> X
+
+  E4 --> E7["E7 · results.json v3<br/>bilingual report"]:::final
+  X --> E7
+  E7 -.-> AN["Annex A/B/C · exploratory, validation only<br/>A: ranking stable 20/30/60 · B: storm not the carrier<br/>C: masking helps (UNK 19%→71%, NMI→0)"]:::cand
+  E7 --> FIN["Final: honest negatives<br/>· bigram strongest, GRU fails the +2.0 bar<br/>· clusters miss the labels - drift is the explanation<br/>· the protocol is the product: pre-registered, test once"]:::final
+
+  classDef fail stroke:#e5484d,stroke-width:2px
+  classDef win stroke:#30a46c,stroke-width:2px
+  classDef cand stroke:#f5a623,stroke-width:2px
+  classDef final stroke:#0ea5e9,stroke-width:2px
 ```
+
+Green box = selected/strongest, orange = candidate/baseline, red = misses the
+pre-registered bar. Dashed arrows = paths that never changed the reported
+configuration.
 
 ## Results at a glance
 
