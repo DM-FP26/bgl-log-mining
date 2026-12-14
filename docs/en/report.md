@@ -1,0 +1,105 @@
+# Report - BGL log mining (EDA-driven rebuild)
+
+Single source of numbers: [`reports/results.json`](../reports/results.json),
+built by `scripts/e7_results.py` from stage tables. Stage notes:
+`docs/notes/`. Decisions: [`docs/decisions/DECISION-LOG.md`](decisions/DECISION-LOG.md).
+
+## Summary
+
+The pipeline is complete: raw log → events → fixed windows → representation →
+clusters → honest evaluation. EDA genuinely drove the parameters; the outcome
+is not a flattering number but three documented negatives.
+
+| item | value |
+|---|---|
+| dataset | BGL (Loghub), 4,747,963 lines, 348,460 alerts (7.34%), 215 days |
+| published figures | match, 0.0000% difference |
+| windows | 158,263 windows of 30 events, 8.81% positive |
+| strongest validation model | bigram, top-1 0.8877 |
+| GRU vs bigram | +0.84 points (bar +2.0) → **fails** |
+| clusters vs labels (test) | binary NMI 0.034; tag NMI 0.073 (bars 0.05 / 0.10) → **fails** |
+| pattern mining | **skipped** before test was touched |
+| test evaluations | 1 (2026-12-13T21:27:52) |
+
+## What the data said
+
+| finding | number | design consequence |
+|---|---|---|
+| silent time | 96.5% of hours sit in gaps > 60 s; median inter-line gap 0.026 s | event windows, not time windows |
+| source dominance | one node 43.7% of alerts; largest storm 152,183 alerts | clusters and patterns get dominated by one source |
+| time dominance | June 2005 = 224,979 alerts | chronological split, per-period metrics |
+| label vs severity | all alerts are `FATAL`/`FAILURE`, but only 40.7% of `FATAL` lines are alerts | severity is a baseline, not the label |
+| vocabulary drift | 3,967 of 4,372 templates appear after day 30; test UNK 68.45% | chronological split plus UNK-free reporting |
+| circular pre-alerts | 99.72% of alerts have an earlier alert within 60 s; mean 658 | E6 not viable |
+
+## E4 - baselines and the sequence model
+
+Validation next-event top-1:
+
+| model | all | UNK-free | changed positions |
+|---|---|---|---|
+| majority_next | 0.0000 | 0.0000 | 0.0000 |
+| repeat_last | 0.8680 | 0.8432 | 0.0000 |
+| bigram | 0.8877 | 0.8650 | 0.2644 |
+| GRU (epoch 7/15) | 0.8961 | 0.8762 | 0.3678 |
+| GRU minus bigram | +0.0084 | +0.0112 | +0.1034 |
+
+The pre-registered +0.02 bar on all positions was not met. The 10.3-point gain
+on changed positions is real but was not the registered criterion, so it is a
+secondary finding.
+
+The GRU run was verified: `best.pt` was reloaded in our environment and
+reproduced identical numbers on our validation data.
+
+## E5 - clustering
+
+Selected on validation: GRU embeddings, k=15 (silhouette 0.7562 versus
+TF-IDF+SVD 0.6413 at k=17). A validation sensitivity check confirms the same
+call by tag NMI (0.4826 versus 0.2306).
+
+Test, once:
+
+| aspect | value |
+|---|---|
+| silhouette / Davies-Bouldin / Calinski-Harabasz | 0.8685 / 1.019 / 9,993 |
+| binary NMI / ARI | 0.0337 / -0.0732 |
+| tag NMI / ARI (n=2,100) | 0.0731 / 0.0181 |
+| shuffled-label sanity | NMI 0.0002 |
+| dominant cluster | 68.6% of test windows, 95.1% of test alerts, 97.7% UNK |
+| empty clusters on test | 7 of 15 |
+
+Conclusion: the clusters are geometrically clean and not aligned with the
+labels. Tag NMI falls from 0.4826 (validation) to 0.0731 (test) - that is the
+drift effect, not an implementation bug.
+
+## E6 - pattern mining
+
+Skipped. The E1 viability gate failed (99.72% circular pre-alerts; only 968
+storm-start alerts). Reason and evidence: `docs/notes/en/e6-patterns.md`.
+
+## Limitations
+
+- 68.45% of test events use templates absent from train.
+- One node contributes 43.7% of alerts.
+- k selection did not penalize empty clusters; 7 of 15 are empty on test.
+- Silhouette is not directly comparable across feature spaces.
+- The GRU run used a different environment than the pins (torch 2.11.0+cu128, py3.11.9).
+- Precursor chains stay unanswered because E6 was skipped.
+
+## Reproduction
+
+```bash
+python scripts/e0_setup.py --force
+python scripts/e1_eda.py all --force
+python scripts/e2_decision_support.py
+python scripts/e3_preprocess.py --force
+python scripts/e4_baselines.py --force
+python scripts/e4_train_gru.py --device cuda --epochs 15
+python scripts/e5_cluster.py
+python scripts/e5_sensitivity.py
+python scripts/e7_results.py --force
+python -m pytest tests/ -q
+```
+
+Raw data is never committed; see `data/raw/README.md` for the Loghub source and
+the Oliner-Stearley citation.

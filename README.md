@@ -6,6 +6,10 @@ decision log records why.
 
 Binding specification: [`docs/V2-SPEC.md`](docs/V2-SPEC.md).
 
+Report: [`docs/report.md`](docs/report.md) (Indonesian) /
+[`docs/en/report.md`](docs/en/report.md) (English).
+All numbers come from [`reports/results.json`](reports/results.json).
+
 ## Pipeline
 
 | Stage | Purpose | Status |
@@ -17,7 +21,7 @@ Binding specification: [`docs/V2-SPEC.md`](docs/V2-SPEC.md).
 | E4 | representations and baselines | done (GRU negative) |
 | E5 | clustering | done (negative) |
 | E6 | pattern mining (conditional) | skipped, documented |
-| E7 | delivery and report | not started |
+| E7 | delivery and report | done |
 
 ## Quickstart
 

@@ -1,0 +1,41 @@
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_results() -> dict:
+    return json.loads((ROOT / "reports" / "results.json").read_text(encoding="utf-8"))
+
+
+def test_results_json_is_populated():
+    results = load_results()
+    assert results["single_source_of_truth"] is True
+    for section in ("dataset", "eda", "preprocessing", "e4", "e5", "e6", "test_usage"):
+        assert results[section], f"{section} is empty"
+
+
+def test_criteria_match_the_measured_numbers():
+    results = load_results()
+    assert results["e4"]["criterion"]["observed"] == results["e4"]["gru"]["delta_vs_bigram"]["all"]
+    assert results["e5"]["criteria"]["binary_nmi"]["observed"] == results["e5"]["external_test"]["binary"]["nmi"]
+    assert results["e5"]["criteria"]["tag_nmi"]["observed"] == results["e5"]["external_test"]["tag"]["nmi"]
+
+
+def test_negative_results_are_recorded_as_negative():
+    results = load_results()
+    assert results["e4"]["criterion"]["passed"] is False
+    assert results["e5"]["criteria"]["binary_nmi"]["passed"] is False
+    assert results["e5"]["criteria"]["tag_nmi"]["passed"] is False
+    assert results["e6"]["status"] == "skipped"
+
+
+def test_test_split_is_used_once():
+    results = load_results()
+    assert results["test_usage"]["times_evaluated"] == 1
+    assert (ROOT / results["test_usage"]["lock"]).exists()
+
+
+def test_limitations_are_listed():
+    results = load_results()
+    assert len(results["limitations"]) >= 5
