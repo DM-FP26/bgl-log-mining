@@ -1,0 +1,115 @@
+# Supercomputer Alert Classification from System Logs (BGL)
+
+Predicting alerts from 4.7 million BlueGene/L (LLNL) log lines. This rebuild
+is not about one high score - it is about an **auditable decision chain**:
+every parameter has an EDA artifact behind it, success thresholds were
+written before the experiments ran, and the test split was evaluated exactly
+once. The outcome is three honest negative results, and that is the main
+product.
+
+Language: [id](../README.md) | **en**
+
+```mermaid
+flowchart LR
+  A[Raw log<br/>4,747,963 lines] --> B[E1 EDA<br/>10 analyses]
+  B --> C[E2 decision lock<br/>15 rows, frozen 2026-12-09]
+  C --> D[E3 fixed windows<br/>158,263 x 30 events]
+  D --> E[E4 baselines + GRU<br/>next-event top-1]
+  D --> F[E5 clustering<br/>k 2..20 via silhouette]
+  E --> G[E7 bilingual report<br/>results.json]
+  F --> G
+  G -.-> H[Scenario annex A/B/C<br/>exploratory, validation only,<br/>test untouched]
+```
+
+## Results at a glance
+
+- Strongest validation model: **bigram, top-1 0.8877** - the cheap baseline wins
+- GRU vs bigram: **+0.84 points** against a pre-registered bar of **+2.0** → fails
+- Clusters vs labels (test): binary NMI **0.034**, 41-tag NMI **0.073**
+  against bars 0.05 / 0.10 → fails
+- Test evaluated **once** (2026-12-13), locked in `e5_test_lock.json`
+- The negative is explained, not excused: **vocabulary drift** - tag NMI
+  falls from 0.4826 (validation) to 0.0731 (test) because 68.45% of test
+  events use templates train never saw
+
+## What was tested
+
+Every variant uses the same chronological 70/15/15 split, seed 42, and a
+vocabulary built from train only. Test was never used to choose anything.
+
+| Stage | Variant | Validation | Test | Verdict |
+|---|---|---:|---:|---|
+| E4 | majority_next | 0.0000 | - | baseline |
+| E4 | repeat_last | 0.8680 | - | strong baseline |
+| E4 | bigram | **0.8877** | - | **strongest** |
+| E4 | GRU (epoch 7/15) | 0.8961 | - | +0.84 vs bar +2.0 → **fails** |
+| E5 | TF-IDF+SVD(64), k=17 | silhouette 0.6413 | not evaluated (not selected) | candidate |
+| E5 | GRU embeddings, k=15 | silhouette 0.7562 | NMI 0.034 / 0.073 | selected → **misses bars** |
+
+## Why these negatives are trustworthy
+
+1. **Pre-registered before run.** The thresholds (+2.0 points; NMI 0.05/0.10)
+   were written in the decision log and frozen on 2026-12-09, before test
+   was touched.
+2. **Test once.** The lock is `reports/tables/e5_test_lock.json`; even the
+   annex scenarios run on validation only.
+3. **Negatives are reported as negatives.** The GRU's +10.3-point gain on
+   changed positions is labelled a secondary finding, not smuggled in as
+   the headline.
+4. **The annex confirms the frozen decisions, it does not steer them.**
+   Baseline ranking is stable across windows 20/30/60; masking demonstrably
+   helps (exact messages push validation UNK from 19% to 71% and erase
+   cluster-label alignment); the storm node is not the carrier of
+   clustering on validation. No annex number changed the reported config.
+
+## Running it
+
+```bash
+git clone https://github.com/DM-FP26/bgl-log-mining.git
+cd bgl-log-mining && git checkout eda-driven
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+# place BGL.log in data/raw/ (source: Loghub, see data/raw/README.md)
+python scripts/e0_setup.py          # dataset verification
+python scripts/e1_eda.py all        # ten EDA analyses
+python scripts/e3_preprocess.py     # parser, masks, windows, split
+python scripts/e4_baselines.py      # baselines + TF-IDF/SVD
+python scripts/e4_train_gru.py --device cuda --epochs 15
+python scripts/e5_cluster.py        # clustering + test lock
+python scripts/e5_sensitivity.py
+python scripts/e7_annex_scenarios.py  # annex A/B/C (exploratory)
+python scripts/e7_results.py        # assemble reports/results.json
+python -m pytest tests/ -q
+```
+
+Guided tour of the E1 evidence: `notebooks/e1_eda_tour.ipynb`.
+
+## Documentation
+
+- Report: [`docs/report.md`](../report.md) (id) /
+  [`docs/en/report.md`](report.md) (en)
+- Single source of numbers: [`reports/results.json`](../../reports/results.json)
+- Decision log + pre-registration:
+  [`docs/decisions/DECISION-LOG.md`](../decisions/DECISION-LOG.md)
+- Specification: [`docs/V2-SPEC.md`](../V2-SPEC.md); per-stage notes:
+  `docs/notes/` (id) and `docs/notes/en/`
+
+## Limitations
+
+- 68.45% of test events use templates absent from train; without the
+  UNK-free view the numbers would look better than reality.
+- One node contributes 43.7% of all alerts - alert traffic is not
+  independent, and any claim must say so.
+- Silhouette is not comparable across feature spaces, and k selection did
+  not penalize empty clusters (7 of 15 are empty on test).
+
+## Team and credit
+
+Muhamad Nafi' Mulyo, Bima Satriawan, Muhammad Nazwar Fakhrurrozy.
+Group 1, Machine Learning.
+
+Dataset: BlueGene/Supercloud logs, Lawrence Livermore National Labs, via
+[Loghub](https://github.com/logpai/loghub) (project page:
+[USENIX CFDR](https://www.usenix.org/cfdr-data#hpc4)). Citation: Oliner &
+Stearley, *What Supercomputers Say* (DSN 2007); Zhu et al., *Loghub*
+(ISSRE 2023, [arXiv:2008.06448](https://arxiv.org/abs/2008.06448)).
