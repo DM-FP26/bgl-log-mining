@@ -1,0 +1,3 @@
+representation,k,validation_silhouette,binary_nmi,tag_nmi,tag_windows,populated_clusters
+tfidf_svd64,17,0.4437,0.0845,0.2306,1706,6
+gru64,15,0.7562,0.0759,0.4826,1706,9

@@ -16,7 +16,7 @@ Binding specification: [`docs/V2-SPEC.md`](docs/V2-SPEC.md).
 | E3 | preprocessing | done |
 | E4 | representations and baselines | done (GRU negative) |
 | E5 | clustering | done (negative) |
-| E6 | pattern mining (conditional) | skipped by E2 decision |
+| E6 | pattern mining (conditional) | skipped, documented |
 | E7 | delivery and report | not started |
 
 ## Quickstart
