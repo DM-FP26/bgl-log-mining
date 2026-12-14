@@ -1,6 +1,7 @@
 # E2 - Kunci keputusan
 
-Status: draf. Belum dibekukan sampai tim setuju.
+Status: **dibekukan 2026-12-09** lewat commit; perubahan setelah ini hanya
+memo bertanggal di log keputusan.
 Berkas keputusan lengkap: `docs/decisions/DECISION-LOG.md` (15 baris).
 
 ## Isi kunci
@@ -40,5 +41,5 @@ Ringkasan angka: `reports/tables/e1_findings.json`.
 
 ## Langkah berikutnya
 
-Tim menyetujui 15 baris, lalu berkas dibekukan lewat commit. Setelah itu E3
+Selesai: tim menyetujui 15 baris, berkas dibekukan 2026-12-09, dan E3
 (preprocessing) mengimplementasikan tabel ini tanpa menambah parameter.

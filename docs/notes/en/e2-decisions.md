@@ -1,6 +1,7 @@
 # E2 - Decision lock
 
-Status: draft. Not frozen until the team agrees.
+Status: **frozen 2026-12-09** by commit; later changes are dated memos in the
+decision log only.
 Full decision file: `docs/decisions/DECISION-LOG.md` (15 rows).
 
 ## What is locked
@@ -40,5 +41,5 @@ Number summary: `reports/tables/e1_findings.json`.
 
 ## Next
 
-The team approves the 15 rows, the file is frozen by a commit. Then E3
-(preprocessing) implements this table with no extra parameters.
+Done: the team approved the 15 rows, the file was frozen on 2026-12-09, and
+E3 (preprocessing) implements this table with no extra parameters.
