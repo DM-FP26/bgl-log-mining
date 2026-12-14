@@ -1,0 +1,4 @@
+exploratory,split,vocab_size,windows,events,unk_events,unk_event_share,windows_with_any_unk,unk_window_any_share,windows_mostly_unk,unk_window_majority_share,mean_unk_events_per_window,mostly_unk_rule
+True,D_train,1816,94343,2830290,3677,0.001299,295,0.003127,116,0.00123,0.039,> 50% of the 30 events are UNK (strictly more than 15 events)
+True,D_val,1816,20216,606480,994,0.001639,78,0.003858,29,0.001435,0.0492,> 50% of the 30 events are UNK (strictly more than 15 events)
+True,D_test,1816,20217,606510,1303,0.002148,89,0.004402,39,0.001929,0.0645,> 50% of the 30 events are UNK (strictly more than 15 events)

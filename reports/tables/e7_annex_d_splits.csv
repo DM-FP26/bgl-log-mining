@@ -1,0 +1,4 @@
+exploratory,split,windows,events,positive_windows,positive_window_share,alert_events,alert_event_share,tagged_windows,from_official_train_windows,from_official_validation_windows
+True,D_train,94343,2830290,8211,0.087033,209764,0.074114,8211,77305,17038
+True,D_val,20216,606480,1818,0.089929,46612,0.076857,1818,16658,3558
+True,D_test,20217,606510,1807,0.08938,45806,0.075524,1807,16730,3487
