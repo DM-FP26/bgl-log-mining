@@ -47,3 +47,12 @@ def test_exploratory_annex_is_labelled_and_test_free():
     assert annex.get("label") == "exploratory", "annex must be labelled exploratory"
     assert annex.get("test_read") is False, "annex must never read test"
     assert annex.get("changes_reported_config") is False, "annex may not steer the report"
+
+
+def test_annex_d_is_a_labelled_diagnostic():
+    results = load_results()
+    d = results["exploratory_annex"].get("D_random_split")
+    assert d is not None, "annex D missing from results.json"
+    assert d["label"] == "exploratory"
+    assert d["official_test_used"] is False
+    assert d["does_not_override_e5"] is True

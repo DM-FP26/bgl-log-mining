@@ -43,8 +43,8 @@ flowchart TD
 
   E4 --> E7["E7 · results.json v3<br/>bilingual report"]:::final
   X --> E7
-  E7 -.-> AN["Annex A/B/C · exploratory, validation only<br/>A: ranking stable 20/30/60 · B: storm not the carrier<br/>C: masking helps (UNK 19%→71%, NMI→0)"]:::cand
-  E7 --> FIN["Final: honest negatives<br/>· bigram strongest, GRU fails the +2.0 bar<br/>· clusters miss the labels - drift is the explanation<br/>· the protocol is the product: pre-registered, test once"]:::final
+  E7 -.-> AN["Annex A/B/C + D · exploratory, pre-test data only<br/>A: ranking stable 20/30/60 · B: storm not the carrier<br/>C: masking helps · D: random split proves drift"]:::cand
+  E7 --> FIN["Final: honest negatives<br/>· bigram strongest, GRU fails the +2.0 bar<br/>· clusters miss the labels - drift proven (annex D)<br/>· the protocol is the product: pre-registered, test once"]:::final
 
   classDef fail stroke:#e5484d,stroke-width:2px
   classDef win stroke:#30a46c,stroke-width:2px
@@ -65,7 +65,9 @@ configuration.
 - Test evaluated **once** (2026-12-13), locked in `e5_test_lock.json`
 - The negative is explained, not excused: **vocabulary drift** - tag NMI
   falls from 0.4826 (validation) to 0.0731 (test) because 68.45% of test
-  events use templates train never saw
+  events use templates train never saw. The random-split control (annex D,
+  memo 2026-12-14) proves it: on pre-test data UNK drops to 0.21% and tag
+  NMI jumps to 0.73 - the representations were never broken, the future was
 
 ## What was tested
 
@@ -113,6 +115,7 @@ python scripts/e4_train_gru.py --device cuda --epochs 15
 python scripts/e5_cluster.py        # clustering + test lock
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py  # annex A/B/C (exploratory)
+python scripts/e7_annex_d_random_split.py  # annex D (memo 2026-12-14)
 python scripts/e7_results.py        # assemble reports/results.json
 python -m pytest tests/ -q
 ```

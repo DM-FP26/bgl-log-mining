@@ -42,8 +42,8 @@ flowchart TD
 
   E4 --> E7["E7 · results.json v3<br/>laporan dwibahasa"]:::final
   X --> E7
-  E7 -.-> AN["Lampiran A/B/C · eksploratif, hanya validasi<br/>A: peringkat stabil 20/30/60 · B: badai bukan penopang<br/>C: masking menolong (UNK 19%→71%, NMI→0)"]:::cand
-  E7 --> FIN["Hasil akhir: negatif yang jujur<br/>· bigram terkuat, GRU gagal ambang +2,0<br/>· klaster tidak selaras label - drift penjelasnya<br/>· protokolnya yang produk: pra-registrasi, test sekali"]:::final
+  E7 -.-> AN["Lampiran A/B/C + D · eksploratif, data pra-test saja<br/>A: peringkat stabil 20/30/60 · B: badai bukan penopang<br/>C: masking menolong · D: split acak membuktikan drift"]:::cand
+  E7 --> FIN["Hasil akhir: negatif yang jujur<br/>· bigram terkuat, GRU gagal ambang +2,0<br/>· klaster tidak selaras label - drift terbukti (lampiran D)<br/>· protokolnya yang produk: pra-registrasi, test sekali"]:::final
 
   classDef fail stroke:#e5484d,stroke-width:2px
   classDef win stroke:#30a46c,stroke-width:2px
@@ -63,7 +63,9 @@ yang didaftarkan. Panah putus-putus = jalur yang tidak mengubah konfigurasi.
 - Test dievaluasi **1 kali** (2026-12-13), dikunci di `e5_test_lock.json`
 - Penjelasan negatifnya nyata: **drift kosakata** - NMI tag 0,4826 di validasi
   runtuh ke 0,0731 di test karena 68,45% event test memakai template yang
-  tidak pernah dilihat train
+  tidak pernah dilihat train. Kontrol split acak (lampiran D, memo 2026-12-14)
+  membuktikannya: di data pra-test, UNK turun ke 0,21% dan NMI tag melonjak
+  ke 0,73 - representasinya tidak rusak, masa depannya yang rusak
 
 ## Yang diuji
 
@@ -110,6 +112,7 @@ python scripts/e4_train_gru.py --device cuda --epochs 15
 python scripts/e5_cluster.py        # clustering + gembok test
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py  # lampiran A/B/C (eksploratif)
+python scripts/e7_annex_d_random_split.py  # annex D (memo 2026-12-14)
 python scripts/e7_results.py        # rakit reports/results.json
 python -m pytest tests/ -q
 ```

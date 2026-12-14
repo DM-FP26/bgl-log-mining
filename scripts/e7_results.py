@@ -63,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     e5 = read_json(TABLES / "e5_metrics.json")
     e5_lock = read_json(TABLES / "e5_test_lock.json")
     annex_path = TABLES / "e7_annex_summary.json"
+    annex_d_path = TABLES / "e7_annex_d_summary.json"
     baselines = pd.read_csv(TABLES / "e4_baselines.csv")
     val = baselines[baselines.split == "validation"].set_index(["model", "subset"])["accuracy"]
     coverage = pd.read_csv(TABLES / "e5_coverage.csv")
@@ -70,6 +71,30 @@ def main(argv: list[str] | None = None) -> int:
 
     dominant_cluster = coverage.loc[coverage["alert_event_share"].idxmax()]
     biggest = coverage.loc[coverage["windows"].idxmax()]
+
+    annex = (read_json(annex_path) if annex_path.exists() else
+             {"status": "not run", "command": "python scripts/e7_annex_scenarios.py"})
+    if annex_d_path.exists():
+        d = read_json(annex_d_path)
+        annex["D_random_split"] = {
+            "label": d["label"],
+            "memo": "docs/decisions/MEMO-2026-12-14-scenario-d-random-split-diagnostic.md",
+            "official_test_used": d["official_test_used"],
+            "does_not_override_e5": d["does_not_override_e5"],
+            "eligible_windows": d["source"]["eligible_windows"],
+            "vocab_size": d["vocab"]["size"],
+            "primary_representation": d["selection"]["primary_representation"],
+            "selected_k": d["ksearch"]["selected_k_by_representation"],
+            "d_test": {rep: {
+                "tag_nmi": d["d_test_selected"][rep]["tag"]["nmi"],
+                "binary_nmi": d["d_test_selected"][rep]["binary"]["nmi"],
+                "unk_event_share": d["d_test_selected"][rep]["drift"]["unk_event_share"]}
+                for rep in ("tfidf_svd64", "gru64")},
+            "d_fixed_k15": {"tag_nmi": d["d_fixed"]["d_test_tag_nmi"],
+                            "binary_nmi": d["d_fixed"]["d_test_binary_nmi"]},
+            "official_reference": d["official_comparison"]["official_e5_gru_chronological_test"],
+            "observations": d["interpretation"]["observations"],
+        }
 
     results = {
         "schema_version": 3,
@@ -174,9 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         "e6": {"status": "skipped", "reason": "E1 viability check failed",
                "usable_population_estimate": e1["4_bursts"]["gap_60s"]["bursts"],
                "note": "docs/notes/e6-patterns.md"},
-        "exploratory_annex": (read_json(annex_path) if annex_path.exists() else
-                              {"status": "not run",
-                               "command": "python scripts/e7_annex_scenarios.py"}),
+        "exploratory_annex": annex,
         "test_usage": {"times_evaluated": 1, "lock": "reports/tables/e5_test_lock.json",
                        "locked_at": e5_lock["timestamp"]},
         "headline_results": {
@@ -205,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
                 "python scripts/e5_cluster.py",
                 "python scripts/e5_sensitivity.py",
                 "python scripts/e7_annex_scenarios.py",
+                "python scripts/e7_annex_d_random_split.py",
                 "python scripts/e7_results.py --force",
             ],
         },

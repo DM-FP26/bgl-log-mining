@@ -336,7 +336,50 @@
       "reports/tables/e7_annex_a_windows.csv",
       "reports/tables/e7_annex_b_nodes.csv",
       "reports/tables/e7_annex_c_masks.csv"
-    ]
+    ],
+    "D_random_split": {
+      "label": "exploratory",
+      "memo": "docs/decisions/MEMO-2026-12-14-scenario-d-random-split-diagnostic.md",
+      "official_test_used": false,
+      "does_not_override_e5": true,
+      "eligible_windows": 134776,
+      "vocab_size": 1816,
+      "primary_representation": "gru64",
+      "selected_k": {
+        "tfidf_svd64": 16,
+        "gru64": 20
+      },
+      "d_test": {
+        "tfidf_svd64": {
+          "tag_nmi": 0.1741,
+          "binary_nmi": 0.1121,
+          "unk_event_share": 0.002148
+        },
+        "gru64": {
+          "tag_nmi": 0.7521,
+          "binary_nmi": 0.1489,
+          "unk_event_share": 0.002148
+        }
+      },
+      "d_fixed_k15": {
+        "tag_nmi": 0.7322,
+        "binary_nmi": 0.1427
+      },
+      "official_reference": {
+        "representation": "gru64",
+        "split": "chronological test (official locked E5)",
+        "k": 15,
+        "tag_nmi": 0.0731,
+        "binary_nmi": 0.0337,
+        "unk_share": 0.6845,
+        "unk_unit": "test events UNK",
+        "note": "read-only reference from reports/results.json; official test not re-read"
+      },
+      "observations": [
+        "The main failure mode is temporal vocabulary drift / OOD templates. The representations can align with labels when the test data shares the training vocabulary.",
+        "Order-aware GRU embeddings help when vocabulary drift is reduced."
+      ]
+    }
   },
   "test_usage": {
     "times_evaluated": 1,
@@ -369,6 +412,7 @@
       "python scripts/e5_cluster.py",
       "python scripts/e5_sensitivity.py",
       "python scripts/e7_annex_scenarios.py",
+      "python scripts/e7_annex_d_random_split.py",
       "python scripts/e7_results.py --force"
     ]
   }

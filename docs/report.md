@@ -89,11 +89,14 @@ pembuka badai hanya 968). Alasan dan bukti: `docs/notes/e6-patterns.md`.
 ## Lampiran - cek skenario E2 (eksploratif)
 
 Sudah didaftarkan di log keputusan sebagai baris skenario A/B/C dan
-dijalankan setelah pembekuan. Semua isi lampiran ini eksploratif dan
-hanya-validasi: test tidak dibaca, dan tidak ada angka di sini yang
-mengubah konfigurasi yang dilaporkan. Tabel:
+dijalankan setelah pembekuan; skenario D menyusul sebagai memo bertanggal
+(jalur amandemen yang sah). Semua isi lampiran ini eksploratif: split test
+resmi tidak pernah dibaca ("test" skenario D adalah irisan acak dari jendela
+train+validasi resmi), dan tidak ada angka di sini yang mengubah konfigurasi
+yang dilaporkan. Tabel:
 `reports/tables/e7_annex_a_windows.csv`, `e7_annex_b_nodes.csv`,
-`e7_annex_c_masks.csv`; kesimpulan: `e7_annex_summary.json`. Pemindaian
+`e7_annex_c_masks.csv`, `e7_annex_d_*.csv`; kesimpulan:
+`e7_annex_summary.json` dan `e7_annex_d_summary.json`. Pemindaian
 ulang lampiran mereproduksi `windows_X` terkunci secara persis, jadi semua
 perbandingan dimulai dari pipeline beku.
 
@@ -152,6 +155,29 @@ lebih tinggi untuk pesan persis bukan bukti representasi yang lebih baik -
 silhouette tidak sebanding antar-ruang fitur (batasan yang dinyatakan),
 dan NMI mengatakan klaster pesan persis tidak melacak apa pun.
 
+**D - diagnostik split acak** (memo bertanggal 2026-12-14; jendela layak:
+134.776 jendela train+validasi resmi, test resmi tidak disentuh). Jendela
+sama, konfigurasi model sama, masking sama, prosedur k sama - satu
+perubahan: split-nya acak, bukan kronologis, sehingga "masa depan" tidak
+lagi melenceng dari masa lalu. Kalau drift sang pelaku, hasil negatif harus
+menguap. Menguap, pada k=15 yang sebanding:
+
+| tampilan | E5 resmi (test kronologis) | skenario D (D_test acak, k=15) |
+|---|---|---|
+| share UNK antar event | 68,45% | 0,21% |
+| NMI tag GRU | 0,0731 | 0,7322 |
+| NMI biner GRU | 0,0337 | 0,1427 |
+| NMI tag TF-IDF+SVD | tidak dinilai di test | 0,1741 (k=16) |
+
+Pada k terpilih versi D sendiri (k=20), GRU mencapai NMI tag 0,7521 dan
+biner 0,1489. Kosakata dibangun ulang dari D_train saja (1.816 id).
+Kesimpulan, sesuai memo: representasinya tidak pernah rusak - **masa
+depannya yang rusak**. Drift naik status dari "penjelasan terbaik kami"
+menjadi "sebab yang terbukti". Catatan: D adalah split acak pra-test, bukan
+estimasi performa produksi; D tidak membatalkan E5; dan keselarasan biner
+tetap lemah (0,14) bahkan tanpa drift - struktur tag bertahan, sinyal
+alert/non-alert sebagian besar tidak.
+
 ## Reproduksi
 
 ```bash
@@ -164,6 +190,7 @@ python scripts/e4_train_gru.py --device cuda --epochs 15
 python scripts/e5_cluster.py
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py
+python scripts/e7_annex_d_random_split.py
 python scripts/e7_results.py --force
 python -m pytest tests/ -q
 ```

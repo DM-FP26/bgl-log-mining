@@ -89,11 +89,13 @@ storm-start alerts). Reason and evidence: `docs/notes/en/e6-patterns.md`.
 ## Appendix - E2 scenario checks (exploratory)
 
 Pre-registered in the decision log as scenario rows A/B/C and run after the
-freeze. Everything in this appendix is exploratory and validation-only:
-test was not read, and none of these numbers changed the reported
-configuration. Tables: `reports/tables/e7_annex_a_windows.csv`,
-`e7_annex_b_nodes.csv`, `e7_annex_c_masks.csv`; verdicts:
-`e7_annex_summary.json`. The annex scan reproduces the locked `windows_X`
+freeze; scenario D arrived later as a dated memo (the legal amendment path).
+Everything in this appendix is exploratory: the official test split was never
+read (scenario D's "test" is a random slice of official train+validation
+windows), and none of these numbers changed the reported configuration. Tables: `reports/tables/e7_annex_a_windows.csv`,
+`e7_annex_b_nodes.csv`, `e7_annex_c_masks.csv`, `e7_annex_d_*.csv`;
+verdicts: `e7_annex_summary.json` and
+`e7_annex_d_summary.json`. The annex scan reproduces the locked `windows_X`
 exactly, so every comparison starts from the frozen pipeline.
 
 **A - window size 20 / 30 / 60** (baselines + TF-IDF/SVD; the GRU was not
@@ -151,6 +153,28 @@ messages is not evidence of a better representation - silhouette is not
 comparable across feature spaces (declared limitation), and NMI says the
 exact-message clusters track nothing.
 
+**D - random split diagnostic** (dated memo 2026-12-14; eligible windows:
+the 134,776 official train+validation windows, official test untouched).
+Same windows, same model configs, same masking, same k procedure - the only
+change is that the split is random instead of chronological, so the "future"
+no longer drifts away from the past. If drift is the villain, the negatives
+must evaporate. They do, at matched k=15:
+
+| view | official E5 (chronological test) | scenario D (random D_test, k=15) |
+|---|---|---|
+| UNK share of events | 68.45% | 0.21% |
+| GRU tag NMI | 0.0731 | 0.7322 |
+| GRU binary NMI | 0.0337 | 0.1427 |
+| TF-IDF+SVD tag NMI | not evaluated on test | 0.1741 (k=16) |
+
+At D's own selected k=20 the GRU reaches tag NMI 0.7521 and binary NMI
+0.1489. Vocabulary was rebuilt from D_train only (1,816 ids). Conclusion,
+per the memo: the representations were never broken - **the future was**.
+Drift moves from "our best explanation" to "demonstrated cause". Caveats:
+D is a random pre-test split and not a deployment estimate, it does not
+override E5, and binary alignment stays weak (0.14) even without drift -
+tag structure survives, the alert/non-alert signal mostly does not.
+
 ## Reproduction
 
 ```bash
@@ -163,6 +187,7 @@ python scripts/e4_train_gru.py --device cuda --epochs 15
 python scripts/e5_cluster.py
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py
+python scripts/e7_annex_d_random_split.py
 python scripts/e7_results.py --force
 python -m pytest tests/ -q
 ```
