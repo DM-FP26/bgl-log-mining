@@ -66,7 +66,7 @@ Test, sekali:
 | NMI tag / ARI (n=2.100) | 0,0731 / 0,0181 |
 | label acak (sanity) | NMI 0,0002 |
 | cluster dominan | 68,6% jendela test, 95,1% alert test, 97,7% UNK |
-| cluster kosong di test | 7 dari 15 |
+| cluster kosong di test | 6 dari 15 |
 
 Kesimpulan: klaster rapi secara geometri tetapi tidak selaras dengan label.
 NMI tag turun dari 0,4826 (validasi) ke 0,0731 (test) - ini efek drift, bukan
@@ -81,7 +81,7 @@ pembuka badai hanya 968). Alasan dan bukti: `docs/notes/e6-patterns.md`.
 
 - 68,45% event test memakai template yang tidak ada di train.
 - Satu node menyumbang 43,7% alert.
-- Pemilihan k tidak memberi sanksi cluster kosong; 7 dari 15 kosong di test.
+- Pemilihan k tidak memberi sanksi cluster kosong; 6 dari 15 kosong di test.
 - Silhouette tidak sebanding langsung antar-ruang fitur.
 - Run GRU memakai lingkungan berbeda dari pin (torch 2.11.0+cu128, py3.11.9).
 - Rantai preskursor tidak dijawab karena E6 dilewati.
@@ -178,6 +178,32 @@ estimasi performa produksi; D tidak membatalkan E5; dan keselarasan biner
 tetap lemah (0,14) bahkan tanpa drift - struktur tag bertahan, sinyal
 alert/non-alert sebagian besar tidak.
 
+**E - penamaan klaster post-hoc** (lapisan interpretasi: tanpa refit, tanpa
+re-clustering, split test resmi tidak dibaca ulang - yang dinamai adalah
+profil E5 yang sudah terkomputasi). Nomor klaster bersifat arbitrer per run
+k-means, jadi id klaster resmi dan id klaster D tidak berhubungan; kedua peta
+disajikan terpisah, tidak pernah dipasangkan per baris. Tabel lengkap, draft
+mekanis, dan provenance "dibantu LLM, diaudit manusia":
+`docs/decisions/MEMO-2026-12-15-cluster-naming.md`.
+
+| ukuran | resmi (kronologis) | skenario D (acak) |
+|---|---:|---:|
+| cluster kosong | 6 dari 15 | 0 dari 15 |
+| share cluster terbesar | 68,6% jendela | 42,9% jendela |
+| share UNK cluster tertinggi | 97,7% | 3,7% |
+| cluster dengan >60% jendela alert | 0 | 2 (92,3% dan 95,8%) |
+
+Nama-nama peta resmi menceritakan batasannya langsung: satu **Drift Blob**
+(97,7% kosakata tak pernah dilihat), **Ghost Neighborhoods** (6 kosong), dan
+genre latar (**Kernel Muttering**, **FPU Alignment Spam**, **Self-Healing
+Memory**, **Debugger Death**, **Node-Card Health Broadcast**, **Planned
+Maintenance**, **Power Miscellany**). Peta D pada k yang sama menamai tipe
+kegagalan yang dipakai mesin sendiri: **DTLB Error Background** dan
+kembarannya yang berteriak **DTLB Alert Storm** (92,3% jendela alert),
+**Storage Alert Cluster** (95,8%), **Kernel Terminations**, **Service
+Unavailable**, **Read Errors**, **Maintenance Notices**. Algoritma sama, k
+sama - hanya masa depannya yang pindah.
+
 ## Reproduksi
 
 ```bash
@@ -191,6 +217,7 @@ python scripts/e5_cluster.py
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py
 python scripts/e7_annex_d_random_split.py
+python scripts/e7_annex_e_cluster_naming.py
 python scripts/e7_results.py --force
 python -m pytest tests/ -q
 ```

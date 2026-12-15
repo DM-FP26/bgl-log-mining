@@ -42,7 +42,7 @@ flowchart TD
 
   E4 --> E7["E7 · results.json v3<br/>laporan dwibahasa"]:::final
   X --> E7
-  E7 -.-> AN["Lampiran A/B/C + D · eksploratif, data pra-test saja<br/>A: peringkat stabil 20/30/60 · B: badai bukan penopang<br/>C: masking menolong · D: split acak membuktikan drift"]:::cand
+  E7 -.-> AN["Lampiran A/B/C + D/E · eksploratif, tanpa refit<br/>A: peringkat stabil · B: badai bukan penopang<br/>C: masking menolong · D: split acak membuktikan drift<br/>E: dua peta klaster dinamai"]:::cand
   E7 --> FIN["Hasil akhir: negatif yang jujur<br/>· bigram terkuat, GRU gagal ambang +2,0<br/>· klaster tidak selaras label - drift terbukti (lampiran D)<br/>· protokolnya yang produk: pra-registrasi, test sekali"]:::final
 
   classDef fail stroke:#e5484d,stroke-width:2px
@@ -113,6 +113,7 @@ python scripts/e5_cluster.py        # clustering + gembok test
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py  # lampiran A/B/C (eksploratif)
 python scripts/e7_annex_d_random_split.py  # annex D (memo 2026-12-14)
+python scripts/e7_annex_e_cluster_naming.py  # annex E (memo 2026-12-15)
 python scripts/e7_results.py        # rakit reports/results.json
 python -m pytest tests/ -q
 ```
@@ -134,7 +135,7 @@ Tur terpandu bukti E1: `notebooks/e1_eda_tour.ipynb`.
 - Satu node menyumbang 43,7% seluruh alert - lalu lintas alert tidak
   independen, dan klaim apa pun harus menyebut ini.
 - Silhouette tidak sebanding antar-ruang fitur, dan pemilihan k tidak
-  memberi sanksi cluster kosong (7 dari 15 kosong di test).
+  memberi sanksi cluster kosong (6 dari 15 kosong di test).
 
 ## Tim dan kredit
 

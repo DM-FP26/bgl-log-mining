@@ -82,7 +82,7 @@ June-September do not recognize the November-January regime.
 
 - One cluster holds 16,107 windows (68.6% of test) and **95.1% of all test
   alerts**; 97.7% of it is UNK. That is the storm, not a "kind of window".
-- 7 of 15 clusters are empty on test. k=15 was chosen by silhouette without a
+- 6 of 15 clusters are empty on test. k=15 was chosen by silhouette without a
   populated-cluster constraint, so the effective k is smaller.
 - Other populated clusters: benign counters (`iar`, `CE sym`, instruction
   cache), `APPSEV`/`KERNMC`, and `ciod`/socket errors.

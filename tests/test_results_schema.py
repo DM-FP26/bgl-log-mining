@@ -56,3 +56,12 @@ def test_annex_d_is_a_labelled_diagnostic():
     assert d["label"] == "exploratory"
     assert d["official_test_used"] is False
     assert d["does_not_override_e5"] is True
+
+
+def test_annex_e_is_a_labelled_interpretation():
+    results = load_results()
+    e = results["exploratory_annex"].get("E_cluster_naming")
+    assert e is not None, "annex E missing from results.json"
+    assert e["label"] == "exploratory"
+    assert e["refit_or_recluster"] is False
+    assert e["official_test_split_reread"] is False

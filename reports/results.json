@@ -379,6 +379,67 @@
         "The main failure mode is temporal vocabulary drift / OOD templates. The representations can align with labels when the test data shares the training vocabulary.",
         "Order-aware GRU embeddings help when vocabulary drift is reduced."
       ]
+    },
+    "E_cluster_naming": {
+      "label": "exploratory",
+      "kind": "interpretation layer; no new experiment",
+      "refit_or_recluster": false,
+      "official_test_split_reread": false,
+      "provenance": "draft names mechanical (hierarchy from the annex brief); human names LLM-assisted, human-audited before commit",
+      "memo": "docs/decisions/MEMO-2026-12-15-cluster-naming.md",
+      "official_names": {
+        "0": "Kernel Muttering",
+        "1": "Ghost Neighborhood",
+        "2": "Ghost Neighborhood",
+        "3": "Correctable-Hardware Noise",
+        "4": "Ghost Neighborhood",
+        "5": "Ghost Neighborhood",
+        "6": "FPU Alignment Spam",
+        "7": "Debugger Death",
+        "8": "The Drift Blob",
+        "9": "Ghost Neighborhood",
+        "10": "Node-Card Health Broadcast",
+        "11": "Ghost Neighborhood",
+        "12": "Planned Maintenance",
+        "13": "Self-Healing Memory",
+        "14": "Power Miscellany"
+      },
+      "scenario_d_names": {
+        "0": "Kernel Response, Mixed",
+        "1": "DTLB Error Background",
+        "2": "App-Severity Events",
+        "3": "Silent Background",
+        "4": "Machine-Check Haze",
+        "5": "Silent Background",
+        "6": "Service Unavailable",
+        "7": "DTLB Alert Storm",
+        "8": "Kernel Terminations",
+        "9": "Kernel Response, Quiet",
+        "10": "Storage Alert Cluster",
+        "11": "App-Severity Mixed",
+        "12": "Maintenance Notices",
+        "13": "Storage Warnings",
+        "14": "Read Errors"
+      },
+      "aggregate_contrast": {
+        "cluster_ids_comparable": false,
+        "id_note": "cluster numbers are arbitrary k-means labels; official id N and D id N are unrelated neighborhoods, so the maps are presented separately, never row-paired",
+        "official": {
+          "windows": 23487,
+          "empty_clusters": 6,
+          "largest_cluster_window_share": 0.6858,
+          "max_unk_share": 0.9769,
+          "clusters_above_60pct_alert": 0
+        },
+        "scenario_d": {
+          "windows": 20217,
+          "empty_clusters": 0,
+          "largest_cluster_window_share": 0.4289,
+          "max_unk_share": 0.0368,
+          "clusters_above_60pct_alert": 2
+        }
+      },
+      "punchline": "official map: 6 of 15 empty, one blob holds 68.6% of windows at 97.7% UNK - grouped by unknownness, not meaning. D map at the same k: zero empty, max UNK under 4%, tag-majority names, two clusters at 92-96% alert windows - grouped by failure type. Same algorithm, same k, only the split changed. Cluster ids across the two maps are unrelated."
     }
   },
   "test_usage": {
@@ -395,7 +456,7 @@
   "limitations": [
     "68.45% of test events use templates absent from train",
     "one node contributes 43.7% of all alerts; one storm is 43.7% of alerts",
-    "clustering k was chosen by validation silhouette without a populated-cluster constraint; 7 of 15 clusters are empty on test",
+    "clustering k was chosen by validation silhouette without a populated-cluster constraint; 6 of 15 clusters are empty on test",
     "silhouette is not directly comparable across feature spaces",
     "the GRU run used a different environment than the pins (torch 2.11.0+cu128, python 3.11.9)",
     "pattern mining was not attempted, so precursor chains are unanswered"
@@ -413,6 +474,7 @@
       "python scripts/e5_sensitivity.py",
       "python scripts/e7_annex_scenarios.py",
       "python scripts/e7_annex_d_random_split.py",
+      "python scripts/e7_annex_e_cluster_naming.py",
       "python scripts/e7_results.py --force"
     ]
   }

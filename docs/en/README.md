@@ -43,7 +43,7 @@ flowchart TD
 
   E4 --> E7["E7 · results.json v3<br/>bilingual report"]:::final
   X --> E7
-  E7 -.-> AN["Annex A/B/C + D · exploratory, pre-test data only<br/>A: ranking stable 20/30/60 · B: storm not the carrier<br/>C: masking helps · D: random split proves drift"]:::cand
+  E7 -.-> AN["Annex A/B/C + D/E · exploratory, no refit<br/>A: ranking stable · B: storm not the carrier<br/>C: masking helps · D: random split proves drift<br/>E: the two cluster maps get named"]:::cand
   E7 --> FIN["Final: honest negatives<br/>· bigram strongest, GRU fails the +2.0 bar<br/>· clusters miss the labels - drift proven (annex D)<br/>· the protocol is the product: pre-registered, test once"]:::final
 
   classDef fail stroke:#e5484d,stroke-width:2px
@@ -116,6 +116,7 @@ python scripts/e5_cluster.py        # clustering + test lock
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py  # annex A/B/C (exploratory)
 python scripts/e7_annex_d_random_split.py  # annex D (memo 2026-12-14)
+python scripts/e7_annex_e_cluster_naming.py  # annex E (memo 2026-12-15)
 python scripts/e7_results.py        # assemble reports/results.json
 python -m pytest tests/ -q
 ```
@@ -139,7 +140,7 @@ Guided tour of the E1 evidence: `notebooks/e1_eda_tour.ipynb`.
 - One node contributes 43.7% of all alerts - alert traffic is not
   independent, and any claim must say so.
 - Silhouette is not comparable across feature spaces, and k selection did
-  not penalize empty clusters (7 of 15 are empty on test).
+  not penalize empty clusters (6 of 15 are empty on test).
 
 ## Team and credit
 

@@ -64,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     e5_lock = read_json(TABLES / "e5_test_lock.json")
     annex_path = TABLES / "e7_annex_summary.json"
     annex_d_path = TABLES / "e7_annex_d_summary.json"
+    annex_e_path = TABLES / "e_annex_e_summary.json"
     baselines = pd.read_csv(TABLES / "e4_baselines.csv")
     val = baselines[baselines.split == "validation"].set_index(["model", "subset"])["accuracy"]
     coverage = pd.read_csv(TABLES / "e5_coverage.csv")
@@ -94,6 +95,20 @@ def main(argv: list[str] | None = None) -> int:
                             "binary_nmi": d["d_fixed"]["d_test_binary_nmi"]},
             "official_reference": d["official_comparison"]["official_e5_gru_chronological_test"],
             "observations": d["interpretation"]["observations"],
+        }
+    if annex_e_path.exists():
+        e = read_json(annex_e_path)
+        annex["E_cluster_naming"] = {
+            "label": e["label"],
+            "kind": e["kind"],
+            "refit_or_recluster": e["refit_or_recluster"],
+            "official_test_split_reread": e["official_test_split_reread"],
+            "provenance": e["provenance"],
+            "memo": "docs/decisions/MEMO-2026-12-15-cluster-naming.md",
+            "official_names": {r["cluster"]: r["human_name"] for r in e["official"]},
+            "scenario_d_names": {r["cluster"]: r["human_name"] for r in e["scenario_d"]},
+            "aggregate_contrast": e["aggregate_contrast"],
+            "punchline": e["punchline"],
         }
 
     results = {
@@ -211,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         "limitations": [
             "68.45% of test events use templates absent from train",
             "one node contributes 43.7% of all alerts; one storm is 43.7% of alerts",
-            "clustering k was chosen by validation silhouette without a populated-cluster constraint; 7 of 15 clusters are empty on test",
+            f"clustering k was chosen by validation silhouette without a populated-cluster constraint; {int((coverage['windows'] == 0).sum())} of {len(coverage)} clusters are empty on test",
             "silhouette is not directly comparable across feature spaces",
             "the GRU run used a different environment than the pins (torch 2.11.0+cu128, python 3.11.9)",
             "pattern mining was not attempted, so precursor chains are unanswered",
@@ -229,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
                 "python scripts/e5_sensitivity.py",
                 "python scripts/e7_annex_scenarios.py",
                 "python scripts/e7_annex_d_random_split.py",
+                "python scripts/e7_annex_e_cluster_naming.py",
                 "python scripts/e7_results.py --force",
             ],
         },

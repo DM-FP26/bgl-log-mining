@@ -1,0 +1,16 @@
+exploratory,model_id,k,cluster,windows,alert_window_rate,unk_event_share,dominant_tag,dominant_tag_share,draft_name,human_name,rationale
+True,gru64_d_fixed,15,0,1000,0.066,0.0368,KERNRTSP,0.5455,Mixed Traffic,"Kernel Response, Mixed","KERNRTSP share 0.55, no majority; 6.6% alert windows"
+True,gru64_d_fixed,15,1,8672,0.0081,0.0001,KERNDTLB,0.9286,KERNDTLB Cluster,DTLB Error Background,KERNDTLB share 0.93; 0.01% UNK; only 0.8% alert windows - the silent storm
+True,gru64_d_fixed,15,2,1274,0.0071,0.0,APPSEV,1.0,APPSEV Cluster,App-Severity Events,APPSSEV share 1.00; 0.7% alert windows
+True,gru64_d_fixed,15,3,1738,0.0,0.0,,,Background Noise,Silent Background,"no alert tags; 0% alert windows; 1,738 windows"
+True,gru64_d_fixed,15,4,1193,0.036,0.0022,KERNMC,0.4419,Mixed Traffic,Machine-Check Haze,"KERNMC share 0.44, weak majority; 3.6% alert windows"
+True,gru64_d_fixed,15,5,592,0.0,0.0,,,Background Noise,Silent Background,no alert tags; 0% alert windows
+True,gru64_d_fixed,15,6,453,0.0132,0.0,APPUNAV,0.8333,APPUNAV Cluster,Service Unavailable,APPUNAV share 0.83; 1.3% alert windows
+True,gru64_d_fixed,15,7,855,0.9228,0.0001,KERNDTLB,1.0,KERNDTLB ALERT Cluster,DTLB Alert Storm,KERNDTLB share 1.00; 92.3% of windows are alert windows
+True,gru64_d_fixed,15,8,822,0.0097,0.0006,KERNTERM,0.75,KERNTERM Cluster,Kernel Terminations,KERNTERM share 0.75; 1.0% alert windows
+True,gru64_d_fixed,15,9,338,0.0059,0.0,KERNRTSP,0.5,Mixed Traffic,"Kernel Response, Quiet",KERNRTSP share 0.50; 0.6% alert windows
+True,gru64_d_fixed,15,10,311,0.9582,0.0,KERNSTOR,1.0,KERNSTOR ALERT Cluster,Storage Alert Cluster,KERNSTOR share 1.00; 95.8% alert windows
+True,gru64_d_fixed,15,11,1177,0.1742,0.002,APPSEV,0.4976,Mixed Traffic,App-Severity Mixed,"APPSSEV share 0.50, no majority; 17.4% alert windows"
+True,gru64_d_fixed,15,12,1358,0.1694,0.0001,KERNMNTF,0.5739,Mixed Traffic,Maintenance Notices,KERNMNTF share 0.57; 16.9% alert windows
+True,gru64_d_fixed,15,13,304,0.1842,0.0,KERNSTOR,0.9464,KERNSTOR Cluster,Storage Warnings,KERNSTOR share 0.95; 18.4% alert windows
+True,gru64_d_fixed,15,14,130,0.1923,0.0005,APPREAD,0.96,APPREAD Cluster,Read Errors,APPREAD share 0.96; 19.2% alert windows

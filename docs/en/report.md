@@ -66,7 +66,7 @@ Test, once:
 | tag NMI / ARI (n=2,100) | 0.0731 / 0.0181 |
 | shuffled-label sanity | NMI 0.0002 |
 | dominant cluster | 68.6% of test windows, 95.1% of test alerts, 97.7% UNK |
-| empty clusters on test | 7 of 15 |
+| empty clusters on test | 6 of 15 |
 
 Conclusion: the clusters are geometrically clean and not aligned with the
 labels. Tag NMI falls from 0.4826 (validation) to 0.0731 (test) - that is the
@@ -81,7 +81,7 @@ storm-start alerts). Reason and evidence: `docs/notes/en/e6-patterns.md`.
 
 - 68.45% of test events use templates absent from train.
 - One node contributes 43.7% of alerts.
-- k selection did not penalize empty clusters; 7 of 15 are empty on test.
+- k selection did not penalize empty clusters; 6 of 15 are empty on test.
 - Silhouette is not directly comparable across feature spaces.
 - The GRU run used a different environment than the pins (torch 2.11.0+cu128, py3.11.9).
 - Precursor chains stay unanswered because E6 was skipped.
@@ -175,6 +175,31 @@ D is a random pre-test split and not a deployment estimate, it does not
 override E5, and binary alignment stays weak (0.14) even without drift -
 tag structure survives, the alert/non-alert signal mostly does not.
 
+**E - post-hoc cluster naming** (interpretation layer: no refit, no
+re-clustering, official test split not re-read - it names the already-computed
+E5 profiles). Cluster ids are arbitrary per k-means run, so the official and
+D cluster numbers are unrelated; the two maps are listed separately, never
+row-paired. Full tables, mechanical drafts, and the LLM-assisted,
+human-audited provenance: `docs/decisions/MEMO-2026-12-15-cluster-naming.md`.
+
+| measure | official (chronological) | scenario D (shuffled) |
+|---|---:|---:|
+| empty clusters | 6 of 15 | 0 of 15 |
+| largest cluster share | 68.6% of windows | 42.9% of windows |
+| max cluster UNK share | 97.7% | 3.7% |
+| clusters above 60% alert windows | 0 | 2 (92.3% and 95.8%) |
+
+The official names tell the limitation story directly: one **Drift Blob**
+(97.7% unseen vocabulary), **Ghost Neighborhoods** (6 empty), and background
+genres (**Kernel Muttering**, **FPU Alignment Spam**, **Self-Healing
+Memory**, **Debugger Death**, **Node-Card Health Broadcast**, **Planned
+Maintenance**, **Power Miscellany**). The D map at the same k names the
+failure types the machine itself uses: **DTLB Error Background** and its
+screaming twin **DTLB Alert Storm** (92.3% alert windows), **Storage Alert
+Cluster** (95.8%), **Kernel Terminations**, **Service Unavailable**, **Read
+Errors**, **Maintenance Notices**. Same algorithm, same k - only the future
+moved.
+
 ## Reproduction
 
 ```bash
@@ -188,6 +213,7 @@ python scripts/e5_cluster.py
 python scripts/e5_sensitivity.py
 python scripts/e7_annex_scenarios.py
 python scripts/e7_annex_d_random_split.py
+python scripts/e7_annex_e_cluster_naming.py
 python scripts/e7_results.py --force
 python -m pytest tests/ -q
 ```

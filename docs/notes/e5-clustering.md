@@ -83,7 +83,7 @@ yang dilatih di Juni-September tidak mengenali rezim November-Januari.
 
 - Satu cluster menampung 16.107 window (68,6% test) dan **95,1% seluruh alert
   test**; 97,7% isinya UNK. Itu badai, bukan "jenis window".
-- 7 dari 15 cluster kosong di test. k=15 dipilih silhouette tanpa syarat
+- 6 dari 15 cluster kosong di test. k=15 dipilih silhouette tanpa syarat
   cluster terisi, jadi angka k efektif lebih kecil.
 - Cluster non-kosong lain: penghitung jinak (`iar`, `CE sym`, instruction cache),
   `APPSEV`/`KERNMC`, dan `ciod`/socket errors.
