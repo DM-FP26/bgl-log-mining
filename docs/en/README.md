@@ -85,6 +85,34 @@ not comparable across runs. Details:
 | Single source of numbers | [`reports/results.json`](../../reports/results.json) |
 | Decision log and pre-registration | [`docs/decisions/DECISION-LOG.md`](../decisions/DECISION-LOG.md) |
 
+## Run the app locally
+
+If you just cloned or pulled this repo and want to open the Streamlit dashboard:
+
+```bash
+# 1. clone the repo and enter it
+git clone https://github.com/DM-FP26/bgl-log-mining.git
+cd bgl-log-mining
+
+# 2. the app lives on the eda-driven branch (not main)
+git checkout eda-driven
+# already have an old clone? git fetch origin && git checkout eda-driven && git pull
+
+# 3. create a venv and install the app dependencies
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install streamlit plotly pandas
+
+# 4. run from the repo root
+streamlit run app/main.py
+```
+
+The browser opens at `http://localhost:8501`. Numbers and tables ship with the
+repo (`reports/results.json`, `reports/tables/`, `reports/figures/`), so you do
+not need to rerun pipeline E0-E7 or download the BGL dataset. `pip install -r
+requirements.txt` also works, but pulls in torch for the pipeline and is not
+needed just to open the app.
+
 ## Deliverables
 
 - [**`reports/results.json`**](../../reports/results.json): single source of

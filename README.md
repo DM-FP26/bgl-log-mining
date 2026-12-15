@@ -85,6 +85,34 @@ Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 | Sumber tunggal angka | [`reports/results.json`](reports/results.json) |
 | Log keputusan dan pra-registrasi | [`docs/decisions/DECISION-LOG.md`](docs/decisions/DECISION-LOG.md) |
 
+## Menjalankan aplikasi secara lokal
+
+Kalau kamu baru clone atau pull repo ini dan mau membuka dashboard Streamlit-nya:
+
+```bash
+# 1. clone repo lalu masuk ke foldernya
+git clone https://github.com/DM-FP26/bgl-log-mining.git
+cd bgl-log-mining
+
+# 2. aplikasi ada di branch eda-driven (bukan main)
+git checkout eda-driven
+# sudah punya clone lama? git fetch origin && git checkout eda-driven && git pull
+
+# 3. siapkan venv dan pasang dependensi aplikasi
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install streamlit plotly pandas
+
+# 4. jalankan dari root repo
+streamlit run app/main.py
+```
+
+Browser terbuka di `http://localhost:8501`. Angka dan tabel sudah ikut di repo
+(`reports/results.json`, `reports/tables/`, `reports/figures/`), jadi tidak
+perlu menjalankan pipeline E0-E7 atau mengunduh dataset BGL. `pip install -r
+requirements.txt` juga bisa, tapi ikut memasang torch untuk pipeline dan tidak
+perlu untuk sekadar membuka aplikasi.
+
 ## Keluaran
 
 - [**`reports/results.json`**](reports/results.json): sumber tunggal angka

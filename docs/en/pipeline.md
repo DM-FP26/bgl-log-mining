@@ -46,6 +46,10 @@ metrics: all numbers are read from `reports/results.json`,
 `data/processed/vocab.json`, falling back to `vocab_sample.json` and then the
 920 templates in `e1_templates.csv`.
 
+From a fresh clone: make sure you are on branch `eda-driven` (`git checkout
+eda-driven`) and install the app dependencies (`pip install streamlit plotly
+pandas`).
+
 ```bash
 source .venv/bin/activate
 streamlit run app/main.py

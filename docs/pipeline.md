@@ -47,6 +47,10 @@ menghitung ulang metrik: semua angka dibaca dari `reports/results.json`,
 `data/processed/vocab.json` dengan fallback ke `vocab_sample.json` lalu 920
 template di `e1_templates.csv`.
 
+Dari clone baru: pastikan berada di branch `eda-driven` (`git checkout
+eda-driven`) lalu pasang dependensi aplikasi (`pip install streamlit plotly
+pandas`).
+
 ```bash
 source .venv/bin/activate
 streamlit run app/main.py
