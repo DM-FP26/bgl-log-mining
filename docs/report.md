@@ -193,6 +193,48 @@ mekanis, dan provenance "dibantu LLM, diaudit manusia":
 | share UNK cluster tertinggi | 97,7% | 3,7% |
 | cluster dengan >60% jendela alert | 0 | 2 (92,3% dan 95,8%) |
 
+**Tabel E.1 — Peta resmi (embedding resmi, k=15)**
+sumber: `reports/tables/e_annex_official_cluster_names.csv`
+
+| Cluster | Windows | Alert Rate | UNK Share | Human Name | Rationale |
+|---:|---:|---:|---:|---|---|
+| 0 | 2,992 | 0.00% | 0.14% | **Kernel Muttering** | top templates are iar/dear register dumps and <EMPTY>; 0% alert windows |
+| 1 | 0 | — | — | **Ghost Neighborhood** | empty on test (0 windows) |
+| 2 | 0 | — | — | **Ghost Neighborhood** | empty on test (0 windows) |
+| 3 | 2,047 | 2.88% | 12.47% | **Correctable-Hardware Noise** | CE sym + DDR 'detected and corrected' templates; 2.9% alert windows |
+| 4 | 0 | — | — | **Ghost Neighborhood** | empty on test (0 windows) |
+| 5 | 0 | — | — | **Ghost Neighborhood** | empty on test (0 windows) |
+| 6 | 227 | 0.00% | 1.53% | **FPU Alignment Spam** | floating point alignment exceptions dominate; 0% alert windows |
+| 7 | 666 | 10.06% | 3.83% | **Debugger Death** | ciod pollControlDescriptors 'debugger died' + <EMPTY>; 10.1% alert windows |
+| 8 | 16,107 | 11.92% | 97.69% | **The Drift Blob** | 97.7% UNK events; rts 'kernel terminated' + future-vocabulary soup; 68.6% of test windows |
+| 9 | 0 | — | — | **Ghost Neighborhood** | empty on test (0 windows) |
+| 10 | 270 | 18.52% | 18.19% | **Node-Card Health Broadcast** | 'Node card status: no ALERTs are active' templates; 18.5% alert windows |
+| 11 | 0 | — | — | **Ghost Neighborhood** | empty on test (0 windows) |
+| 12 | 19 | 0.00% | 17.19% | **Planned Maintenance** | PrepareForService LinkCard shutdowns; 0% alerts; 19 windows |
+| 13 | 1,157 | 0.35% | 0.11% | **Self-Healing Memory** | instruction cache parity + DDR errors 'detected and corrected'; 0.35% alerts |
+| 14 | 2 | 0.00% | 5.00% | **Power Miscellany** | power module not accessible + Ido packet timeout; 2 windows |
+
+**Tabel E.2 — Peta skenario D (`gru64_d_fixed`, k=15)**
+sumber: `reports/tables/e_annex_scenarioD_cluster_names.csv`
+
+| Cluster | Windows | Alert Window Rate | Dominant Tag (share) | Human Name | Rationale |
+|---:|---:|---:|---|---|---|
+| 0 | 1,000 | 6.60% | KERNRTSP (0.55) | **Kernel Response, Mixed** | KERNRTSP share 0.55, no majority; 6.6% alert windows |
+| 1 | 8,672 | 0.81% | KERNDTLB (0.93) | **DTLB Error Background** | KERNDTLB share 0.93; 0.01% UNK; only 0.8% alert windows - the silent storm |
+| 2 | 1,274 | 0.71% | APPSEV (1.00) | **App-Severity Events** | APPSSEV share 1.00; 0.7% alert windows |
+| 3 | 1,738 | 0.00% | — | **Silent Background** | no alert tags; 0% alert windows; 1,738 windows |
+| 4 | 1,193 | 3.60% | KERNMC (0.44) | **Machine-Check Haze** | KERNMC share 0.44, weak majority; 3.6% alert windows |
+| 5 | 592 | 0.00% | — | **Silent Background** | no alert tags; 0% alert windows |
+| 6 | 453 | 1.32% | APPUNAV (0.83) | **Service Unavailable** | APPUNAV share 0.83; 1.3% alert windows |
+| 7 | 855 | 92.28% | KERNDTLB (1.00) | **DTLB Alert Storm** | KERNDTLB share 1.00; 92.3% of windows are alert windows |
+| 8 | 822 | 0.97% | KERNTERM (0.75) | **Kernel Terminations** | KERNTERM share 0.75; 1.0% alert windows |
+| 9 | 338 | 0.59% | KERNRTSP (0.50) | **Kernel Response, Quiet** | KERNRTSP share 0.50; 0.6% alert windows |
+| 10 | 311 | 95.82% | KERNSTOR (1.00) | **Storage Alert Cluster** | KERNSTOR share 1.00; 95.8% alert windows |
+| 11 | 1,177 | 17.42% | APPSEV (0.50) | **App-Severity Mixed** | APPSSEV share 0.50, no majority; 17.4% alert windows |
+| 12 | 1,358 | 16.94% | KERNMNTF (0.57) | **Maintenance Notices** | KERNMNTF share 0.57; 16.9% alert windows |
+| 13 | 304 | 18.42% | KERNSTOR (0.95) | **Storage Warnings** | KERNSTOR share 0.95; 18.4% alert windows |
+| 14 | 130 | 19.23% | APPREAD (0.96) | **Read Errors** | APPREAD share 0.96; 19.2% alert windows |
+
 Nama-nama peta resmi menceritakan batasannya langsung: satu **Drift Blob**
 (97,7% kosakata tak pernah dilihat), **Ghost Neighborhoods** (6 kosong), dan
 genre latar (**Kernel Muttering**, **FPU Alignment Spam**, **Self-Healing

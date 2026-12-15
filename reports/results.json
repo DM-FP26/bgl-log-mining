@@ -387,6 +387,10 @@
       "official_test_split_reread": false,
       "provenance": "draft names mechanical (hierarchy from the annex brief); human names LLM-assisted, human-audited before commit",
       "memo": "docs/decisions/MEMO-2026-12-15-cluster-naming.md",
+      "tables": [
+        "reports/tables/e_annex_official_cluster_names.csv",
+        "reports/tables/e_annex_scenarioD_cluster_names.csv"
+      ],
       "official_names": {
         "0": "Kernel Muttering",
         "1": "Ghost Neighborhood",
