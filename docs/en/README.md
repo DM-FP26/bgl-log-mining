@@ -50,6 +50,12 @@ configuration.
   to 0.21% and lifts GRU tag NMI from 0.0731 to 0.7521 at selected k=20
   (0.7322 at matched k=15). The representations were never broken, the future
   was.
+- **Two named cluster maps** (post-hoc, exploratory): official map k=15
+  (`The Drift Blob`, 6 `Ghost Neighborhood`) and Scenario D map k=15
+  (`DTLB Alert Storm` 92.3% alert windows, `Storage Alert Cluster` 95.8%).
+  Evidence: `reports/tables/e_annex_official_cluster_names.csv`,
+  `reports/tables/e_annex_scenarioD_cluster_names.csv`; details:
+  [`docs/en/cluster-names.md`](cluster-names.md).
 
 **Cluster naming note.** The names in Annex E are a post-hoc interpretation
 layer: mechanical draft names, then **LLM-assisted names, human-audited**
@@ -69,6 +75,21 @@ not comparable across runs. Details: [`docs/en/cluster-names.md`](cluster-names.
 | Cluster naming and provenance | [`docs/en/cluster-names.md`](cluster-names.md) |
 | Single source of numbers | [`reports/results.json`](../../reports/results.json) |
 | Decision log and pre-registration | [`docs/decisions/DECISION-LOG.md`](../decisions/DECISION-LOG.md) |
+
+## Deliverables
+
+- [**`reports/results.json`**](../../reports/results.json): single source of
+  numbers (schema v3, including the `exploratory_annex` block).
+- **Two named cluster maps** (CSV): `reports/tables/e_annex_official_cluster_names.csv`
+  and `reports/tables/e_annex_scenarioD_cluster_names.csv`, explained in
+  [`docs/en/cluster-names.md`](cluster-names.md). Post-hoc interpretation, not
+  ground truth.
+- **Exploratory scenario tables**: `reports/tables/e7_annex_*.csv` and
+  `reports/tables/e7_annex_d_*.csv`, carded in
+  [`docs/en/scenarios.md`](scenarios.md).
+- **Bilingual report**: [`docs/report.md`](../report.md) and
+  [`docs/en/report.md`](report.md).
+- **Per-stage evidence notes**: [`docs/notes/en/`](../notes/en/).
 
 Status: pipeline E0-E7, annexes, reports, and tests are done. **Not built yet:**
 website and unified notebook. Rerun instructions live in

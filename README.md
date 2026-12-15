@@ -50,6 +50,12 @@ yang dilaporkan.
   ke 0,21% dan menaikkan NMI tag GRU dari 0.0731 ke 0.7521 pada k=20
   (0.7322 pada k=15 yang sebanding). Representasinya tidak rusak, masa
   depannya yang rusak.
+- **Dua peta klaster bernama** (post-hoc, eksploratif): peta resmi k=15
+  (`The Drift Blob`, 6 `Ghost Neighborhood`) dan peta skenario D k=15
+  (`DTLB Alert Storm` 92,3% jendela alert, `Storage Alert Cluster` 95,8%).
+  Bukti: `reports/tables/e_annex_official_cluster_names.csv`,
+  `reports/tables/e_annex_scenarioD_cluster_names.csv`; detail:
+  [`docs/cluster-names.md`](docs/cluster-names.md).
 
 **Catatan penamaan klaster.** Nama-nama di Lampiran E adalah lapisan
 interpretasi post-hoc: draf nama mekanis, nama **dibantu LLM dan diaudit
@@ -69,6 +75,21 @@ sebanding antar run. Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 | Penamaan klaster dan provenansinya | [`docs/cluster-names.md`](docs/cluster-names.md) |
 | Sumber tunggal angka | [`reports/results.json`](reports/results.json) |
 | Log keputusan dan pra-registrasi | [`docs/decisions/DECISION-LOG.md`](docs/decisions/DECISION-LOG.md) |
+
+## Keluaran
+
+- [**`reports/results.json`**](reports/results.json): sumber tunggal angka
+  (skema v3, termasuk blok `exploratory_annex`).
+- **Dua peta klaster bernama** (CSV): `reports/tables/e_annex_official_cluster_names.csv`
+  dan `reports/tables/e_annex_scenarioD_cluster_names.csv`, dijelaskan di
+  [`docs/cluster-names.md`](docs/cluster-names.md). Ini interpretasi post-hoc,
+  bukan ground truth.
+- **Tabel skenario eksploratif**: `reports/tables/e7_annex_*.csv` dan
+  `reports/tables/e7_annex_d_*.csv`, dikartukan di
+  [`docs/scenarios.md`](docs/scenarios.md).
+- **Laporan dwibahasa**: [`docs/report.md`](docs/report.md) dan
+  [`docs/en/report.md`](docs/en/report.md).
+- **Catatan bukti per tahap**: [`docs/notes/`](docs/notes/).
 
 Status: pipeline E0-E7, lampiran, laporan, dan tes selesai. **Belum dibangun:**
 situs web dan notebook terpadu. Panduan menjalankan ulang ada di
