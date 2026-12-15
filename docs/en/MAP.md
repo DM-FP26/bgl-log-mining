@@ -18,7 +18,7 @@ Indonesian version: [`docs/MAP.md`](../MAP.md).
 
 | Who you are | Read in order |
 |---|---|
-| Presenter (5 minutes) | [`docs/en/README.md`](README.md) → diagram → [`docs/en/report.md`](report.md) Question and short answer |
+| Presenter (5 minutes) | [`docs/en/README.md`](README.md) → diagram → Streamlit app ([`app/main.py`](../../app/main.py)) / [`docs/en/report.md`](report.md) Question and short answer |
 | Grader | [`docs/en/report.md`](report.md) → [`docs/en/scenarios.md`](scenarios.md) cards E5, D, E → [`docs/en/cluster-names.md`](cluster-names.md) |
 | Auditor | [`DECISION-LOG.md`](../decisions/DECISION-LOG.md) → memos → stage [`docs/notes/en/`](../notes/en/) → `reports/results.json` |
 | Rerun from scratch | [`docs/en/pipeline.md`](pipeline.md) → per-stage commands → `pytest tests/ -q` |
@@ -33,6 +33,7 @@ Indonesian version: [`docs/MAP.md`](../MAP.md).
 | Two named cluster maps + provenance | [`docs/en/cluster-names.md`](cluster-names.md) |
 | Evidence cards: official E5 + core D/E + supporting A/B/C | [`docs/en/scenarios.md`](scenarios.md) |
 | Pipeline E0-E7 from entry point | [`docs/en/pipeline.md`](pipeline.md) |
+| Streamlit presentation dashboard (4 tabs, links to GitHub source) | [`app/main.py`](../../app/main.py) + guide in [`docs/en/pipeline.md`](pipeline.md#presentation-app-streamlit) |
 | This docs map | `docs/en/MAP.md` |
 | Per-stage evidence notes | [`docs/notes/en/`](../notes/en/) |
 | Frozen decisions + memos | [`docs/decisions/`](../decisions/) |
@@ -68,6 +69,6 @@ E → [`MEMO-2026-12-15`](../decisions/MEMO-2026-12-15-cluster-naming.md).
 
 ## Status
 
-Done: E0-E7, annexes A-E, bilingual report, tests (`pytest tests/ -q`).
-Not built yet: website and unified notebook (only the E1 tour exists at
-`notebooks/e1_eda_tour.ipynb`).
+Done: E0-E7, annexes A-E, bilingual report, tests (`pytest tests/ -q`),
+Streamlit presentation app (`app/`). Not built yet: unified notebook (only the
+E1 tour exists at `notebooks/e1_eda_tour.ipynb`).

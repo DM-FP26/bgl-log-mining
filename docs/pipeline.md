@@ -39,6 +39,30 @@ pengecekan A/B/C pendukung. Tidak ada lampiran yang mengubah konfigurasi.
 | B / S2 | pendukung: ablation node badai | `scripts/e7_annex_scenarios.py` | `e7_annex_b_nodes.csv`, `e7_annex_summary.json`, key `exploratory_annex.B_node_stratification` | [`scenarios.md`](scenarios.md) |
 | C / S1 | pendukung: masks off | `scripts/e7_annex_scenarios.py` | `e7_annex_c_masks.csv`, `e7_annex_summary.json`, key `exploratory_annex.C_masks_off` | [`scenarios.md`](scenarios.md) |
 
+## Aplikasi presentasi (Streamlit)
+
+Dashboard baca-saja di `app/` untuk presentasi dan tanya-jawab. Tidak
+menghitung ulang metrik: semua angka dibaca dari `reports/results.json`,
+`reports/tables/`, dan `reports/figures/`; kosakata dibaca dari
+`data/processed/vocab.json` dengan fallback ke `vocab_sample.json` lalu 920
+template di `e1_templates.csv`.
+
+```bash
+source .venv/bin/activate
+streamlit run app/main.py
+```
+
+| Tab | Isi |
+|---|---|
+| Overview | Kartu vonis, statistik kunci test resmi, ringkasan E4 |
+| Clusters | Perbandingan berdampingan peta klaster resmi vs skenario D (`e_annex_*_cluster_names.csv`) |
+| Live Parser | Sandbox baris log: `parse_line` → masking/template → ID kosakata atau UNK |
+| Checks | Sub-tab Drift Proof, Robustness, Models, Charts, Rules |
+
+Istilah penting yang digarisbawahi menaut langsung ke file dan rentang baris di
+GitHub (`app/code_refs.py`); basis repo/branch diambil dari remote `origin` dan
+HEAD, bisa dioverride lewat `GITHUB_REPO_URL` dan `GITHUB_BRANCH`.
+
 ## Urutan menjalankan ulang
 
 ```bash

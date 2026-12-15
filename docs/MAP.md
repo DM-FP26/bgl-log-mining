@@ -18,7 +18,7 @@ Versi English: [`docs/en/MAP.md`](en/MAP.md).
 
 | Kamu siapa | Urutan baca |
 |---|---|
-| Presenter (5 menit) | [`README.md`](../README.md) → diagram → [`docs/report.md`](report.md) bagian Pertanyaan dan jawaban singkat |
+| Presenter (5 menit) | [`README.md`](../README.md) → diagram → aplikasi Streamlit ([`app/main.py`](../app/main.py)) / [`docs/report.md`](report.md) bagian Pertanyaan dan jawaban singkat |
 | Penilai / dosen | [`docs/report.md`](report.md) → [`docs/scenarios.md`](scenarios.md) kartu E5, D, E → [`docs/cluster-names.md`](cluster-names.md) |
 | Auditor | [`DECISION-LOG.md`](decisions/DECISION-LOG.md) → memo → [`docs/notes/`](notes/) per tahap → `reports/results.json` |
 | Yang mau menjalankan ulang | [`docs/pipeline.md`](pipeline.md) → perintah per tahap → `pytest tests/ -q` |
@@ -33,6 +33,7 @@ Versi English: [`docs/en/MAP.md`](en/MAP.md).
 | Dua peta klaster bernama + provenansi | [`docs/cluster-names.md`](cluster-names.md) |
 | Kartu bukti E5 resmi + skenario D/E (inti) + A/B/C (pendukung) | [`docs/scenarios.md`](scenarios.md) |
 | Pipeline E0-E7 dari titik masuk | [`docs/pipeline.md`](pipeline.md) |
+| Dashboard presentasi Streamlit (4 tab, tautan ke sumber GitHub) | [`app/main.py`](../app/main.py) + panduan di [`docs/pipeline.md`](pipeline.md#aplikasi-presentasi-streamlit) |
 | Peta dokumen ini | `docs/MAP.md` |
 | Catatan bukti per tahap | [`docs/notes/`](notes/) (mirror: [`docs/notes/en/`](notes/en/)) |
 | Keputusan beku + memo | [`docs/decisions/`](decisions/) |
@@ -68,6 +69,6 @@ E → [`MEMO-2026-12-15`](decisions/MEMO-2026-12-15-cluster-naming.md).
 
 ## Status
 
-Selesai: E0-E7, lampiran A-E, laporan dwibahasa, tes (`pytest tests/ -q`).
-Belum dibangun: situs web dan notebook terpadu (hanya ada tur E1 di
-`notebooks/e1_eda_tour.ipynb`).
+Selesai: E0-E7, lampiran A-E, laporan dwibahasa, tes (`pytest tests/ -q`),
+aplikasi presentasi Streamlit (`app/`). Belum dibangun: notebook terpadu
+(hanya ada tur E1 di `notebooks/e1_eda_tour.ipynb`).

@@ -81,6 +81,7 @@ Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 | Pipeline dari titik masuk: E0-E7, perintah, artefak | [`docs/pipeline.md`](docs/pipeline.md) |
 | Dua peta klaster dan provenansi penamaan | [`docs/cluster-names.md`](docs/cluster-names.md) |
 | Bukti tiap skenario eksploratif (S1-S4, Lampiran A-E) | [`docs/scenarios.md`](docs/scenarios.md) |
+| Dashboard presentasi Streamlit (4 tab) | [`app/main.py`](app/main.py) + panduan di [`docs/pipeline.md`](docs/pipeline.md#aplikasi-presentasi-streamlit) |
 | Sumber tunggal angka | [`reports/results.json`](reports/results.json) |
 | Log keputusan dan pra-registrasi | [`docs/decisions/DECISION-LOG.md`](docs/decisions/DECISION-LOG.md) |
 
@@ -99,6 +100,10 @@ Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 - **Laporan dwibahasa**: [`docs/report.md`](docs/report.md) dan
   [`docs/en/report.md`](docs/en/report.md).
 - **Catatan bukti per tahap**: [`docs/notes/`](docs/notes/).
+- **Aplikasi presentasi Streamlit**: [`app/`](app/) membaca `reports/results.json`
+  beserta tabel dan figur; empat tab (Overview, Clusters, Live Parser, Checks),
+  istilah penting tertaut ke baris sumber di GitHub. Cara menjalankan ada di
+  [`docs/pipeline.md`](docs/pipeline.md#aplikasi-presentasi-streamlit).
 
 ## Batasan
 
@@ -112,9 +117,10 @@ Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 - Pattern mining dilewati sebelum test disentuh (gerbang viabilitas E1);
   pertanyaan rantai preskursor tidak dijawab.
 
-Status: pipeline E0-E7, lampiran, laporan, dan tes selesai. **Belum dibangun:**
-situs web dan notebook terpadu. Panduan menjalankan ulang ada di
-[`docs/pipeline.md`](docs/pipeline.md).
+Status: pipeline E0-E7, lampiran, laporan, tes, dan aplikasi presentasi
+Streamlit ([`app/`](app/)) selesai. **Belum dibangun:** notebook terpadu (baru
+ada tur E1 di [`notebooks/e1_eda_tour.ipynb`](notebooks/e1_eda_tour.ipynb)).
+Panduan menjalankan ulang dan aplikasi ada di [`docs/pipeline.md`](docs/pipeline.md).
 
 ## Tim dan kredit
 

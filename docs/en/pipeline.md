@@ -38,6 +38,30 @@ supporting checks. No annex changed the reported configuration.
 | B / S2 | supporting: storm node ablation | `scripts/e7_annex_scenarios.py` | `e7_annex_b_nodes.csv`, `e7_annex_summary.json`, key `exploratory_annex.B_node_stratification` | [`scenarios.md`](scenarios.md) |
 | C / S1 | supporting: masks off | `scripts/e7_annex_scenarios.py` | `e7_annex_c_masks.csv`, `e7_annex_summary.json`, key `exploratory_annex.C_masks_off` | [`scenarios.md`](scenarios.md) |
 
+## Presentation app (Streamlit)
+
+Read-only dashboard in `app/` for presenting and Q&A. It does not recompute
+metrics: all numbers are read from `reports/results.json`,
+`reports/tables/`, and `reports/figures/`; vocabulary is read from
+`data/processed/vocab.json`, falling back to `vocab_sample.json` and then the
+920 templates in `e1_templates.csv`.
+
+```bash
+source .venv/bin/activate
+streamlit run app/main.py
+```
+
+| Tab | Contents |
+|---|---|
+| Overview | Verdict card, official test key stats, E4 summary |
+| Clusters | Side-by-side official vs Scenario D cluster maps (`e_annex_*_cluster_names.csv`) |
+| Live Parser | Log-line sandbox: `parse_line` → masking/template → vocab ID or UNK |
+| Checks | Sub-tabs: Drift Proof, Robustness, Models, Charts, Rules |
+
+Underlined key terms link directly to exact files and line ranges on GitHub
+(`app/code_refs.py`); the repo/branch base comes from remote `origin` and HEAD,
+overridable with `GITHUB_REPO_URL` and `GITHUB_BRANCH`.
+
 ## Reproduction order
 
 ```bash

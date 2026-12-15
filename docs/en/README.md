@@ -81,6 +81,7 @@ not comparable across runs. Details:
 | Pipeline from entry point: E0-E7, commands, artifacts | [`docs/en/pipeline.md`](pipeline.md) |
 | The two cluster maps and naming provenance | [`docs/en/cluster-names.md`](cluster-names.md) |
 | Evidence for each exploratory scenario (S1-S4, Annex A-E) | [`docs/en/scenarios.md`](scenarios.md) |
+| Streamlit presentation dashboard (4 tabs) | [`app/main.py`](../../app/main.py) + guide in [`docs/en/pipeline.md`](pipeline.md#presentation-app-streamlit) |
 | Single source of numbers | [`reports/results.json`](../../reports/results.json) |
 | Decision log and pre-registration | [`docs/decisions/DECISION-LOG.md`](../decisions/DECISION-LOG.md) |
 
@@ -99,6 +100,11 @@ not comparable across runs. Details:
 - **Bilingual report**: [`docs/report.md`](../report.md) and
   [`docs/en/report.md`](report.md).
 - **Per-stage evidence notes**: [`docs/notes/en/`](../notes/en/).
+- **Streamlit presentation app**: [`app/`](../../app/) reads
+  `reports/results.json` plus tables and figures; four tabs (Overview,
+  Clusters, Live Parser, Checks), with key terms linked to source lines on
+  GitHub. How to run it is in
+  [`docs/en/pipeline.md`](pipeline.md#presentation-app-streamlit).
 
 ## Limitations
 
@@ -112,9 +118,11 @@ not comparable across runs. Details:
 - Pattern mining was skipped before test was touched (E1 viability gate);
   precursor-chain questions stay unanswered.
 
-Status: pipeline E0-E7, annexes, reports, and tests are done. **Not built yet:**
-website and unified notebook. Rerun instructions live in
-[`docs/en/pipeline.md`](pipeline.md).
+Status: pipeline E0-E7, annexes, reports, tests, and the Streamlit
+presentation app ([`app/`](../../app/)) are done. **Not built yet:** unified
+notebook (only the E1 tour exists at
+[`notebooks/e1_eda_tour.ipynb`](../../notebooks/e1_eda_tour.ipynb)). Rerun and
+app instructions live in [`docs/en/pipeline.md`](pipeline.md).
 
 ## Team and credit
 
