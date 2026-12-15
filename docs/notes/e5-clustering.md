@@ -87,7 +87,11 @@ yang dilatih di Juni-September tidak mengenali rezim November-Januari.
   cluster terisi, jadi angka k efektif lebih kecil.
 - Cluster non-kosong lain: penghitung jinak (`iar`, `CE sym`, instruction cache),
   `APPSEV`/`KERNMC`, dan `ciod`/socket errors.
-- Nama cluster tidak diberikan. Profil ada lebih dulu; penamaan tidak wajib.
+- Penamaan cluster dilakukan belakangan sebagai lapisan interpretasi
+  post-hoc di Lampiran E (draf mekanis, nama dibantu LLM, diaudit manusia;
+  tanpa refit, tanpa re-clustering, test resmi tidak dibaca ulang). Nama
+  tersebut bukan ground truth dan tidak dipakai evaluasi; lihat
+  [`docs/cluster-names.md`](../cluster-names.md). Profil ada lebih dulu.
 
 ## Batasan yang harus ditulis di laporan
 

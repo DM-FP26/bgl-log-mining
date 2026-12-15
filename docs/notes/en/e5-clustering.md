@@ -86,7 +86,11 @@ June-September do not recognize the November-January regime.
   populated-cluster constraint, so the effective k is smaller.
 - Other populated clusters: benign counters (`iar`, `CE sym`, instruction
   cache), `APPSEV`/`KERNMC`, and `ciod`/socket errors.
-- No cluster names were assigned. Profiles exist first; naming is optional.
+- Cluster naming was added later as a post-hoc interpretation layer in
+  Annex E (mechanical draft, LLM-assisted names, human-audited; no refit, no
+  re-clustering, official test not re-read). Those names are not ground truth
+  and are not used for evaluation; see
+  [`docs/en/cluster-names.md`](../../en/cluster-names.md). Profiles exist first.
 
 ## Limitations to state in the report
 

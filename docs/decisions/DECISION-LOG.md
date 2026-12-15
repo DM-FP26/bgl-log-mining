@@ -70,4 +70,22 @@ an appendix, not evidence for E2-E5 decisions.
 
 ## Amendments
 
-Dated memos only. None yet.
+Dated memos only. Locked rows above are never edited.
+
+- **2026-12-14 - Scenario D: random-split diagnostic (exploratory).** Splits
+  only the 134,776 official train+validation windows randomly 70/15/15;
+  official test not read. Evidence summary:
+  `reports/tables/e7_annex_d_summary.json`, `e7_annex_d_*.csv`,
+  `reports/results.json` → `exploratory_annex.D_random_split`. Memo:
+  `docs/decisions/MEMO-2026-12-14-scenario-d-random-split-diagnostic.md`.
+  Card: `docs/scenarios.md`. Does not override E5 or change reported config.
+- **2026-12-15 - Annex E: post-hoc cluster naming (exploratory).**
+  Interpretation layer over already-computed E5 and Scenario D profiles; no
+  refit, no re-clustering, official test not re-read, no new metric. Names
+  are LLM-assisted and human-audited, not ground-truth labels, and are never
+  used for training/selection/evaluation. Evidence:
+  `reports/tables/e_annex_official_cluster_names.csv`,
+  `e_annex_scenarioD_cluster_names.csv`, `e_annex_e_summary.json`,
+  `reports/results.json` → `exploratory_annex.E_cluster_naming`. Memo:
+  `docs/decisions/MEMO-2026-12-15-cluster-naming.md`. Doc:
+  `docs/cluster-names.md`.

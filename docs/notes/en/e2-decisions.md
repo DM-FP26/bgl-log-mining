@@ -26,6 +26,9 @@ Full decision file: `docs/decisions/DECISION-LOG.md` (15 rows).
 - E6 skipped: documented in the E6 note as an E2 decision, not a result.
 - Test is touched once, after E3 to E6 are frozen. No choice changes after that.
 - Scenarios A/B/C run after the pipeline is done and are labelled exploratory.
+- Scenario D (random split, memo 2026-12-14) and Annex E (post-hoc cluster
+  naming, memo 2026-12-15) were added through dated memos; see
+  [`docs/en/scenarios.md`](../../en/scenarios.md) and [`docs/en/cluster-names.md`](../../en/cluster-names.md).
 
 ## Risks the report must name
 

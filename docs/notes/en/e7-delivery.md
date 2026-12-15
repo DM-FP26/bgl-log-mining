@@ -1,35 +1,48 @@
-# E7 - Delivery and scenario annex
+# E7 - Delivery, results, and scenario annexes
 
-Status: **done**, including the A/B/C scenario annex.
-Date: 2026-12-14
+Status: **done**, including annexes A/B/C/D/E.
+Date: 2026-12-15
 Branch: `eda-driven`
+
+## Goal
+
+Consolidate every stage number into `reports/results.json` (schema v3) as the
+single source, produce the bilingual report, and run exploratory annexes
+without changing frozen decisions.
 
 ## What was done
 
-- `reports/results.json` (schema v3) assembled by `scripts/e7_results.py`
-  from stage tables; every number in the report and notes comes from it.
-- Bilingual report: `docs/report.md` (id) and `docs/en/report.md` (en).
-- Schema tests guard the discipline: negatives recorded as negative, test
-  read exactly once, annex labelled exploratory.
-- E2 annex: the three pre-registered scenarios run after the freeze.
+- `reports/results.json` (schema v3) is assembled by `scripts/e7_results.py`
+  from stage tables; every report number comes from it.
+- Bilingual report: [`docs/report.md`](../../report.md) (id) and
+  [`docs/en/report.md`](../../en/report.md) (en).
+- Scenario evidence cards: [`docs/scenarios.md`](../../scenarios.md) and
+  [`docs/en/scenarios.md`](../../en/scenarios.md).
+- Cluster naming: [`docs/cluster-names.md`](../../cluster-names.md) and
+  [`docs/en/cluster-names.md`](../../en/cluster-names.md).
+- E2 annexes (A/B/C) and memos D/E ran after the freeze; official test was
+  not re-read by D/E.
 
-## Annex results (exploratory, validation only, test not read)
+## Annex results (exploratory)
 
-| scenario | question | result |
-|---|---|---|
-| A windows 20/30/60 | does the baseline ranking change | no; bigram > repeat-last > majority at every size; the 30 row reproduces the locked numbers exactly |
-| B storm node | is clustering carried by one storm | not on validation: the storm node dominates zero validation windows (its alerts are all in train); removing it from the fit slightly raises NMI |
-| C masks off | does masking help or hide signal | helps: exact messages explode vocab 921 → 65,319, validation UNK 19.44% → 70.55%, bigram 0.8877 → 0.8359, binary NMI 0.0845 → 0.0000 |
+| ID | question | result | evidence |
+|---|---|---|---|
+| A / S3 | does window size 20/30/60 change ranking? | no; bigram 0.8877 at all sizes, size-30 row reproduces locked numbers | `e7_annex_a_windows.csv`, `e7_annex_summary.json` |
+| B / S2 | is clustering carried by the storm node? | not on validation; storm dominates 0 validation windows; drop/cap raises NMI slightly | `e7_annex_b_nodes.csv`, `e7_annex_summary.json` |
+| C / S1 | does masking help? | yes; vocab 921 → 65,319, validation UNK 19.44% → 70.55%, bigram 0.8877 → 0.8359, binary NMI 0.0845 → 0.0000 | `e7_annex_c_masks.csv`, `e7_annex_summary.json` |
+| D / S4 | is drift the cause of the negative? | demonstrated; D_test UNK 0.21% vs 68.45%, GRU tag NMI 0.7521 (k=20) / 0.7322 (k=15) vs 0.0731 | `e7_annex_d_summary.json`, `e7_annex_d_*.csv`, memo 2026-12-14 |
+| E | post-hoc cluster names | interpretation layer; LLM-assisted names, human-audited; no refit; official vs D maps separate | `e_annex_*.csv`, `e_annex_e_summary.json`, memo 2026-12-15 |
 
-The annex changed no reported configuration, per the E2 lock. Storm
-dominance on test stays a declared limitation, not a proven cause; proving
-it would require reading test again, and that did not happen.
+Annexes did not change the reported configuration, per the E2 lock. Storm
+dominance on test stays a declared limitation, not a proven cause.
 
 ## Evidence
 
-- `reports/tables/e7_annex_a_windows.csv`, `e7_annex_b_nodes.csv`,
-  `e7_annex_c_masks.csv`, `e7_annex_summary.json`
-- `reports/results.json` → `exploratory_annex`
+- `reports/results.json` → all stage keys + `exploratory_annex`
+- `reports/tables/e7_annex_summary.json`, `e7_annex_d_summary.json`,
+  `e7_annex_a_windows.csv`, `e7_annex_b_nodes.csv`, `e7_annex_c_masks.csv`,
+  `e7_annex_d_*.csv`, `e_annex_*.csv`, `e_annex_e_summary.json`
 - `reports/tables/e5_test_lock.json` (test once, unchanged)
-- `scripts/e7_annex_scenarios.py` (the rescan asserts equality with the
-  locked `windows_X` before any scenario runs)
+- `scripts/e7_annex_scenarios.py`, `scripts/e7_annex_d_random_split.py`,
+  `scripts/e7_annex_e_cluster_naming.py`, `scripts/e7_results.py`
+- [`docs/en/scenarios.md`](../../en/scenarios.md), [`docs/en/cluster-names.md`](../../en/cluster-names.md)

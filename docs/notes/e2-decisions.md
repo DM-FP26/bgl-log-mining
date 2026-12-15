@@ -26,6 +26,9 @@ Berkas keputusan lengkap: `docs/decisions/DECISION-LOG.md` (15 baris).
 - E6 dilewati: dicatat di catatan E6 sebagai keputusan E2, bukan hasil.
 - Test disentuh sekali, setelah E3 sampai E6 dibekukan. Tidak ada pilihan diubah setelah itu.
 - Skenario A/B/C dijalankan setelah pipeline selesai dan dilabeli eksploratif.
+- Skenario D (split acak, memo 2026-12-14) dan Lampiran E (penamaan klaster
+  post-hoc, memo 2026-12-15) ditambahkan lewat jalur memo bertanggal; lihat
+  [`docs/scenarios.md`](../scenarios.md) dan [`docs/cluster-names.md`](../cluster-names.md).
 
 ## Risiko yang harus disebut di laporan
 
