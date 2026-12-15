@@ -9,3 +9,5 @@ pytest==9.2.0
 # torch is installed separately: pick the build matching your CUDA
 # (pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu124)
 torch==2.15.0
+streamlit>=1.40.0
+plotly>=5.24.0
