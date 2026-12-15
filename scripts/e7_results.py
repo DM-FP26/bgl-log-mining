@@ -105,6 +105,10 @@ def main(argv: list[str] | None = None) -> int:
             "official_test_split_reread": e["official_test_split_reread"],
             "provenance": e["provenance"],
             "memo": "docs/decisions/MEMO-2026-12-15-cluster-naming.md",
+            "tables": [
+                "reports/tables/e_annex_official_cluster_names.csv",
+                "reports/tables/e_annex_scenarioD_cluster_names.csv",
+            ],
             "official_names": {r["cluster"]: r["human_name"] for r in e["official"]},
             "scenario_d_names": {r["cluster"]: r["human_name"] for r in e["scenario_d"]},
             "aggregate_contrast": e["aggregate_contrast"],

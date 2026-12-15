@@ -45,6 +45,7 @@ flowchart TD
   X --> E7
   E7 -.-> AN["Annex A/B/C + D/E · exploratory, no refit<br/>A: ranking stable · B: storm not the carrier<br/>C: masking helps · D: random split proves drift<br/>E: the two cluster maps get named"]:::cand
   E7 --> FIN["Final: honest negatives<br/>· bigram strongest, GRU fails the +2.0 bar<br/>· clusters miss the labels - drift proven (annex D)<br/>· the protocol is the product: pre-registered, test once"]:::final
+  AN -.-> NAM["Interpretation output: two named cluster maps<br/>Drift Blob (97.7% UNK) vs DTLB Alert Storm (92.3%)<br/>e_annex_official_cluster_names.csv · e_annex_scenarioD_cluster_names.csv"]:::final
 
   classDef fail stroke:#e5484d,stroke-width:2px
   classDef win stroke:#30a46c,stroke-width:2px
@@ -68,6 +69,49 @@ configuration.
   events use templates train never saw. The random-split control (annex D,
   memo 2026-12-14) proves it: on pre-test data UNK drops to 0.21% and tag
   NMI jumps to 0.73 - the representations were never broken, the future was
+
+## Cluster Names (final interpretation output)
+
+Two human-labeled cluster maps (annex E, exploratory, no refit):
+
+**Official map (official embeddings, k=15)** - `reports/tables/e_annex_official_cluster_names.csv`
+
+| Cluster | Windows | Alert Rate | UNK Share | Human Name |
+|---:|---:|---:|---:|---|
+| 0 | 2,992 | 0.00% | 0.14% | **Kernel Muttering** |
+| 1, 2, 4, 5, 9, 11 | 0 | — | — | **Ghost Neighborhood** (empty on test) |
+| 3 | 2,047 | 2.88% | 12.47% | **Correctable-Hardware Noise** |
+| 6 | 227 | 0.00% | 1.53% | **FPU Alignment Spam** |
+| 7 | 666 | 10.06% | 3.83% | **Debugger Death** |
+| 8 | 16,107 | 11.92% | **97.69%** | **The Drift Blob** (68.6% of test windows) |
+| 10 | 270 | 18.52% | 18.19% | **Node-Card Health Broadcast** |
+| 12 | 19 | 0.00% | 17.19% | **Planned Maintenance** |
+| 13 | 1,157 | 0.35% | 0.11% | **Self-Healing Memory** |
+| 14 | 2 | 0.00% | 5.00% | **Power Miscellany** |
+
+**Scenario-D map (`gru64_d_fixed`, k=15)** - `reports/tables/e_annex_scenarioD_cluster_names.csv`
+
+| Cluster | Windows | Alert Window Rate | Dominant Tag (share) | Human Name |
+|---:|---:|---:|---|---|
+| 0 | 1,000 | 6.60% | KERNRTSP (0.55) | **Kernel Response, Mixed** |
+| 1 | 8,672 | 0.81% | KERNDTLB (0.93) | **DTLB Error Background** |
+| 2 | 1,274 | 0.71% | APPSEV (1.00) | **App-Severity Events** |
+| 3 | 1,738 | 0.00% | — | **Silent Background** |
+| 4 | 1,193 | 3.60% | KERNMC (0.44) | **Machine-Check Haze** |
+| 5 | 592 | 0.00% | — | **Silent Background** |
+| 6 | 453 | 1.32% | APPUNAV (0.83) | **Service Unavailable** |
+| 7 | 855 | **92.28%** | KERNDTLB (1.00) | **DTLB Alert Storm** |
+| 8 | 822 | 0.97% | KERNTERM (0.75) | **Kernel Terminations** |
+| 9 | 338 | 0.59% | KERNRTSP (0.50) | **Kernel Response, Quiet** |
+| 10 | 311 | **95.82%** | KERNSTOR (1.00) | **Storage Alert Cluster** |
+| 11 | 1,177 | 17.42% | APPSEV (0.50) | **App-Severity Mixed** |
+| 12 | 1,358 | 16.94% | KERNMNTF (0.57) | **Maintenance Notices** |
+| 13 | 304 | 18.42% | KERNSTOR (0.95) | **Storage Warnings** |
+| 14 | 130 | 19.23% | APPREAD (0.96) | **Read Errors** |
+
+Full tables (with per-cluster rationale) are in the report, annex E:
+`docs/en/report.md` · [Bahasa](../report.md). Naming provenance
+(LLM-assisted, human-audited): `docs/decisions/MEMO-2026-12-15-cluster-naming.md`.
 
 ## What was tested
 
