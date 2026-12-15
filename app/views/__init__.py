@@ -1,1 +1,1 @@
-"""Modular view renderers for the Streamlit presentation app."""
+"""View modules for the Streamlit presentation app."""

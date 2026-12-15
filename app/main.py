@@ -1,75 +1,56 @@
-"""Streamlit entry point for the BGL Log Mining EDA-Driven Showcase.
+"""Streamlit entry point for the BGL Log Clustering presentation app.
 
 Run from repository root:
-    streamlit run app/main.py
+    uv run streamlit run app/main.py
 """
 
 from __future__ import annotations
 
-import streamlit as st
+import sys
+from pathlib import Path
 
-from app.data_loader import load_results
-from app.views.clusters import render_clusters
-from app.views.defense import render_defense
-from app.views.sandbox import render_sandbox
-from app.views.verdict import render_verdict
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import streamlit as st  # noqa: E402
+
+from app.data_loader import load_results  # noqa: E402
+from app.ui import NAV_ITEMS, inject_notion_styles, render_page_header  # noqa: E402
+from app.views.clusters import render_clusters  # noqa: E402
+from app.views.defense import render_defense  # noqa: E402
+from app.views.sandbox import render_sandbox  # noqa: E402
+from app.views.verdict import render_verdict  # noqa: E402
 
 st.set_page_config(
-    page_title="BGL Log Mining — EDA-Driven Audit & Demo",
-    page_icon="📊",
+    page_title="Clustering Supercomputer Logs",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
+
+VALID_SLUGS = {slug for slug, _ in NAV_ITEMS}
 
 
 def main() -> None:
+    inject_notion_styles()
     results = load_results()
-    ds = results["dataset"]
-    prep = results["preprocessing"]
 
-    with st.sidebar:
-        st.title("BGL Log Mining")
-        st.caption("EDA-Driven Rebuild · Group 1")
-        st.markdown(
-            f"- **Single Source:** `reports/results.json` (v{results['schema_version']})\n"
-            f"- **Dataset:** `{ds['lines']:,}` lines · `{ds['alerts']:,}` alerts (`{ds['alert_tags']}` tags)\n"
-            f"- **Windows:** `{prep['windows']:,}` (`size={prep['window_size']}`, `step={prep['window_step']}`)\n"
-            f"- **Train Vocab:** `{prep['vocab_size']}` IDs (`920` templates + `<UNK>`)\n"
-            f"- **Random Seed:** `{results['environment']['seed']}`\n"
-            f"- **Test Lock:** `{results['test_usage']['locked_at']}` (`{results['test_usage']['times_evaluated']}x`)"
-        )
-        st.divider()
-        st.markdown("**2-Minute Demo Flow**")
-        st.markdown(
-            "1. **Verdict & Lock:** Show the geometric vs. semantic paradox.\n"
-            "2. **Two Cluster Maps:** Contrast *The Drift Blob* (97.7% UNK) with Scenario D's *DTLB* & *Storage* storms.\n"
-            "3. **Live Log Sandbox:** Run `parse_line` + `template_of` live.\n"
-            "4. **Q&A Defense Vault:** Answer ablations & E6 skip questions."
-        )
+    active_slug = st.query_params.get("tab", "overview")
+    if isinstance(active_slug, list):
+        active_slug = active_slug[0] if active_slug else "overview"
+    if active_slug not in VALID_SLUGS:
+        active_slug = "overview"
 
-    st.title("Clustering BGL Supercomputer Logs — Live Audit & Demo")
-    st.caption(
-        "All metrics, tables, and cluster profiles are loaded dynamically from committed artifacts "
-        "(`reports/results.json`, `reports/tables/*.csv`, and `src/bgllog/`)."
-    )
+    render_page_header(results, active_slug)
 
-    tab1, tab2, tab3, tab4 = st.tabs(
-        [
-            "1. Verdict & Test Lock",
-            "2. Two Cluster Maps (Annex E)",
-            "3. Live Log Pipeline Sandbox",
-            "4. Lecturer Q&A Defense Vault",
-        ]
-    )
-
-    with tab1:
-        render_verdict(results)
-    with tab2:
-        render_clusters(results)
-    with tab3:
-        render_sandbox()
-    with tab4:
-        render_defense(results)
+    if active_slug == "overview":
+        render_verdict(results, active_slug)
+    elif active_slug == "clusters":
+        render_clusters(results, active_slug)
+    elif active_slug == "parser":
+        render_sandbox(active_slug)
+    else:
+        render_defense(results, active_slug)
 
 
 if __name__ == "__main__":

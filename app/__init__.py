@@ -1,1 +1,1 @@
-"""Interactive Streamlit research companion for BGL log clustering."""
+"""Minimalist, high-clarity presentation app for BGL log clustering."""

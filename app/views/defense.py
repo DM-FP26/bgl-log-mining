@@ -1,136 +1,149 @@
-"""Tab 4: Lecturer Q&A Defense Vault (Scenarios A-D, E4 Curves, EDA & E2 Log)."""
+"""Tab 4: Validation Checks, Models, Charts, and Rules."""
 
 from __future__ import annotations
 
 from typing import Any
 
-import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from app.code_refs import code_link
 from app.data_loader import list_figures, load_csv_table
+from app.ui import render_callout, render_clean_table, style_monochrome_chart
 
 
-def render_defense(results: dict[str, Any]) -> None:
-    st.subheader("Lecturer Q&A Defense Vault")
-    st.caption("Instant evidence tabs for methodological questions, ablations, and negative-result diagnostics.")
-
-    q1, q2, q3, q4, q5 = st.tabs(
+def render_defense(results: dict[str, Any], active_tab: str) -> None:
+    sub1, sub2, sub3, sub4, sub5 = st.tabs(
         [
-            "1. Drift Proof (Annex D)",
-            "2. Ablations (Annex A/B/C)",
-            "3. GRU vs Baselines (E4)",
-            "4. EDA & E6 Skip (E1)",
-            "5. Frozen Decisions (E2)",
+            "Drift Proof",
+            "Robustness",
+            "Models",
+            "Charts",
+            "Rules",
         ]
     )
 
-    # --- SUB-TAB 1: ANNEX D ---
-    with q1:
+    with sub1:
         annex_d = results["exploratory_annex"]["D_random_split"]
-        st.markdown("#### Q: *How do you prove vocabulary drift—not a broken pipeline—caused the low test NMI?*")
-        st.info(
-            "**Answer:** In **Scenario D**, we shuffled only the pre-test windows (`134,776` official train+validation windows) "
-            "into a 70/15/15 random split **without touching the official test set**. With identical masking, model, and $k$-selection, "
-            "event `<UNK>` drops from **68.45% to 0.21%**, empty clusters drop from **6/15 to 0/15**, and matched $k=15$ 41-tag NMI "
-            "jumps **10×** from **0.0731 to 0.7322** (**0.7521** at $k=20$)."
+        render_callout(
+            f"{code_link('Shared vocabulary', 'random_split', active_tab)} boosts alignment 10×.",
+            f"Shuffling pre-test windows cuts {code_link('unseen events', 'vocab', active_tab)} from <strong>68.45% to 0.21%</strong> and lifts 41-type {code_link('NMI', 'nmi', active_tab)} from <strong>0.0731 to 0.7322</strong>.",
         )
 
-        comp_rows = [
-            {
-                "Metric": "Test Event <UNK> Share",
-                "Official E5 (Chronological)": f"{annex_d['official_reference']['unk_share']:.2%}",
-                "Scenario D (Matched k=15)": f"{annex_d['d_test']['gru64']['unk_event_share']:.2%}",
-                "Scenario D (Selected k=20)": f"{annex_d['d_test']['gru64']['unk_event_share']:.2%}",
-            },
-            {
-                "Metric": "GRU 41-Tag NMI",
-                "Official E5 (Chronological)": f"{annex_d['official_reference']['tag_nmi']:.4f}",
-                "Scenario D (Matched k=15)": f"{annex_d['d_fixed_k15']['tag_nmi']:.4f}",
-                "Scenario D (Selected k=20)": f"{annex_d['d_test']['gru64']['tag_nmi']:.4f}",
-            },
-            {
-                "Metric": "GRU Binary-Alert NMI",
-                "Official E5 (Chronological)": f"{annex_d['official_reference']['binary_nmi']:.4f}",
-                "Scenario D (Matched k=15)": f"{annex_d['d_fixed_k15']['binary_nmi']:.4f}",
-                "Scenario D (Selected k=20)": f"{annex_d['d_test']['gru64']['binary_nmi']:.4f}",
-            },
-            {
-                "Metric": "Empty Clusters",
-                "Official E5 (Chronological)": "6 / 15",
-                "Scenario D (Matched k=15)": "0 / 15",
-                "Scenario D (Selected k=20)": "0 / 20",
-            },
-        ]
-        st.dataframe(comp_rows, use_container_width=True, hide_index=True)
+        render_clean_table(
+            headers=["Metric", "Future Split", "Shared Vocab (k = 15)", "Shared Vocab (k = 20)"],
+            rows=[
+                [
+                    code_link("Unseen Events", "vocab", active_tab),
+                    f"{annex_d['official_reference']['unk_share']:.2%}",
+                    f"{annex_d['d_test']['gru64']['unk_event_share']:.2%}",
+                    f"{annex_d['d_test']['gru64']['unk_event_share']:.2%}",
+                ],
+                [
+                    f"41-Type Alignment ({code_link('NMI', 'nmi', active_tab)})",
+                    f"{annex_d['official_reference']['tag_nmi']:.4f}",
+                    f"{annex_d['d_fixed_k15']['tag_nmi']:.4f}",
+                    f"{annex_d['d_test']['gru64']['tag_nmi']:.4f}",
+                ],
+                [
+                    f"Alert Alignment ({code_link('NMI', 'nmi', active_tab)})",
+                    f"{annex_d['official_reference']['binary_nmi']:.4f}",
+                    f"{annex_d['d_fixed_k15']['binary_nmi']:.4f}",
+                    f"{annex_d['d_test']['gru64']['binary_nmi']:.4f}",
+                ],
+                ["Empty Clusters", "6 of 15", "0 of 15", "0 of 20"],
+            ],
+            mono_cols={1, 2, 3},
+            raw_cols={0},
+        )
 
         d_models = load_csv_table("e7_annex_d_models.csv")
         if not d_models.empty:
-            with st.expander("Full Scenario D Model Comparison Table (`e7_annex_d_models.csv`)"):
+            with st.expander("Full shared-vocabulary model table"):
                 cols = [
-                    "model_id",
                     "representation",
                     "k",
                     "d_val_silhouette",
                     "d_test_silhouette",
                     "d_test_binary_nmi",
                     "d_test_tag_nmi",
-                    "d_test_tag_ari",
                     "d_test_empty_clusters",
                 ]
-                st.dataframe(d_models[[c for c in cols if c in d_models.columns]], use_container_width=True, hide_index=True)
+                sub = d_models[[c for c in cols if c in d_models.columns]]
+                render_clean_table(
+                    headers=["Model", "k", "Val Sil", "Test Sil", "Alert NMI", "41-Type NMI", "Empty"],
+                    rows=sub.values.tolist(),
+                    mono_cols={1, 2, 3, 4, 5, 6},
+                )
 
-    # --- SUB-TAB 2: ANNEX A, B, C ---
-    with q2:
+    with sub2:
         annex = results["exploratory_annex"]
-        st.markdown("#### Q: *Did your preprocessing choices (window size, storm node, or regex masking) distort the results?*")
+        render_callout(
+            f"Results hold across {code_link('masking', 'masking', active_tab)}, {code_link('noisy nodes', 'ablations', active_tab)}, and {code_link('window sizes', 'ablations', active_tab)}.",
+            f"{code_link('Regex masking', 'masking', active_tab)} alone cuts unseen validation events from <strong>70.55% to 19.44%</strong>.",
+        )
 
-        st.markdown("**1. Annex C (S1) — Masks On vs. Masks Off (Exact Messages)**")
-        st.write(annex["C_masks_off"]["verdict"])
-        c_rows = [
-            {
-                "Setting": "Masked Templates (Locked E2)",
-                "Vocab Size": results["preprocessing"]["vocab_size"],
-                "Validation UNK": f"{annex['C_masks_off']['val_unk_share_masked']:.2%}",
-                "Bigram Top-1 (All)": f"{annex['C_masks_off']['bigram_all_masked']:.4f}",
-                "Bigram Top-1 (UNK-Free)": f"{annex['C_masks_off']['bigram_unk_free_masked']:.4f}",
-                "Val Binary NMI": f"{annex['C_masks_off']['binary_nmi_masked']:.4f}",
-            },
-            {
-                "Setting": "Exact Messages (Masks Off)",
-                "Vocab Size": annex["C_masks_off"]["vocab_size"],
-                "Validation UNK": f"{annex['C_masks_off']['val_unk_share']:.2%}",
-                "Bigram Top-1 (All)": f"{annex['C_masks_off']['bigram_all']:.4f}",
-                "Bigram Top-1 (UNK-Free)": f"{annex['C_masks_off']['bigram_unk_free']:.4f}",
-                "Val Binary NMI": f"{annex['C_masks_off']['binary_nmi']:.4f}",
-            },
-        ]
-        st.dataframe(c_rows, use_container_width=True, hide_index=True)
+        st.markdown(
+            f'<div class="sec-heading">1. {code_link("Regex Masking", "masking", active_tab)}</div>',
+            unsafe_allow_html=True,
+        )
+        render_clean_table(
+            headers=["Setting", "Templates", "Unseen", "Bigram (All)", "Bigram (Known)", "Alert NMI"],
+            rows=[
+                [
+                    "Masking On",
+                    f"{results['preprocessing']['vocab_size']:,}",
+                    f"{annex['C_masks_off']['val_unk_share_masked']:.2%}",
+                    f"{annex['C_masks_off']['bigram_all_masked']:.4f}",
+                    f"{annex['C_masks_off']['bigram_unk_free_masked']:.4f}",
+                    f"{annex['C_masks_off']['binary_nmi_masked']:.4f}",
+                ],
+                [
+                    "Masking Off",
+                    f"{annex['C_masks_off']['vocab_size']:,}",
+                    f"{annex['C_masks_off']['val_unk_share']:.2%}",
+                    f"{annex['C_masks_off']['bigram_all']:.4f}",
+                    f"{annex['C_masks_off']['bigram_unk_free']:.4f}",
+                    f"{annex['C_masks_off']['binary_nmi']:.4f}",
+                ],
+            ],
+            mono_cols={1, 2, 3, 4, 5},
+        )
 
-        st.markdown("**2. Annex B (S2) — Single Storm Node Ablation (`R30-M0-N9-C:J16-U01`, 43.7% of alerts)**")
-        st.write(annex["B_node_stratification"]["verdict"])
-        b_df = load_csv_table("e7_annex_b_nodes.csv")
-        if not b_df.empty:
-            st.dataframe(b_df, use_container_width=True, hide_index=True)
+        st.divider()
 
-        st.markdown("**3. Annex A (S3) — Window Size Sensitivity (20 vs. 30 vs. 60 Events)**")
-        st.write(annex["A_window_size"]["verdict"])
-        a_df = load_csv_table("e7_annex_a_windows.csv")
-        if not a_df.empty:
-            st.dataframe(
-                a_df[["window_size", "train_windows", "val_windows", "bigram_all", "repeat_last_all", "svd_best_k", "svd_val_silhouette"]],
-                use_container_width=True,
-                hide_index=True,
+        col_b, col_a = st.columns(2, gap="large")
+        with col_b:
+            st.markdown(
+                f'<div class="sec-heading">2. {code_link("Noisiest Node Removed", "ablations", active_tab)}</div>',
+                unsafe_allow_html=True,
             )
+            b_df = load_csv_table("e7_annex_b_nodes.csv")
+            if not b_df.empty:
+                sub_b = b_df[["representation", "variant", "validation_silhouette", "binary_nmi", "tag_nmi", "populated_clusters"]]
+                render_clean_table(
+                    headers=["Model", "Setting", "Sil", "Alert NMI", "Tag NMI", "Active"],
+                    rows=sub_b.values.tolist(),
+                    mono_cols={2, 3, 4, 5},
+                )
+        with col_a:
+            st.markdown(
+                f'<div class="sec-heading">3. {code_link("Window Size (20 / 30 / 60)", "ablations", active_tab)}</div>',
+                unsafe_allow_html=True,
+            )
+            a_df = load_csv_table("e7_annex_a_windows.csv")
+            if not a_df.empty:
+                sub_a = a_df[["window_size", "val_windows", "bigram_all", "repeat_last_all", "svd_best_k", "svd_val_silhouette"]]
+                render_clean_table(
+                    headers=["Window", "Count", "Bigram", "Repeat", "Best k", "Sil"],
+                    rows=sub_a.values.tolist(),
+                    mono_cols={0, 1, 2, 3, 4, 5},
+                )
 
-    # --- SUB-TAB 3: E4 GRU VS BASELINES ---
-    with q3:
-        st.markdown("#### Q: *Why keep GRU embeddings if next-event accuracy only beat bigram by +0.84 points?*")
-        st.info(
-            "**Answer:** Stage E4 had two distinct roles: (1) an honest next-event check where GRU (`0.8961`) missed "
-            "the pre-registered `+2.0` pt bar over bigram (`0.8877`) overall, though it gained **+10.34 points** on event-transition "
-            "positions (`0.3678` vs `0.2644`); and (2) providing a sequence-aware representation candidate for E5 clustering, "
-            "where GRU embeddings beat TF-IDF+SVD on validation silhouette (`0.7562` vs `0.6413`) and validation tag NMI (`0.4826` vs `0.2306`)."
+    with sub3:
+        render_callout(
+            f"{code_link('GRU', 'gru', active_tab)} beats {code_link('bigram', 'bigram', active_tab)} by +10.34% when events change.",
+            f"GRU embeddings also beat {code_link('TF-IDF + SVD', 'tfidf', active_tab)} on validation {code_link('Silhouette', 'silhouette', active_tab)} (<strong>0.7562 vs. 0.6413</strong>).",
         )
 
         hist_df = load_csv_table("e4_gru_history.csv")
@@ -140,59 +153,58 @@ def render_defense(results: dict[str, Any]) -> None:
                 x="epoch",
                 y=["val_all", "val_unk_free", "val_change"],
                 markers=True,
-                labels={"value": "Validation Top-1 Accuracy", "epoch": "Epoch", "variable": "Evaluation Slice"},
-                title="GRU Validation Accuracy Across 15 Epochs (Best Checkpoint: Epoch 7)",
+                color_discrete_sequence=["#111111", "#6B6A66", "#A6A5A0"],
+                labels={"value": "Validation Accuracy", "epoch": "Epoch", "variable": "Slice"},
+                title="GRU Validation Accuracy (Best: Epoch 7)",
             )
-            fig_h.add_vline(x=7, line_dash="dash", line_color="green", annotation_text="Best Epoch 7 (0.8961)")
-            fig_h.update_layout(height=340, margin=dict(l=20, r=20, t=45, b=20))
-            st.plotly_chart(fig_h, use_container_width=True)
+            fig_h.update_traces(line=dict(width=2.2), marker=dict(size=5))
+            fig_h.add_vline(x=7, line_dash="dot", line_color="#111111", annotation_text="Epoch 7 (0.8961)")
+            fig_h.update_yaxes(showgrid=True, gridcolor="#EFECE6")
+            st.plotly_chart(style_monochrome_chart(fig_h, height=320), use_container_width=True)
 
         base_df = load_csv_table("e4_baselines.csv")
         if not base_df.empty:
-            val_base = base_df[base_df["split"] == "validation"]
-            st.dataframe(val_base, use_container_width=True, hide_index=True)
+            val_base = base_df[base_df["split"] == "validation"][["model", "subset", "accuracy", "positions"]]
+            render_clean_table(
+                headers=["Model", "Slice", "Accuracy", "Positions"],
+                rows=val_base.values.tolist(),
+                mono_cols={2, 3},
+            )
 
-    # --- SUB-TAB 4: EDA & E6 SKIP ---
-    with q4:
-        eda = results["eda"]
-        st.markdown("#### Q: *Why did you skip pattern mining (Stage E6)?*")
-        st.warning(
-            f"**Pre-Registered Viability Gate Failed in E1:** **{eda['prealert_circular_share']:.2%}** of alert lines "
-            f"already have another alert within 60 seconds (mean `{eda['prealert_mean_earlier']:.1f}` earlier alerts), "
-            f"leaving only `{results['e6']['usable_population_estimate']}` storm-start alerts across 215 days. "
-            "Mining pre-alert windows would have suffered from severe circularity, so E6 was skipped before touching test."
+    with sub4:
+        render_callout(
+            f"99.72% of alerts occur inside active {code_link('alert bursts', 'bursts', active_tab)}.",
+            f"Only <strong>{results['e6']['usable_population_estimate']}</strong> isolated alert starts exist across 215 days, so pattern mining was skipped.",
         )
 
         figs = list_figures()
         if figs:
             fig_choice = st.selectbox(
-                "Inspect Stage E1 EDA Figures (`reports/figures/`):",
+                "Select chart:",
                 options=figs,
-                format_func=lambda p: p.name,
+                format_func=lambda p: p.name.replace("_", " ").replace(".png", ""),
             )
-            st.image(str(fig_choice), caption=fig_choice.name, use_container_width=True)
+            st.image(str(fig_choice), use_container_width=True)
 
-    # --- SUB-TAB 5: FROZEN E2 DECISION LOG ---
-    with q5:
-        st.markdown("#### Frozen E2 Decision Table (`docs/decisions/DECISION-LOG.md`, Locked 2026-12-09)")
+    with sub5:
+        st.markdown(
+            '<div style="font-size:0.84rem;color:#4B4A46;margin-bottom:0.65rem;">'
+            'Locked on training/validation data before touching the test set. Click any underlined rule to open its implementation on GitHub.'
+            '</div>',
+            unsafe_allow_html=True,
+        )
         decisions = [
-            ("1. Parser & Cleaning", "e1_02_dirty_data.csv", "Structural (type, component, level) detection; drop 10 continuations; keep <EMPTY>"),
-            ("2. Regex Masks", "e1_06_top_templates.csv", "Mask MAC, IP, NODE, HEX, NUM; keep case/words (82x compression: 358,352 -> 4,372)"),
-            ("3. Template Method", "e1_07_drift.csv", "Deterministic mask + dictionary fitted on train only (no Drain3 state)"),
-            ("4. Window Size", "e1_08_window_evidence.csv", "30 events primary (20 and 60 as validation ablations)"),
-            ("5. Window Step", "e1_08_window_evidence.csv", "Non-overlapping step = 30 to prevent boundary duplication"),
-            ("6. Split & Gap", "e2_split_candidates.csv", "Chronological 70/15/15 snapped to >=1h quiet gaps (110,693 / 24,083 / 23,487 windows)"),
-            ("7. Vocabulary Policy", "e2_vocab_coverage.csv", "Train count >= 5 (920 templates) + 1 <UNK> ID = 921 total IDs"),
-            ("8. Unseen-Event Policy", "e2_vocab_coverage.csv", "Single <UNK> ID (0); report both all-window and UNK-free views"),
-            ("9. Label Definition", "e1_03_level_vs_alert.csv", "Binary alert primary; 41 tags secondary (only 40.7% of FATAL lines are alerts)"),
-            ("10. Model Family", "e1_04_burstiness.csv", "Majority, repeat-last, bigram baselines + 1-layer GRU (emb 32, hidden 64)"),
-            ("11. Clustering Repr.", "e1_06 / e1_07", "TF-IDF+SVD(64) vs GRU embeddings(64), selected on validation silhouette"),
-            ("12. Clustering & k", "Pre-registered rule", "KMeans over k=2..20 fitted on train; choose k by validation silhouette"),
-            ("13-14. Metrics", "e1_03 / e1_05", "Silhouette, DB, CH + NMI, ARI, homogeneity, completeness, purity + shuffled sanity"),
-            ("15. Pattern Mining (E6)", "e1_09 / e1_10", "Skipped (99.72% circular pre-alerts failed E1 viability gate)"),
+            ["1. Cleaning", code_link("Drop 10 broken lines; keep empty messages", "parsing", active_tab), "Avoids arbitrary line deletion"],
+            ["2. Masking", code_link("Replace IDs, IPs, hex, and numbers", "masking", active_tab), "358K raw lines -> 4,372 templates"],
+            ["3. Vocabulary", code_link("Fit templates on training only (min count 5)", "vocab", active_tab), "920 templates + 1 Unseen ID"],
+            ["4. Windows", code_link("30 events per window, non-overlapping", "windows", active_tab), "No duplicate boundary events"],
+            ["5. Split", code_link("70 / 15 / 15 chronological at >=1h gaps", "split", active_tab), "Simulates real future deployment"],
+            ["6. Labels", code_link("Explicit alert tags (binary + 41 types)", "parsing", active_tab), "Only 40.7% of FATAL lines are alerts"],
+            ["7. Embeddings", f"Compare {code_link('TF-IDF + SVD', 'tfidf', active_tab)} vs. {code_link('1-layer GRU', 'gru', active_tab)}", "Tests frequency vs. sequence context"],
+            ["8. Clusters", code_link("K-Means (k = 2..20) chosen on validation", "kmeans", active_tab), "Prevents test-set cherry-picking"],
         ]
-        st.dataframe(
-            pd.DataFrame(decisions, columns=["Decision", "EDA Evidence", "Frozen Choice"]),
-            use_container_width=True,
-            hide_index=True,
+        render_clean_table(
+            headers=["Area", "Choice", "Why"],
+            rows=decisions,
+            raw_cols={1},
         )
