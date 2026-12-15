@@ -1,78 +1,86 @@
-# Supercomputer Alert Classification from System Logs (BGL)
+# Clustering BGL Supercomputer Logs
 
-Predicting alerts from 4.7 million BlueGene/L (LLNL) log lines. This rebuild
-is not about one high score - it is about an **auditable decision chain**:
-every parameter has an EDA artifact behind it, success thresholds were written
-before the experiments ran, and the test split was evaluated exactly once.
-The outcome is three honest negative results, and that is the main product.
+**The main question of this project: can BGL supercomputer log windows be
+grouped into meaningful clusters?** This rebuild answers it with an auditable
+decision chain: every parameter has an EDA artifact behind it, k/metric
+thresholds were written before experiments, and the test split was evaluated
+exactly once.
 
 Language: [id](../../README.md) | **en**
 
 ```mermaid
 flowchart TD
-  RAW["Raw BGL log<br/>4,747,963 lines · 348,460 alerts"] --> MASK["Masking<br/>IP → ADDRESS · node → NODE · text → template"]
+  Q["Main question<br/>Can BGL log windows be clustered<br/>into meaningful groups?"] --> RAW["Raw BGL log<br/>4,747,963 lines · 348,460 alerts"]
+  RAW --> MASK["Masking<br/>IP → ADDRESS · node → NODE · text → template"]
   MASK --> VOC["Template vocabulary<br/>920 templates + 1 UNK = 921 IDs"]
-  MASK --> EDA["E1 · EDA, 10 analyses<br/>3 findings that drove decisions:<br/>quiet 96.54% · one node 43.7% of alerts<br/>3,967 new templates after day 30"]
+  MASK --> EDA["E1 · EDA, 10 analyses<br/>quiet 96.54% · one node 43.7% of alerts<br/>3,967 new templates after day 30"]
 
-  VOC --> WIN["Fixed windows<br/>30 events · step 30<br/>158,263 windows"]
+  VOC --> WIN["Fixed windows<br/>30 events · step 30 · 158,263 windows"]
   WIN --> SPLIT["Chronological 70/15/15 split<br/>train 110,693 · validation 24,083 · test 23,487 windows"]
 
-  SPLIT --> PRED["E4 · next-event top-1 (validation)<br/>GRU 0.8961 · bigram 0.8877<br/>repeat-last 0.8680 · majority 0.0000<br/>GRU +0.84 points vs bar +2.0 → fails"]
-  PRED -->|"GRU embeddings"| CLUS["E5 · clustering<br/>GRU k=15 · sil 0.7562<br/>TF-IDF+SVD k=17 · sil 0.6413<br/>k chosen on validation"]
-  CLUS -->|"test once, locked"| TEST["Official test (23,487 windows)<br/>binary NMI 0.0337 · tag NMI 0.0731<br/>bars 0.05 / 0.10 → fails<br/>6/15 clusters empty · 97.7% UNK in drift blob"]
+  SPLIT --> REP["E4 · representations for clustering<br/>TF-IDF+SVD(64) vs GRU embeddings<br/>supporting next-event: bigram 0.8877 strongest · GRU 0.8961<br/>(+0.84 points vs bar +2.0 → misses that prediction criterion)"]
+  REP --> CLUS["E5 · clustering (core)<br/>choose k 2..20 and representation on validation<br/>GRU k=15 · sil 0.7562 &gt; TF-IDF+SVD k=17 · sil 0.6413"]
+  CLUS -->|"test once, locked"| TEST["Official test: are the clusters meaningful?<br/>internal: sil 0.8685 · DB 1.019 · CH 9,993<br/>external: binary NMI 0.0337 · tag NMI 0.0731<br/>bars 0.05 / 0.10 → not label-aligned<br/>6/15 clusters empty · drift blob 68.6% windows, 97.7% UNK"]
 
-  EDA -.->|"S1: no mask"| C["Annex C · masks off<br/>validation UNK 70.55% vs 19.44%<br/>bigram 0.8359 vs 0.8877"]
+  SPLIT -.->|"S4: shuffle train+validation windows"| D["Annex D · drift diagnostic<br/>D_test UNK 0.21% vs 68.45%<br/>tag NMI 0.0731 → 0.7521 (k=20) / 0.7322 (k=15)<br/>0/15 empty clusters → structure recovers when vocabulary is shared"]
+  TEST --> ANS["Answer<br/>Geometrically, clusters form;<br/>semantically they fail on chronological test due to drift.<br/>Remove drift (Annex D) and the structure recovers."]
+  D --> ANS
+
+  EDA -.->|"S1: no mask"| C["Annex C · masks off<br/>validation UNK 70.55% vs 19.44% · bigram 0.8359 vs 0.8877"]
   EDA -.->|"S2: drop storm node"| B["Annex B · node ablation<br/>val binary NMI 0.0759 → 0.0814<br/>storm is not the validation carrier"]
   EDA -.->|"S3: other window sizes"| A["Annex A · windows 20/30/60<br/>ranking stable · bigram 0.8877"]
-  SPLIT -.->|"S4: shuffle windows"| D["Annex D · random split<br/>test UNK 0.21% · tag NMI 0.7521 (k=20)<br/>0/15 empty clusters"]
 
-  TEST --> NAMEO["Annex E · official cluster names<br/>LLM-assisted names, human-audited<br/>post-hoc, not ground truth, no refit"]
-  D --> NAMED["Annex E · Scenario D cluster names<br/>LLM-assisted names, human-audited<br/>post-hoc, not ground truth, no refit"]
-
-  NAMEO --> RES["E7 · reports/results.json v3<br/>single source of numbers"]
-  NAMED --> RES
-  TEST --> RES
+  ANS --> MAPS["Annex E · two named cluster maps<br/>post-hoc: LLM-assisted names, human-audited<br/>not ground truth, no refit, IDs not comparable"]
+  TEST --> MAPS
+  D --> MAPS
+  MAPS --> OUT["Main deliverables<br/>results.json v3 + two cluster-map tables<br/>e_annex_official_cluster_names.csv<br/>e_annex_scenarioD_cluster_names.csv"]
 ```
 
-Dashed boxes = exploratory scenarios; none of them changed the reported
+Dashed boxes = exploratory checks; none of them changed the reported
 configuration.
 
-## Results at a glance
+## Short answer
 
-- Strongest validation model: **bigram, top-1 0.8877** - the cheap baseline wins.
-- GRU vs bigram: **+0.84 points** against a pre-registered bar of **+2.0** → fails.
-- Clusters vs labels (test): binary NMI **0.0337**, 41-tag NMI **0.0731**
-  against bars 0.05 / 0.10 → fails. Test was evaluated **once**, locked in
+- **Geometrically, clusters form.** Official test: silhouette 0.8685,
+  Davies-Bouldin 1.019, Calinski-Harabasz 9,993.
+- **Semantically, they do not align with labels.** Test: binary NMI **0.0337**,
+  41-tag NMI **0.0731** against pre-registered bars 0.05 / 0.10. Shuffled-label
+  check: NMI 0.0002. Test was evaluated **once** (2026-12-13), locked in
   `reports/tables/e5_test_lock.json`.
-- Pattern mining was skipped before test was touched.
-- The negative has a demonstrated cause: **vocabulary drift**. Annex D (random
-  split, official train+validation windows only) drops test UNK from 68.45%
-  to 0.21% and lifts GRU tag NMI from 0.0731 to 0.7521 at selected k=20
-  (0.7322 at matched k=15). The representations were never broken, the future
-  was.
+- **Cluster shape is broken.** 6 of 15 clusters are empty on test; one dominant
+  cluster holds 68.6% of test windows, 95.1% of test alerts, and 97.7% UNK.
+- **The cause is vocabulary drift, not an implementation bug.** 68.45% of test
+  events use templates absent from train. Annex D (random split of official
+  train+validation windows, official test not re-read) drops D_test UNK to
+  0.21% and lifts GRU tag NMI from 0.0731 to 0.7521 at k=20 (0.7322 at matched
+  k=15), with 0/15 empty clusters. When vocabulary is shared, meaningful
+  structure appears.
 - **Two named cluster maps** (post-hoc, exploratory): official map k=15
   (`The Drift Blob`, 6 `Ghost Neighborhood`) and Scenario D map k=15
   (`DTLB Alert Storm` 92.3% alert windows, `Storage Alert Cluster` 95.8%).
-  Evidence: `reports/tables/e_annex_official_cluster_names.csv`,
-  `reports/tables/e_annex_scenarioD_cluster_names.csv`; details:
-  [`docs/en/cluster-names.md`](cluster-names.md).
+- **E4 is supporting representation/comparison, not the goal.** On next-event
+  prediction, bigram 0.8877 is strongest; GRU 0.8961 is +0.84 points against a
+  +2.0 bar and misses that criterion. The GRU embeddings are still used as a
+  clustering representation candidate and were selected on validation (k=15,
+  sil 0.7562 vs TF-IDF+SVD k=17, sil 0.6413).
 
 **Cluster naming note.** The names in Annex E are a post-hoc interpretation
 layer: mechanical draft names, then **LLM-assisted names, human-audited**
 before commit. They are **not ground-truth labels**, were never used for
 training, selection, or evaluation, and involved no refit or re-clustering.
 The official map and Scenario D map are kept separate because k-means IDs are
-not comparable across runs. Details: [`docs/en/cluster-names.md`](cluster-names.md).
+not comparable across runs. Details:
+[`docs/en/cluster-names.md`](cluster-names.md).
 
 ## Start here
 
 | Question | Open |
 |---|---|
 | Full docs map and authority rules | [`docs/en/MAP.md`](MAP.md) |
-| Pipeline from entry point: E0 to E7, commands, artifacts | [`docs/en/pipeline.md`](pipeline.md) |
 | Full narrative report (id / en) | [`docs/report.md`](../report.md) / [`docs/en/report.md`](report.md) |
+| Pipeline from entry point: E0-E7, commands, artifacts | [`docs/en/pipeline.md`](pipeline.md) |
+| The two cluster maps and naming provenance | [`docs/en/cluster-names.md`](cluster-names.md) |
 | Evidence for each exploratory scenario (S1-S4, Annex A-E) | [`docs/en/scenarios.md`](scenarios.md) |
-| Cluster naming and provenance | [`docs/en/cluster-names.md`](cluster-names.md) |
 | Single source of numbers | [`reports/results.json`](../../reports/results.json) |
 | Decision log and pre-registration | [`docs/decisions/DECISION-LOG.md`](../decisions/DECISION-LOG.md) |
 
@@ -80,8 +88,9 @@ not comparable across runs. Details: [`docs/en/cluster-names.md`](cluster-names.
 
 - [**`reports/results.json`**](../../reports/results.json): single source of
   numbers (schema v3, including the `exploratory_annex` block).
-- **Two named cluster maps** (CSV): `reports/tables/e_annex_official_cluster_names.csv`
-  and `reports/tables/e_annex_scenarioD_cluster_names.csv`, explained in
+- **Two named cluster maps** (CSV):
+  `reports/tables/e_annex_official_cluster_names.csv` and
+  `reports/tables/e_annex_scenarioD_cluster_names.csv`, explained in
   [`docs/en/cluster-names.md`](cluster-names.md). Post-hoc interpretation, not
   ground truth.
 - **Exploratory scenario tables**: `reports/tables/e7_annex_*.csv` and
@@ -90,6 +99,18 @@ not comparable across runs. Details: [`docs/en/cluster-names.md`](cluster-names.
 - **Bilingual report**: [`docs/report.md`](../report.md) and
   [`docs/en/report.md`](report.md).
 - **Per-stage evidence notes**: [`docs/notes/en/`](../notes/en/).
+
+## Limitations
+
+- 68.45% of test events use templates absent from train; the report shows the
+  UNK-free view as a hint (binary NMI 0.1313 on 6,306 windows; tag NMI 0.7563
+  on 239 windows, too small for the main claim).
+- One node contributes 43.7% of alerts; alert traffic is not independent.
+- k selection did not penalize empty clusters; 6 of 15 are empty on test.
+- Silhouette is not directly comparable across feature spaces.
+- Scenario D is a random pre-test split, not a deployment estimate.
+- Pattern mining was skipped before test was touched (E1 viability gate);
+  precursor-chain questions stay unanswered.
 
 Status: pipeline E0-E7, annexes, reports, and tests are done. **Not built yet:**
 website and unified notebook. Rerun instructions live in

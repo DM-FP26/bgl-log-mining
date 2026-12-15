@@ -6,8 +6,10 @@ Branch: `eda-driven`
 
 ## Tujuan
 
-Mengelompokkan 30-event window memakai representasi yang dipilih di validasi,
-lalu menilai apakah kelompok itu bermakna terhadap label, sekali saja di test.
+**Pertanyaan inti project:** dapatkah jendela 30-event dikelompokkan menjadi
+kelompok yang bermakna? Mengelompokkan memakai representasi yang dipilih di
+validasi, lalu menilai apakah kelompok itu bermakna terhadap label, sekali
+saja di test.
 
 ## Metode (sesuai baris 11-14 tabel keputusan)
 

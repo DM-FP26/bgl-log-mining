@@ -6,8 +6,9 @@ Branch: `eda-driven`
 
 ## Goal
 
-Group the 30-event windows with the representation chosen on validation, then
-judge once on test whether the groups mean anything against the labels.
+**Core project question:** can 30-event windows be grouped into meaningful
+clusters? Group with the representation chosen on validation, then judge once
+on test whether the groups mean anything against the labels.
 
 ## Method (decision rows 11-14)
 

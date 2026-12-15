@@ -1,6 +1,9 @@
 # Penamaan klaster (post-hoc)
 
-Halaman kanonik untuk nama klaster. Versi English: [`docs/en/cluster-names.md`](en/cluster-names.md).
+Halaman kanonik untuk dua peta klaster bernama, keluaran interpretatif utama
+dari pertanyaan project ini: **dapatkah log BGL dikelompokkan menjadi kelompok
+yang bermakna?** Nama-nama ini adalah cara membaca hasil clustering, bukan
+label evaluasi. Versi English: [`docs/en/cluster-names.md`](en/cluster-names.md).
 
 ## Yang ini apa dan bukan apa
 

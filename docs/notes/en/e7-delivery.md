@@ -8,7 +8,9 @@ Branch: `eda-driven`
 
 Consolidate every stage number into `reports/results.json` (schema v3) as the
 single source, produce the bilingual report, and run exploratory annexes
-without changing frozen decisions.
+without changing frozen decisions. The main project deliverables are the
+clustering answer (E5), the drift diagnostic (Annex D), and the two named
+cluster maps (Annex E).
 
 ## What was done
 

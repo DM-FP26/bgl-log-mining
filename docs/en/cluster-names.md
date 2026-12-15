@@ -1,6 +1,9 @@
 # Cluster naming (post-hoc)
 
-Canonical home for cluster names. Indonesian version: [`docs/cluster-names.md`](../cluster-names.md).
+Canonical home for the two named cluster maps, the main interpretable output
+of this project's question: **can BGL logs be grouped into meaningful
+clusters?** The names are how we read the clustering result, not evaluation
+labels. Indonesian version: [`docs/cluster-names.md`](../cluster-names.md).
 
 ## What this is and is not
 

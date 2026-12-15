@@ -8,7 +8,9 @@ Branch: `eda-driven`
 
 Menyatukan semua angka tahap ke `reports/results.json` (skema v3) sebagai
 sumber tunggal, menyusun laporan dwibahasa, dan menjalankan lampiran
-eksploratif tanpa mengubah keputusan beku.
+eksploratif tanpa mengubah keputusan beku. Keluaran utama project adalah
+jawaban pertanyaan clustering (E5), diagnostik drift (Lampiran D), dan dua
+peta klaster bernama (Lampiran E).
 
 ## Yang dikerjakan
 

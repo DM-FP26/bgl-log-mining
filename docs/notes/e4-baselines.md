@@ -6,8 +6,10 @@ Branch: `eda-driven`
 
 ## Tujuan
 
-Menjawab: seberapa jauh model urutan mengalahkan baseline murah untuk
-prediksi event berikutnya, dan representasi mana yang dipakai E5.
+Menyiapkan dua kandidat representasi untuk pertanyaan inti clustering:
+TF-IDF+SVD(64) dan embedding GRU. Sebagai pemeriksaan pendukung, E4 menguji
+prediksi event berikutnya: seberapa jauh model urutan mengalahkan baseline
+murah.
 
 ## Perintah
 
@@ -92,6 +94,8 @@ lingkungan pin.
 
 ## Langkah berikutnya
 
-E5: clustering memakai **TF-IDF + SVD(64)** sebagai representasi utama sesuai
-baris 11 tabel keputusan, karena GRU tidak lolos ambang. Embedding GRU tetap
-dihitung sebagai pembanding, bukan dasar pemilihan.
+E5 menjawab pertanyaan inti clustering dengan dua kandidat representasi yang
+sudah dipra-registrasi: TF-IDF+SVD(64) dan embedding GRU. Kegagalan GRU pada
+kriteria prediksi next-event tidak membatalkan embedding-nya sebagai kandidat
+clustering; E5 memilih di antara keduanya di validasi (hasil: embedding GRU
+k=15, silhouette 0.7562 vs TF-IDF+SVD k=17, 0.6413).

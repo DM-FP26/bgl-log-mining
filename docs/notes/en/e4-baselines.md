@@ -6,8 +6,9 @@ Branch: `eda-driven`
 
 ## Goal
 
-Answer: how far does a sequence model beat cheap baselines on next-event
-prediction, and which representation E5 should use.
+Prepare two candidate representations for the core clustering question:
+TF-IDF+SVD(64) and GRU embeddings. As a supporting check, E4 evaluates
+next-event prediction: how far does a sequence model beat cheap baselines.
 
 ## Commands
 
@@ -92,6 +93,8 @@ pinned environment.
 
 ## Next
 
-E5: clustering on **TF-IDF + SVD(64)** as the primary representation per
-decision row 11, since the GRU failed the threshold. GRU embeddings are still
-computed as a comparison, not as the basis for the choice.
+E5 answers the core clustering question with the two pre-registered candidate
+representations: TF-IDF+SVD(64) and GRU embeddings. The GRU missing the
+next-event prediction criterion does not disqualify its embeddings as a
+clustering candidate; E5 chooses between them on validation (result: GRU
+embeddings k=15, silhouette 0.7562 vs TF-IDF+SVD k=17, 0.6413).

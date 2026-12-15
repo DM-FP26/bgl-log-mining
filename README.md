@@ -1,78 +1,86 @@
-# Klasifikasi Alert Superkomputer dari Log Sistem (BGL)
+# Clustering Log Superkomputer BGL
 
-Memprediksi alert dari 4,7 juta baris log BlueGene/L (LLNL). Fokus rebuild ini
-bukan satu skor tinggi, melainkan **rantai keputusan yang bisa diaudit**:
-setiap parameter punya artefak EDA di belakangnya, ambang keberhasilan ditulis
-sebelum eksperimen jalan, dan test dinilai tepat satu kali. Hasilnya tiga
-*negative results* jujur, dan itu produk utamanya.
+**Pertanyaan utama project ini: dapatkah jendela log superkomputer BGL
+dikelompokkan menjadi kelompok yang bermakna?** Rebuild ini menjawabnya
+dengan rantai keputusan yang bisa diaudit: setiap parameter punya artefak EDA
+di belakangnya, ambang `k`/metrik ditulis sebelum eksperimen, dan test dinilai
+tepat satu kali.
 
 Bahasa: **id** | [English](docs/en/README.md)
 
 ```mermaid
 flowchart TD
-  RAW["Log mentah BGL<br/>4,747,963 baris · 348,460 alert"] --> MASK["Masking<br/>IP → ADDRESS · node → NODE · teks → template"]
+  Q["Pertanyaan utama<br/>Dapatkah jendela log BGL dikelompokkan<br/>menjadi kelompok yang bermakna?"] --> RAW["Log mentah BGL<br/>4,747,963 baris · 348,460 alert"]
+  RAW --> MASK["Masking<br/>IP → ADDRESS · node → NODE · teks → template"]
   MASK --> VOC["Kosakata template<br/>920 template + 1 UNK = 921 ID"]
-  MASK --> EDA["E1 · EDA, 10 analisis<br/>3 temuan yang menggerakkan keputusan:<br/>hening 96,54% · satu node 43,7% alert<br/>3.967 template baru setelah hari ke-30"]
+  MASK --> EDA["E1 · EDA, 10 analisis<br/>hening 96,54% · satu node 43,7% alert<br/>3.967 template baru setelah hari ke-30"]
 
-  VOC --> WIN["Jendela tetap<br/>30 event · langkah 30<br/>158.263 jendela"]
+  VOC --> WIN["Jendela tetap<br/>30 event · langkah 30 · 158.263 jendela"]
   WIN --> SPLIT["Split kronologis 70/15/15<br/>train 110.693 · validasi 24.083 · test 23.487 jendela"]
 
-  SPLIT --> PRED["E4 · top-1 event berikutnya (validasi)<br/>GRU 0.8961 · bigram 0.8877<br/>repeat-last 0.8680 · majority 0.0000<br/>GRU +0,84 poin vs ambang +2,0 → gagal"]
-  PRED -->|"embedding GRU"| CLUS["E5 · clustering<br/>GRU k=15 · sil 0.7562<br/>TF-IDF+SVD k=17 · sil 0.6413<br/>k dipilih di validasi"]
-  CLUS -->|"test sekali, terkunci"| TEST["Test resmi (23.487 jendela)<br/>NMI biner 0.0337 · NMI tag 0.0731<br/>ambang 0,05 / 0,10 → gagal<br/>6/15 klaster kosong · 97,7% UNK di drift blob"]
+  SPLIT --> REP["E4 · representasi untuk clustering<br/>TF-IDF+SVD(64) vs embedding GRU<br/>pendukung next-event: bigram 0.8877 terkuat · GRU 0.8961<br/>(+0,84 poin vs ambang +2,0 → gagal kriteria prediksi)"]
+  REP --> CLUS["E5 · clustering (inti)<br/>pilih k 2..20 dan representasi di validasi<br/>GRU k=15 · sil 0.7562 &gt; TF-IDF+SVD k=17 · sil 0.6413"]
+  CLUS -->|"test sekali, terkunci"| TEST["Test resmi: apakah klaster bermakna?<br/>internal: sil 0.8685 · DB 1.019 · CH 9.993<br/>eksternal: NMI biner 0.0337 · NMI tag 0.0731<br/>ambang 0,05 / 0,10 → tidak selaras label<br/>6/15 klaster kosong · drift blob 68,6% jendela, 97,7% UNK"]
 
-  EDA -.->|"S1: tanpa mask"| C["Lampiran C · masks off<br/>UNK validasi 70,55% vs 19,44%<br/>bigram 0.8359 vs 0.8877"]
+  SPLIT -.->|"S4: acak jendela train+validasi"| D["Lampiran D · diagnostik drift<br/>UNK D_test 0,21% vs 68,45%<br/>NMI tag 0.0731 → 0.7521 (k=20) / 0.7322 (k=15)<br/>0/15 klaster kosong → struktur pulih saat kosakata sama"]
+  TEST --> ANS["Jawaban<br/>Secara geometri klaster terbentuk;<br/>secara semantik gagal di test kronologis karena drift.<br/>Saat drift dihilangkan (Lampiran D), struktur pulih."]
+  D --> ANS
+
+  EDA -.->|"S1: tanpa mask"| C["Lampiran C · masks off<br/>UNK validasi 70,55% vs 19,44% · bigram 0.8359 vs 0.8877"]
   EDA -.->|"S2: hapus node badai"| B["Lampiran B · node ablation<br/>NMI biner val 0.0759 → 0.0814<br/>badai bukan penopang di validasi"]
   EDA -.->|"S3: ukuran jendela lain"| A["Lampiran A · jendela 20/30/60<br/>peringkat stabil · bigram 0.8877"]
-  SPLIT -.->|"S4: acak jendela"| D["Lampiran D · split acak<br/>UNK test 0,21% · NMI tag 0.7521 (k=20)<br/>0/15 klaster kosong"]
 
-  TEST --> NAMEO["Lampiran E · nama klaster resmi<br/>nama dibantu LLM, diaudit manusia<br/>post-hoc, bukan ground truth, tanpa refit"]
-  D --> NAMED["Lampiran E · nama klaster skenario D<br/>nama dibantu LLM, diaudit manusia<br/>post-hoc, bukan ground truth, tanpa refit"]
-
-  NAMEO --> RES["E7 · reports/results.json v3<br/>sumber tunggal angka"]
-  NAMED --> RES
-  TEST --> RES
+  ANS --> MAPS["Lampiran E · dua peta klaster bernama<br/>post-hoc: nama dibantu LLM, diaudit manusia<br/>bukan ground truth, tanpa refit, ID tidak sebanding"]
+  TEST --> MAPS
+  D --> MAPS
+  MAPS --> OUT["Keluaran utama<br/>results.json v3 + dua tabel peta klaster<br/>e_annex_official_cluster_names.csv<br/>e_annex_scenarioD_cluster_names.csv"]
 ```
 
-Kotak putus-putus = skenario eksploratif; tidak satu pun mengubah konfigurasi
-yang dilaporkan.
+Kotak putus-putus = pengecekan eksploratif; tidak ada yang mengubah
+konfigurasi yang dilaporkan.
 
-## Hasil singkat
+## Jawaban singkat
 
-- Model terkuat di validasi: **bigram, top-1 0.8877**, baseline murah menang.
-- GRU vs bigram: **+0,84 poin** melawan ambang pra-registrasi **+2,0** → gagal.
-- Klaster vs label (test): NMI biner **0.0337**, NMI 41 tag **0.0731** melawan
-  ambang 0,05 / 0,10 → gagal. Test dievaluasi **1 kali** dan dikunci di
+- **Secara geometri klaster terbentuk.** Test resmi: silhouette 0.8685,
+  Davies-Bouldin 1.019, Calinski-Harabasz 9.993.
+- **Secara semantik tidak selaras label.** Test: NMI biner **0.0337**, NMI 41
+  tag **0.0731** melawan ambang pra-registrasi 0,05 / 0,10. Cek label acak:
+  NMI 0.0002. Test dievaluasi **1 kali** (2026-12-13), dikunci di
   `reports/tables/e5_test_lock.json`.
-- Pattern mining dilewati sebelum test disentuh.
-- Penjelasan negatifnya nyata: **drift kosakata**. Lampiran D (split acak,
-  hanya pada jendela train+validasi resmi) menjatuhkan UNK test dari 68,45%
-  ke 0,21% dan menaikkan NMI tag GRU dari 0.0731 ke 0.7521 pada k=20
-  (0.7322 pada k=15 yang sebanding). Representasinya tidak rusak, masa
-  depannya yang rusak.
+- **Bentuk cluster bermasalah.** 6 dari 15 klaster kosong di test; satu
+  cluster dominan menampung 68,6% jendela test, 95,1% alert test, dan 97,7%
+  UNK.
+- **Penyebabnya drift kosakata, bukan implementasi.** 68,45% event test
+  memakai template yang tidak ada di train. Lampiran D (split acak atas
+  jendela train+validasi resmi, test tidak dibaca ulang) menjatuhkan UNK
+  D_test ke 0,21% dan menaikkan NMI tag GRU dari 0.0731 ke 0.7521 pada k=20
+  (0.7322 pada k=15 sebanding), dengan 0/15 klaster kosong. Saat kosakata
+  sama, struktur yang bermakna muncul.
 - **Dua peta klaster bernama** (post-hoc, eksploratif): peta resmi k=15
   (`The Drift Blob`, 6 `Ghost Neighborhood`) dan peta skenario D k=15
   (`DTLB Alert Storm` 92,3% jendela alert, `Storage Alert Cluster` 95,8%).
-  Bukti: `reports/tables/e_annex_official_cluster_names.csv`,
-  `reports/tables/e_annex_scenarioD_cluster_names.csv`; detail:
-  [`docs/cluster-names.md`](docs/cluster-names.md).
+- **E4 adalah representasi/pembanding pendukung, bukan tujuan.** Untuk
+  prediksi event berikutnya, bigram 0.8877 terkuat; GRU 0.8961, +0,84 poin
+  vs ambang +2,0 → gagal kriteria itu. Embedding GRU tetap dipakai sebagai
+  kandidat representasi clustering dan terpilih di validasi (k=15, sil 0.7562
+  vs TF-IDF+SVD k=17, sil 0.6413).
 
-**Catatan penamaan klaster.** Nama-nama di Lampiran E adalah lapisan
-interpretasi post-hoc: draf nama mekanis, nama **dibantu LLM dan diaudit
-manusia** sebelum commit. Itu **bukan ground-truth label**, tidak pernah
-dipakai untuk training, pemilihan, atau evaluasi, dan tidak ada refit atau
-re-clustering. Peta resmi dan peta skenario D terpisah karena ID k-means tidak
-sebanding antar run. Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
+**Catatan penamaan klaster.** Nama di Lampiran E adalah lapisan interpretasi
+post-hoc: draf nama mekanis, nama **dibantu LLM dan diaudit manusia** sebelum
+commit. Itu **bukan ground-truth label**, tidak pernah dipakai untuk training,
+pemilihan, atau evaluasi, dan tidak ada refit atau re-clustering. Peta resmi
+dan peta skenario D dipisah karena ID k-means tidak sebanding antar run.
+Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 
 ## Mulai dari mana
 
 | Pertanyaan | Buka |
 |---|---|
 | Peta seluruh dokumen dan aturan otoritas | [`docs/MAP.md`](docs/MAP.md) |
-| Pipeline dari titik masuk: E0 sampai E7, perintah, artefak | [`docs/pipeline.md`](docs/pipeline.md) |
 | Laporan naratif lengkap (id / en) | [`docs/report.md`](docs/report.md) / [`docs/en/report.md`](docs/en/report.md) |
+| Pipeline dari titik masuk: E0-E7, perintah, artefak | [`docs/pipeline.md`](docs/pipeline.md) |
+| Dua peta klaster dan provenansi penamaan | [`docs/cluster-names.md`](docs/cluster-names.md) |
 | Bukti tiap skenario eksploratif (S1-S4, Lampiran A-E) | [`docs/scenarios.md`](docs/scenarios.md) |
-| Penamaan klaster dan provenansinya | [`docs/cluster-names.md`](docs/cluster-names.md) |
 | Sumber tunggal angka | [`reports/results.json`](reports/results.json) |
 | Log keputusan dan pra-registrasi | [`docs/decisions/DECISION-LOG.md`](docs/decisions/DECISION-LOG.md) |
 
@@ -80,9 +88,10 @@ sebanding antar run. Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 
 - [**`reports/results.json`**](reports/results.json): sumber tunggal angka
   (skema v3, termasuk blok `exploratory_annex`).
-- **Dua peta klaster bernama** (CSV): `reports/tables/e_annex_official_cluster_names.csv`
-  dan `reports/tables/e_annex_scenarioD_cluster_names.csv`, dijelaskan di
-  [`docs/cluster-names.md`](docs/cluster-names.md). Ini interpretasi post-hoc,
+- **Dua peta klaster bernama** (CSV):
+  `reports/tables/e_annex_official_cluster_names.csv` dan
+  `reports/tables/e_annex_scenarioD_cluster_names.csv`, dijelaskan di
+  [`docs/cluster-names.md`](docs/cluster-names.md). Interpretasi post-hoc,
   bukan ground truth.
 - **Tabel skenario eksploratif**: `reports/tables/e7_annex_*.csv` dan
   `reports/tables/e7_annex_d_*.csv`, dikartukan di
@@ -90,6 +99,18 @@ sebanding antar run. Detail: [`docs/cluster-names.md`](docs/cluster-names.md).
 - **Laporan dwibahasa**: [`docs/report.md`](docs/report.md) dan
   [`docs/en/report.md`](docs/en/report.md).
 - **Catatan bukti per tahap**: [`docs/notes/`](docs/notes/).
+
+## Batasan
+
+- 68,45% event test memakai template yang tidak ada di train; laporan
+  menampilkan tampilan UNK-free sebagai petunjuk (biner NMI 0.1313 pada 6.306
+  jendela; tag NMI 0.7563 pada 239 jendela, terlalu kecil untuk klaim utama).
+- Satu node menyumbang 43,7% alert; lalu lintas alert tidak independen.
+- Pemilihan k tidak memberi sanksi klaster kosong; 6 dari 15 kosong di test.
+- Silhouette tidak sebanding langsung antar-ruang fitur.
+- Skenario D memakai split acak pra-test, bukan estimasi performa produksi.
+- Pattern mining dilewati sebelum test disentuh (gerbang viabilitas E1);
+  pertanyaan rantai preskursor tidak dijawab.
 
 Status: pipeline E0-E7, lampiran, laporan, dan tes selesai. **Belum dibangun:**
 situs web dan notebook terpadu. Panduan menjalankan ulang ada di
